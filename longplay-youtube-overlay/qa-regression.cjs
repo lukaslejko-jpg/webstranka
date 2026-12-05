@@ -310,3 +310,14 @@ test('a late end event cannot skip the track during a backward seek',async()=>{
  p.time=12;p.emit(h.state.PLAYING);h.advance(500);await h.playbackTick();
  assert.equal(h.positions.at(-1).position,12);
 });
+
+test('official YouTube fallback stays on approved origin and carries confirmed time without autoplay side effects',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=27.8;
+ const a=h.$('openYouTube');assert.equal(a.hidden,false);
+ await h.click(a);
+ const url=new URL(a.href);
+ assert.equal(url.origin,'https://www.youtube.com');assert.equal(url.pathname,'/watch');
+ assert.equal(url.searchParams.get('v'),A.youtubeId);assert.equal(url.searchParams.get('t'),'27s');
+ assert.equal(p.loads.length,1);assert.deepEqual(p.seeks,[]);
+});
