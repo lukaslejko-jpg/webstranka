@@ -57,7 +57,8 @@ function searchFeedback(){
     ? items.length+' výsledkov'+(searchHasMore?' · ďalšie pri posunutí':'')
     : searchHasMore?'Ďalšie výsledky pri posunutí':'Žiadne výsledky. Skús iný výraz.');
 }
-const nearSearchBottom=()=>{const el=document.querySelector('.browse');return !!el&&el.scrollTop+el.clientHeight>=el.scrollHeight-500};
+const narrowLayout=()=>window.matchMedia?.('(max-width:850px)').matches===true;
+const nearSearchBottom=()=>{const el=document.querySelector('.browse');if(!el)return false;return narrowLayout()?el.getBoundingClientRect().bottom<=window.innerHeight+500:el.scrollTop+el.clientHeight>=el.scrollHeight-500};
 async function loadSearchPage(){
   const q=searchQuery,gen=searchGeneration;
   if(!q||!searchHasMore||searchLoading||!searchIsCurrent(q,gen))return;
@@ -426,6 +427,7 @@ async function pollRemote(){
 }
 scheduleRemote();
 document.querySelector('.browse')?.addEventListener('scroll',()=>{if(view==='search'&&nearSearchBottom())void loadSearchPage()},{passive:true});
+window.addEventListener('scroll',()=>{if(narrowLayout()&&view==='search'&&nearSearchBottom())void loadSearchPage()},{passive:true});
 window.addEventListener('pagehide',()=>{
   persistSession();remoteRunning=false;
   if(remoteTimer!==null)clearTimeout(remoteTimer);
