@@ -134,7 +134,7 @@ function harness({remote = false, response, width = 1280, delayedReady = false} 
     async boot(){await flush();if(!remote){win.onYouTubeIframeAPIReady?.();await flush();}},
     async search(q){$('q').value=q;await $('searchForm').onsubmit(cleanEvent);await flush();},
     async click(e){await e.onclick(cleanEvent);await flush();},
-    async timers(){await runTimers(timeouts);}, async stall(){await runTimers(timeouts,v=>v.n===14000);},
+    async timers(){await runTimers(timeouts);}, async stall(){await runTimers(timeouts,v=>v.n===14000);}, async recover(){await runTimers(timeouts,v=>v.n===400);},
     async poll(){
       await runTimers(intervals,v=>v.n>=800);
       await runTimers(timeouts,v=>/\bpollRemote\s*\(/.test(String(v.fn)));
@@ -344,14 +344,14 @@ test('buffering mid-track reports a stall without pausing, replacing or seeking 
  p.emit(h.state.PLAYING);assert.equal(h.$('status').textContent,'Prehráva sa');
 });
 
-test('HTML5 error 5 preserves last confirmed time despite iframe reset; one manual retry only',async()=>{
+test('hidden HTML5 error 5 retains time and offers one manual retry without background restart',async()=>{
  const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
  const p=h.player();p.emit(h.state.PLAYING);p.time=43;await h.playbackTick();
- p.time=0;p.status=h.state.UNSTARTED;p.error(5);
+ h.doc.hidden=true;h.doc.visibilityState='hidden';p.time=0;p.status=h.state.UNSTARTED;p.error(5);await h.recover();
  assert.equal(h.$('elapsed').textContent,'0:43');assert.match(h.$('status').textContent,/kód 5/);
  assert.equal(new URL(h.$('openYouTube').href).searchParams.get('t'),'43s');
  await h.playbackTick();assert.equal(h.$('elapsed').textContent,'0:43');assert.deepEqual(p.loads,[A.youtubeId]);
- await h.click(h.$('play'));assert.equal(p.time,43);assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);
+ h.doc.hidden=false;h.doc.visibilityState='visible';await h.click(h.$('play'));assert.equal(p.time,43);assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);
  p.time=0;p.error(5);await h.click(h.$('play'));assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);
  assert.match(h.$('status').textContent,/Otvoriť v YouTube/);
  await h.click(h.lookup('.card')[1]);await h.click(h.$('openYouTube'));
@@ -363,4 +363,43 @@ test('embedding restriction does not trigger an HTML5 recovery load',async()=>{
  const p=h.player();p.error(150);
  assert.match(h.$('status').textContent,/150/);assert.deepEqual(p.loads,[A.youtubeId]);
  assert.doesNotMatch(h.$('status').textContent,/pokračovať od/);
+});
+
+test('visible in-track code 5 auto-recovers once at 0:43 and duplicate errors do not refill retry budget',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=43;await h.playbackTick();
+ p.status=h.state.UNSTARTED;p.time=0;p.error(5);p.error(5);p.emit(h.state.ENDED);
+ assert.match(h.$('status').textContent,/Skúšam pokračovať/);
+ assert.deepEqual(p.loads,[A.youtubeId]);await h.recover();
+ assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);assert.equal(p.time,43);
+ p.emit(h.state.PLAYING);p.time=46;await h.playbackTick();p.status=h.state.UNSTARTED;p.time=0;p.error(5);
+ await h.recover();assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);
+ assert.match(h.$('status').textContent,/Otvoriť v YouTube/);
+ assert.equal(new URL(h.$('openYouTube').href).searchParams.get('t'),'46s');
+});
+test('queued HTML5 recovery never starts after user pause, hidden page or switching tracks',async()=>{
+ for(const mode of ['pause','hidden','switch']){
+  const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+  const p=h.player();p.emit(h.state.PLAYING);p.time=43;await h.playbackTick();
+  p.status=h.state.UNSTARTED;p.time=0;p.error(5);
+  if(mode==='pause')await h.click(h.$('play'));
+  if(mode==='hidden'){h.doc.hidden=true;h.doc.visibilityState='hidden';}
+  if(mode==='switch')await h.click(h.lookup('.card')[1]);
+  await h.recover();
+  assert.deepEqual(p.loads,mode==='switch'?[A.youtubeId,B.youtubeId]:[A.youtubeId],mode);
+ }
+});
+test('initial errors and errors on a paused track do not auto-start',async()=>{
+ for(const mode of ['initial','paused']){
+  const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+  const p=h.player();
+  if(mode==='paused'){p.emit(h.state.PLAYING);p.time=40;await h.playbackTick();await h.click(h.$('play'));p.emit(h.state.PAUSED)}
+  p.error(5);await h.recover();assert.deepEqual(p.loads,[A.youtubeId],mode);
+ }
+});
+test('browser-denied automatic resume leaves the manual Play path available once',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=43;await h.playbackTick();p.error(5);await h.recover();
+ p.opts.events.onAutoplayBlocked();assert.match(h.$('status').textContent,/Stlač Prehrať/);
+ await h.click(h.$('play'));assert.equal(p.time,43);assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId,A.youtubeId]);
 });
