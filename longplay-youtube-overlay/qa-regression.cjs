@@ -1,0 +1,256 @@
+'use strict';
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const {test} = require('node:test');
+
+const relative = (...candidates) => candidates.map(x=>path.join(__dirname,x)).find(x=>fs.existsSync(x));
+const js = fs.readFileSync(process.env.QA_JS || relative('public/tesla-app.js','tesla-app.js'), 'utf8');
+const html = fs.readFileSync(process.env.QA_HTML || relative('public/index.html','index.html','index.html.base'), 'utf8');
+const ORIGIN = 'https://music-tesla-bottom8.onrender.com';
+const tr = (id,title,artist='QA Artist') => ({youtubeId:id,title,artist,duration:100,artwork:''});
+const A = tr('aaaaaaaaaaa','Prvá skladba'), B = tr('bbbbbbbbbbb','Druhá skladba'), C = tr('ccccccccccc','Tretia skladba');
+const D = tr('ddddddddddd','Odporúčaná skladba'), E = tr('eeeeeeeeeee','Mobilná skladba');
+
+function harness({remote = false, response, width = 1280, delayedReady = false} = {}) {
+  const classes = () => {
+    const set = new Set();
+    return {add:(...args)=>args.forEach(x=>set.add(x)), remove:(...args)=>args.forEach(x=>set.delete(x)),
+      contains:x=>set.has(x), toggle:(x,b)=>{if(b===undefined)b=!set.has(x); if(b)set.add(x);else set.delete(x);return b;}};
+  };
+  const els = new Map(), listeners = new Map(), windowListeners = new Map(), storage = new Map();
+  const calls = [], timeouts = new Map(), intervals = new Map(), mediaActions = new Map(), events = [];
+  let serial = 0, player;
+  const attr = (source,key) => new RegExp('(?:^|\\s)'+key+'="([^"]*)"').exec(source)?.[1];
+  const el = (id='') => {
+    let markup='';
+    const children = new Map();
+    const o={id,value:'',textContent:'',src:'',dataset:{},classList:classes(),
+      style:{setProperty(k,v){this[k]=v;}},attributes:{},hidden:false, setAttribute(k,v){this.attributes[k]=v;},
+      getAttribute(k){return this.attributes[k]??null;}, firstChild:{}, focus(){}, blur(){}, addEventListener(){},
+      insertBefore(){}, getBoundingClientRect(){return {width, left:0};},
+      querySelector(s){return doc.querySelector(s);}, querySelectorAll(s){return doc.querySelectorAll(s);},
+      get innerHTML(){return markup;},
+      set innerHTML(v){
+        markup=String(v);
+        for(const [childId,child] of children)if(els.get(childId)===child)els.delete(childId);
+        children.clear();o.generated=[];
+        for(const m of markup.matchAll(/<([a-z][a-z0-9-]*)([^>]*)>/gi)){
+          const a=m[2], n=attr(a,'id'), c=attr(a,'class'), i=attr(a,'data-i'), like=attr(a,'data-like');
+          if(!n&&!c&&i===undefined&&like===undefined)continue;
+          const child=el(n); if(c)child.classList.add(...c.split(/\s+/));
+          if(i!==undefined)child.dataset.i=i;
+          if(like!==undefined)child.dataset.like=like;
+          if(n){children.set(n,child);els.set(n,child);}
+          o.generated.push(child);
+        }
+      },generated:[]};
+    return o;
+  };
+  for(const m of html.matchAll(/<([a-z][a-z0-9-]*)([^>]*)>/gi)){
+    const a=m[2], id=attr(a,'id');if(!id)continue;
+    const o=el(id), c=attr(a,'class');if(c)o.classList.add(...c.split(/\s+/));els.set(id,o);
+  }
+  if(els.get('heading'))els.get('heading').textContent=/<h2\b[^>]*\bid="heading"[^>]*>([^<]*)/.exec(html)?.[1]||'';
+  const choices = {view:['home','search','likes','recent'],filter:['music','similar','artist']};
+  const selectors=Object.fromEntries(Object.entries(choices).map(([k,arr])=>['[data-'+k+']',arr.map(x=>{
+    const o=el(x);o.dataset[k]=x;return o;
+  })]));
+  const lookup=s => {
+    if(selectors[s])return selectors[s];
+    if(s==='.browse'||s==='.player')return [el()];
+    if(s[0]==='#')return [els.get(s.slice(1))].filter(Boolean);
+    if(s[0]==='.')return [...els.values()].flatMap(x=>x.generated).filter(x=>x.classList.contains(s.slice(1)));
+    if(s==='[data-like]')return (els.get('grid')?.generated||[]).filter(x=>x.dataset.like!==undefined);
+    return [];
+  };
+  const add=(m,key,fn)=>{if(!m.has(key))m.set(key,[]);m.get(key).push(fn);};
+  const doc = {getElementById:id=>els.get(id)||null, body:el('body'), visibilityState:'visible',hidden:false,
+    addEventListener:(k,fn)=>add(listeners,k,fn),querySelectorAll:lookup,
+    querySelector:s=>lookup(s)[0]||null};
+  const state={UNSTARTED:-1,ENDED:0,PLAYING:1,PAUSED:2,BUFFERING:3,CUED:5};
+  class Player {
+    constructor(id, opts){
+      this.id=id;this.opts=opts;this.time=0;this.length=100;this.status=state.PAUSED;this.videoId='';
+      this.loads=[];this.seeks=[];player=this;if(!delayedReady)queueMicrotask(()=>this.makeReady());
+    }
+    makeReady(){this.opts.events.onReady?.({target:this});}
+    loadVideoById(v,start=0){this.videoId=v.videoId||v;this.time=v.startSeconds??start;this.loads.push(this.videoId);}
+    cueVideoById(v,start=0){this.videoId=v.videoId||v;this.time=v.startSeconds??start;events.push(['cue',this.videoId]);}
+    getVideoData(){return {video_id:this.videoId};}
+    getVideoUrl(){return 'https://www.youtube.com/watch?v='+this.videoId;}
+    getCurrentTime(){return this.time;}getDuration(){return this.length;}
+    getPlayerState(){return this.status;}
+    playVideo(){events.push(['play']);this.status=state.PLAYING;}
+    pauseVideo(){events.push(['pause']);this.status=state.PAUSED;}
+    seekTo(t){this.seeks.push(t);this.time=t;}
+    emit(status){this.status=status;this.opts.events.onStateChange?.({data:status,target:this});}
+    error(code){this.opts.events.onError?.({data:code,target:this});}
+  }
+  const stateUrl = new URL(remote ? '/?remote=1&s=fixture-session' : '/',ORIGIN);
+  const win = {innerWidth:width, scrollTo(){},matchMedia:()=>({matches:false}),
+    addEventListener:(k,fn)=>add(windowListeners,k,fn)};
+  const timer = (m,fn,n)=>{const id=++serial;m.set(id,{fn,n});return id;};
+  class Audio { constructor(src){this.src=src;} play(){return Promise.resolve();} pause(){} addEventListener(){} }
+  const json=(data,status=200)=>({ok:status<300,status,json:async()=>data});
+  const fetch=async (req,opts={})=>{
+    const u=new URL(String(req),ORIGIN); const method=opts.method||'GET';calls.push({u,method,opts});
+    const overridden=await response?.({u,method,opts,json});
+    if(overridden)return overridden;
+    if(u.pathname==='/api/youtube-search'){
+      const q=u.searchParams.get('q')||'';
+      if(q==='fixture search')return json({items:[A,B,C],hasMore:false});
+      if(q==='mobile'&&remote)return json({items:[E],hasMore:false});
+      if(q==='second search')return json({items:[D,E],hasMore:false});
+      if(/similar artists|new music|mix live|remix|similar music/.test(q))return json({items:[D],hasMore:false});
+      return json({items:[],hasMore:false});
+    }
+    if(u.pathname==='/api/youtube-new-results'||u.pathname==='/api/youtube-related')return json({items:[],hasMore:false});
+    if(u.pathname==='/api/simple-remote')return json(method==='GET'?{seq:0,track:null}:{ok:true,seq:1});
+    throw new Error('Unmocked URL in QA: '+u.href);
+  };
+  let url=URL;
+  const mediaSession={setActionHandler:(k,fn)=>mediaActions.set(k,fn),setPositionState(){}};
+  const context={window:win, document:doc, URL:url, URLSearchParams, Blob, Audio, AbortController,
+    location:stateUrl, navigator:{mediaSession}, MediaMetadata:class{constructor(v){Object.assign(this,v);}},
+    localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
+    YT:{Player,PlayerState:state}, fetch, console:{...console,warn(){}},
+    setTimeout:(fn,n)=>timer(timeouts,fn,n),setInterval:(fn,n)=>timer(intervals,fn,n),
+    clearTimeout:x=>timeouts.delete(x),clearInterval:x=>intervals.delete(x),
+  };
+  Object.assign(win,context);
+  vm.runInNewContext(js,context,{filename:'tesla-app.js'});
+  const $=doc.getElementById;
+  const cleanEvent={preventDefault(){},stopPropagation(){},target:{closest(){return null;}}};
+  const flush=()=>new Promise(resolve=>setImmediate(resolve));
+  async function runTimers(m,pred=()=>true){
+    for(const [k,v] of [...m])if(pred(v)){if(m===timeouts)m.delete(k);const r=v.fn();if(r?.then)await r;}
+    await flush();
+  }
+  return {$,lookup,doc,win,calls,events,mediaActions,storage,state,player:()=>player,
+    async boot(){await flush();if(!remote){win.onYouTubeIframeAPIReady?.();await flush();}},
+    async search(q){$('q').value=q;await $('searchForm').onsubmit(cleanEvent);await flush();},
+    async click(e){await e.onclick(cleanEvent);await flush();},
+    async timers(){await runTimers(timeouts);},
+    async poll(){
+      await runTimers(intervals,v=>v.n>=800);
+      await runTimers(timeouts,v=>/\bpollRemote\s*\(/.test(String(v.fn)));
+    },
+    async playbackTick(){await runTimers(intervals,v=>v.n>=300&&v.n<800);}};
+}
+
+test('baseline markup keeps the search, filters, tabs, responsive layout and player/QR controls',()=>{
+  for(const id of ['searchForm','q','searchFeedback','chips','grid','splitter','yt','miniToggle','minimizePlayer','next','prev','play','shuffle','repeat','seek','qrBtn','qrBox','qrImg','remoteApp'])
+    assert.match(html,new RegExp('id="'+id+'"'));
+  for(const label of ['Pre teba','Vyhľadané','Obľúbené','Naposledy','Podobná hudba','Interpret'])
+    assert.ok(html.includes(label),label);
+  assert.match(html,/@media\(max-width:850px\)/);
+  assert.match(html,/https:\/\/www\.youtube\.com\/iframe_api/);
+});
+
+test('search renders results and keeps the selected item, transport, metadata and favorite UI',async()=>{
+  const h=harness();await h.boot();await h.search('fixture search');
+  assert.match(h.$('grid').innerHTML,/Prvá skladba[\s\S]*Druhá skladba[\s\S]*Tretia skladba/);
+  await h.click(h.lookup('.card')[0]);assert.deepEqual(h.player().loads,[A.youtubeId]);
+  assert.equal(h.$('now').textContent,A.title);assert.equal(h.$('artist').textContent,A.artist);
+  assert.ok(h.doc.body.classList.contains('musicPlaying'));
+  h.player().emit(h.state.PLAYING);
+  await h.click(h.$('play'));assert.equal(h.player().getPlayerState(),h.state.PAUSED);
+  h.player().emit(h.state.PAUSED);
+  await h.click(h.$('play'));assert.equal(h.player().getPlayerState(),h.state.PLAYING);
+  h.$('seek').value=350;h.$('seek').onchange();assert.deepEqual(h.player().seeks,[35]);
+  await h.click(h.lookup('[data-like]')[0]);await h.click(h.lookup('[data-view]')[2]);
+  assert.match(h.$('heading').textContent,/Obľúbené/);assert.match(h.$('grid').innerHTML,/Prvá skladba/);
+});
+
+test('recommendation view stays reachable and renders fixture results',async()=>{
+  const h=harness();await h.boot();await h.click(h.lookup('[data-view]')[0]);
+  assert.match(h.$('heading').textContent,/Pre teba/);assert.match(h.$('grid').innerHTML,/Odporúčaná skladba/);
+  assert.match(h.$('searchFeedback').textContent,/odporúčaní/);
+});
+
+test('a late response for the previous search cannot overwrite the newest query',async()=>{
+  let release;
+  const first=new Promise(r=>{release=r;});
+  const h=harness({response:({u,json})=>u.pathname==='/api/youtube-search'&&u.searchParams.get('q')==='old search'?
+    first.then(()=>json({items:[A],hasMore:false})):null});
+  await h.boot();
+  await h.search('old search');await h.search('second search');
+  assert.match(h.$('grid').innerHTML,/Odporúčaná skladba/);
+  release();await new Promise(r=>setImmediate(r));
+  assert.doesNotMatch(h.$('grid').innerHTML,/Prvá skladba/);
+  assert.match(h.$('heading').textContent,/second search/);
+});
+
+test('delayed player readiness honors only the latest user selection',async()=>{
+  const h=harness({delayedReady:true});await h.boot();await h.search('fixture search');
+  await h.click(h.lookup('.card')[0]);await h.click(h.lookup('.card')[1]);
+  assert.deepEqual(h.player().loads,[]);
+  h.player().makeReady();await h.timers();await h.timers();
+  assert.deepEqual(h.player().loads,[B.youtubeId]);
+  assert.equal(h.$('now').textContent,B.title);
+});
+
+test('browsing a different search does not replace the active track queue',async()=>{
+  const h=harness();await h.boot();await h.search('fixture search');await h.click(h.$('shuffle'));
+  await h.click(h.lookup('.card')[0]);h.player().emit(h.state.PLAYING);
+  await h.search('second search');assert.match(h.$('grid').innerHTML,/Odporúčaná skladba/);
+  assert.equal(h.$('now').textContent,A.title);
+  await h.click(h.$('next'));assert.deepEqual(h.player().loads,[A.youtubeId,B.youtubeId]);
+});
+
+test('a normal ENDED event advances once; a stale duplicate for the previous song never skips the new one',async()=>{
+  const h=harness();await h.boot();await h.search('fixture search');await h.click(h.$('shuffle'));
+  await h.click(h.lookup('.card')[0]);
+  h.player().emit(h.state.PLAYING);h.player().time=100;h.player().emit(h.state.ENDED);
+  await h.timers();
+  assert.deepEqual(h.player().loads,[A.youtubeId,B.youtubeId]);
+  // Engine can deliver a duplicate ended event before the next video has actually started.
+  h.player().emit(h.state.ENDED);await h.timers();
+  assert.deepEqual(h.player().loads,[A.youtubeId,B.youtubeId]);
+});
+
+test('a near-end tick while paused does not silently advance the queue',async()=>{
+  const h=harness();await h.boot();await h.search('fixture search');await h.click(h.$('shuffle'));
+  await h.click(h.lookup('.card')[0]);h.player().emit(h.state.PLAYING);
+  h.player().time=99.5;h.player().emit(h.state.PAUSED);
+  await h.playbackTick();await h.timers();assert.deepEqual(h.player().loads,[A.youtubeId]);
+});
+
+test('QR display points to the same app; repeated remote poll does not start twice',async()=>{
+  const h=harness({response:({u,method,json})=>u.pathname==='/api/simple-remote'&&method==='GET'?
+    json({seq:1,track:{id:E.youtubeId,title:E.title,uploader:E.artist,duration:E.duration,thumbnail:''}}):null});
+  await h.boot();
+  await h.click(h.$('qrBtn'));assert.ok(h.$('qrBox').classList.contains('show')||!h.$('qrBox').hidden);
+  const imageURL=new URL(h.$('qrImg').src);const qr=new URL(imageURL.searchParams.get('data'));
+  assert.equal(qr.origin,ORIGIN);assert.equal(qr.searchParams.get('remote'),'1');
+  assert.ok(qr.searchParams.get('s'));
+  await h.poll();await h.poll();assert.deepEqual(h.player().loads,[E.youtubeId]);
+  assert.equal(h.$('now').textContent,E.title);
+});
+
+test('QR subscription recognizes a replacement server stream at sequence 1', {skip: process.env.QA_EPOCH === '0'}, async()=>{
+  const messages=[
+    {epoch:'96af6950-abc5-4def-bcbe-87da94b0547c',seq:7,track:{id:A.youtubeId,title:A.title,uploader:A.artist}},
+    {epoch:'34bb29d9-95dd-4924-8e89-4f566400daed',seq:1,track:{id:E.youtubeId,title:E.title,uploader:E.artist}}
+  ];let n=0;
+  const h=harness({response:({u,method,json})=>u.pathname==='/api/simple-remote'&&method==='GET'?
+    json({ok:true,...messages[Math.min(n++,messages.length-1)]}):null});
+  await h.boot();await h.poll();await h.poll();await h.poll();
+  assert.deepEqual(h.player().loads,[A.youtubeId,E.youtubeId]);
+});
+
+test('mobile QR search sends one matching track/session and exposes errors honestly',async()=>{
+  const h=harness({remote:true,response:({u,method,json})=>
+    u.pathname==='/api/simple-remote'&&method==='POST'?json({ok:false,error:'fixture rejection'},503):null});
+  assert.ok(h.doc.body.classList.contains('remoteMode'));
+  h.$('rq').value='mobile';h.$('rf').onsubmit({preventDefault(){}});await new Promise(r=>setImmediate(r));
+  const result=h.lookup('.remoteCard')[0];assert.ok(result);
+  try{await h.click(result);}catch{}
+  const requests=h.calls.filter(c=>c.method==='POST'&&c.u.pathname==='/api/simple-remote');
+  assert.equal(requests.length,1);
+  const body=JSON.parse(requests[0].opts.body);assert.equal(body.session,'fixture-session');
+  assert.equal(body.track.id,E.youtubeId);
+  assert.doesNotMatch(h.$('rst').textContent,/Spustené v Tesle/i);
+});
