@@ -343,3 +343,24 @@ test('buffering mid-track reports a stall without pausing, replacing or seeking 
  assert.ok(!h.events.some(x=>x[0]==='pause'));
  p.emit(h.state.PLAYING);assert.equal(h.$('status').textContent,'Prehráva sa');
 });
+
+test('HTML5 error 5 preserves last confirmed time despite iframe reset; one manual retry only',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=43;await h.playbackTick();
+ p.time=0;p.status=h.state.UNSTARTED;p.error(5);
+ assert.equal(h.$('elapsed').textContent,'0:43');assert.match(h.$('status').textContent,/kód 5/);
+ assert.equal(new URL(h.$('openYouTube').href).searchParams.get('t'),'43s');
+ await h.playbackTick();assert.equal(h.$('elapsed').textContent,'0:43');assert.deepEqual(p.loads,[A.youtubeId]);
+ await h.click(h.$('play'));assert.equal(p.time,43);assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);
+ p.time=0;p.error(5);await h.click(h.$('play'));assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);
+ assert.match(h.$('status').textContent,/Otvoriť v YouTube/);
+ await h.click(h.lookup('.card')[1]);await h.click(h.$('openYouTube'));
+ assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId,B.youtubeId]);
+ assert.equal(new URL(h.$('openYouTube').href).searchParams.get('t'),null);
+});
+test('embedding restriction does not trigger an HTML5 recovery load',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.error(150);
+ assert.match(h.$('status').textContent,/150/);assert.deepEqual(p.loads,[A.youtubeId]);
+ assert.doesNotMatch(h.$('status').textContent,/pokračovať od/);
+});
