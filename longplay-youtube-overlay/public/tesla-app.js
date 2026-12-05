@@ -220,6 +220,7 @@ function start(t, keepQueue=false) {
   const epoch=++playbackEpoch;
   pendingSeek=null;sliderPreview=false;seekSettled=false;
   current=t;idx=activeQueue.findIndex(x=>x.id===t.id);
+  updateOfficialLink(false);
   wantPlayback=true;pausePending=false;
   document.body.classList.add('musicPlaying');
   if(!keepQueue&&!document.body.classList.contains('miniPlayer')&&window.innerWidth<=850)window.scrollTo({top:0,behavior:'smooth'});
@@ -279,6 +280,19 @@ function displayTimeline(sample) {
   }
   return {...sample,position:Math.min(sample.duration,cmd.target)};
 }
+function updateOfficialLink(withPosition) {
+  const link=$('openYouTube');if(!link)return;
+  if(!/^[A-Za-z0-9_-]{11}$/.test(current?.id||'')){link.hidden=true;return}
+  const linkUrl=new URL('https://www.youtube.com/watch');
+  linkUrl.searchParams.set('v',current.id);
+  if(withPosition){
+    const t=readCurrentTimeline();
+    if(t&&t.position>=1&&t.position<t.duration-1)linkUrl.searchParams.set('t',Math.floor(t.position)+'s');
+  }
+  link.href=linkUrl.href;link.hidden=false;
+}
+const officialLink=$('openYouTube');
+if(officialLink)officialLink.onclick=()=>updateOfficialLink(true);
 function drawTimeline(t) {
   if(!t)return;
   if(!sliderPreview)$('seek').value=Math.round(t.position/t.duration*1000);
