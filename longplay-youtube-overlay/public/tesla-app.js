@@ -203,6 +203,19 @@ function pausePlayback() {
 }
 function playPlayback() {
   if(!current)return;
+  const recovery=html5Recovery;
+  if(recovery?.epoch===playbackEpoch){
+    if(recovery.tried){
+      $('status').textContent='YouTube prehrávač má problém (kód 5). Použi Otvoriť v YouTube.';
+      return;
+    }
+    recovery.tried=true;wantPlayback=true;pausePending=false;
+    refreshPlayButton(true);
+    $('status').textContent='Obnovujem prehrávanie od '+fmt(recovery.position)+'…';
+    try{player.loadVideoById({videoId:current.id,startSeconds:recovery.position});watchStall()}
+    catch{playbackFailure('Prehrávanie sa nepodarilo obnoviť. Použi Otvoriť v YouTube.')}
+    return;
+  }
   wantPlayback=true;pausePending=false;
   refreshPlayButton(true);claimTeslaMedia();
   if(!ready){pendingStart={track:current,epoch:playbackEpoch};armBoot();return}
@@ -238,7 +251,7 @@ function start(t, keepQueue=false) {
   if(!activeQueue.some(x=>x.id===t.id))activeQueue.unshift(t);
   pendingAdvance=null;clearStall();cancelStateCheck();
   const epoch=++playbackEpoch;
-  pendingSeek=null;sliderPreview=false;seekSettled=false;
+  pendingSeek=null;sliderPreview=false;seekSettled=false;lastVerifiedTimeline=null;html5Recovery=null;
   current=t;idx=activeQueue.findIndex(x=>x.id===t.id);
   updateOfficialLink(false);
   wantPlayback=true;pausePending=false;
@@ -284,6 +297,7 @@ function prev() {
   start(activeQueue[(at<=0?activeQueue.length:at)-1],true);
 }
 let pendingSeek=null, sliderPreview=false, seekSettled=false;
+let lastVerifiedTimeline=null,html5Recovery=null;
 function readCurrentTimeline() {
   if(!ready||!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo())return null;
   try {
@@ -306,7 +320,7 @@ function updateOfficialLink(withPosition) {
   const linkUrl=new URL('https://www.youtube.com/watch');
   linkUrl.searchParams.set('v',current.id);
   if(withPosition){
-    const t=readCurrentTimeline();
+    const t=html5Recovery?.epoch===playbackEpoch?html5Recovery.timeline:readCurrentTimeline();
     if(t&&t.position>=1&&t.position<t.duration-1)linkUrl.searchParams.set('t',Math.floor(t.position)+'s');
   }
   link.href=linkUrl.href;link.hidden=false;
@@ -341,7 +355,11 @@ function seekOffset(details) {
 function tick() {
   if(!ready||!current)return;
   const sample=readCurrentTimeline();
-  const t=sample?displayTimeline(sample):null;
+  const recovery=html5Recovery?.epoch===playbackEpoch?html5Recovery:null;
+  if(sample&&!recovery&&playingEpoch===playbackEpoch&&wantPlayback&&!pendingSeek){
+    try{if(player.getPlayerState()===YT.PlayerState.PLAYING)lastVerifiedTimeline=sample}catch{}
+  }
+  const t=recovery?.timeline||(sample?displayTimeline(sample):null);
   drawTimeline(t);
   teslaPanelBridge(seekSettled,t);seekSettled=false;
 }
@@ -362,7 +380,7 @@ function teslaPanelBridge(force=false,sample) {
     if(mediaState!==state){ms.playbackState=state;mediaState=state}
     const now=Date.now();
     if((force||now-mediaPositionAt>=1000)&&typeof ms.setPositionState==='function'){
-      const raw=sample===undefined?readCurrentTimeline():sample;
+      const raw=sample===undefined?(html5Recovery?.timeline||readCurrentTimeline()):sample;
       const t=sample===undefined&&raw?displayTimeline(raw):raw;
       if(t){ms.setPositionState({duration:t.duration,position:t.position,playbackRate:1});mediaPositionAt=now}
     }
@@ -402,7 +420,7 @@ function onPlayerState(e, confirming=false) {
   cancelStateCheck();
   if(e.data===states.PLAYING){
     if(pausePending)return;
-    clearStall();
+    html5Recovery=null;clearStall();
     const first=playingEpoch!==playbackEpoch;
     playingEpoch=playbackEpoch;
     wantPlayback=true;
@@ -460,7 +478,22 @@ function initYT() {
       },
       onError:e=>{
         if(current&&appliedEpoch===playbackEpoch&&matchesCurrentVideo()){
-          playbackFailure('YouTube odmietol prehratie (kód '+e.data+'). Skús inú skladbu.');
+          if(e.data===5){
+            const previous=html5Recovery?.epoch===playbackEpoch?html5Recovery:null;
+            if(!previous){
+              const timeline=lastVerifiedTimeline;
+              const position=timeline?Math.max(0,Math.min(timeline.position,timeline.duration-0.25)):0;
+              html5Recovery={epoch:playbackEpoch,position,timeline,tried:false};
+            }
+            pendingSeek=null;sliderPreview=false;
+            const recovery=html5Recovery;
+            playbackFailure(recovery.tried
+              ?'YouTube prehrávač má problém (kód 5). Použi Otvoriť v YouTube.'
+              :'YouTube prehrávač má problém (kód 5). Stlač Prehrať a skús pokračovať od '+fmt(recovery.position)+'.');
+            drawTimeline(recovery.timeline);updateOfficialLink(true);
+          }else{
+            playbackFailure('YouTube odmietol prehratie (kód '+e.data+'). Skús inú skladbu.');
+          }
           console.warn('youtube_player_error',e.data,current.id);
         }
       }
