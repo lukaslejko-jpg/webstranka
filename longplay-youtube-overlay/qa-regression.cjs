@@ -134,7 +134,7 @@ function harness({remote = false, response, width = 1280, delayedReady = false} 
     async boot(){await flush();if(!remote){win.onYouTubeIframeAPIReady?.();await flush();}},
     async search(q){$('q').value=q;await $('searchForm').onsubmit(cleanEvent);await flush();},
     async click(e){await e.onclick(cleanEvent);await flush();},
-    async timers(){await runTimers(timeouts);},
+    async timers(){await runTimers(timeouts);}, async stall(){await runTimers(timeouts,v=>v.n===14000);},
     async poll(){
       await runTimers(intervals,v=>v.n>=800);
       await runTimers(timeouts,v=>/\bpollRemote\s*\(/.test(String(v.fn)));
@@ -320,4 +320,26 @@ test('official YouTube fallback stays on approved origin and carries confirmed t
  assert.equal(url.origin,'https://www.youtube.com');assert.equal(url.pathname,'/watch');
  assert.equal(url.searchParams.get('v'),A.youtubeId);assert.equal(url.searchParams.get('t'),'27s');
  assert.equal(p.loads.length,1);assert.deepEqual(p.seeks,[]);
+});
+
+test('related service 502 falls back once in advance and plays the next distinct result',async()=>{
+ const h=harness({response:({u,json})=>{
+  if(u.pathname==='/api/simple-remote')return json({seq:1,track:{id:A.youtubeId,title:A.title,artist:A.artist}});
+  if(u.pathname==='/api/youtube-related')return json({items:[]},502);
+  if(u.pathname==='/api/youtube-search'&&(u.searchParams.get('q')||'').includes(A.title))return json({items:[A,B,B]});
+ }});
+ await h.boot();await h.search('empty');await h.poll();const p=h.player();assert.deepEqual(p.loads,[A.youtubeId]);
+ p.emit(h.state.PLAYING);await new Promise(r=>setImmediate(r));
+ assert.equal(h.calls.filter(c=>c.u.pathname==='/api/youtube-search'&&(c.u.searchParams.get('q')||'').includes(A.title)).length,1);
+ p.time=100;p.emit(h.state.ENDED);await new Promise(r=>setImmediate(r));
+ assert.deepEqual(p.loads,[A.youtubeId,B.youtubeId]);
+});
+test('buffering mid-track reports a stall without pausing, replacing or seeking the track',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=38;p.emit(h.state.BUFFERING);
+ await h.stall();
+ assert.match(h.$('status').textContent,/čaká na dáta/);
+ assert.equal(p.status,h.state.BUFFERING);assert.equal(p.time,38);assert.deepEqual(p.loads,[A.youtubeId]);assert.deepEqual(p.seeks,[]);
+ assert.ok(!h.events.some(x=>x[0]==='pause'));
+ p.emit(h.state.PLAYING);assert.equal(h.$('status').textContent,'Prehráva sa');
 });
