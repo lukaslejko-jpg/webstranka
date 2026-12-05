@@ -217,6 +217,14 @@ function retryCode5(recovery,mode){
   try{player.loadVideoById({videoId:recovery.id,startSeconds:recovery.position});watchStall()}
   catch{playbackFailure('Prehrávanie sa nepodarilo obnoviť. Použi Otvoriť v YouTube.')}
 }
+function videoAlreadyRecovered(recovery){
+  if(!recovery||recovery!==html5Recovery||recovery.epoch!==playbackEpoch||playerTrackId()!==recovery.id)return false;
+  try{
+    if(player.getPlayerState()!==YT.PlayerState.PLAYING)return false;
+    const t=readCurrentTimeline();
+    return !!t&&t.position>recovery.positionAtFailure+0.25;
+  }catch{return false}
+}
 function scheduleCode5(recovery){
   autoRecoveryUsedEpoch=playbackEpoch;
   clearStall();cancelStateCheck();pendingAdvance=null;
@@ -227,6 +235,10 @@ function scheduleCode5(recovery){
     if(recovery!==html5Recovery||recovery.epoch!==playbackEpoch||current?.id!==recovery.id||!wantPlayback||pausePending)return;
     if(!tvPageVisible()||playerTrackId()!==recovery.id){
       playbackFailure('Obnova je pozastavená. Stlač Prehrať.');
+      return;
+    }
+    if(videoAlreadyRecovered(recovery)){
+      onPlayerState({data:YT.PlayerState.PLAYING});
       return;
     }
     retryCode5(recovery,'auto');
@@ -450,7 +462,7 @@ function onPlayerState(e, confirming=false) {
   }
   cancelStateCheck();
   if(e.data===states.PLAYING){
-    if(pausePending)return;
+    if(pausePending||(html5Recovery?.timer&&!videoAlreadyRecovered(html5Recovery)))return;
     clearCode5Timer();html5Recovery=null;clearStall();
     const first=playingEpoch!==playbackEpoch;
     playingEpoch=playbackEpoch;
@@ -519,7 +531,7 @@ function initYT() {
             if(!previous){
               const timeline=lastVerifiedTimeline;
               const position=timeline?Math.max(0,Math.min(timeline.position,timeline.duration-0.25)):0;
-              html5Recovery={epoch:playbackEpoch,id:current.id,position,timeline,tried:autoRecoveryUsedEpoch===playbackEpoch,timer:0,mode:''};
+              html5Recovery={epoch:playbackEpoch,id:current.id,position,timeline,positionAtFailure:Math.max(position,readCurrentTimeline()?.position||0),tried:autoRecoveryUsedEpoch===playbackEpoch,timer:0,mode:''};
             }
             pendingSeek=null;sliderPreview=false;
             const recovery=html5Recovery;
