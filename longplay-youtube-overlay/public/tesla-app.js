@@ -113,20 +113,36 @@ function uniqueTracks(list) {
   const seen=new Set();
   return list.filter(track=>track&&/^[A-Za-z0-9_-]{11}$/.test(track.id)&&!seen.has(track.id)&&seen.add(track.id));
 }
+async function queueRequest(path,timeout) {
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),timeout);
+  try{
+    const r=await fetch(path,{cache:'no-store',signal:controller.signal});
+    if(!r.ok)return [];
+    const data=await r.json();
+    return Array.isArray(data?.items)?data.items:[];
+  }catch{return []}
+  finally{clearTimeout(timer)}
+}
 function expandQueue(force=false) {
   if(!current||(!force&&activeQueue.length>idx+6))return Promise.resolve(false);
   const target=current.id, list=activeQueue, epoch=playbackEpoch;
   if(queueExpansion?.epoch===epoch)return queueExpansion.promise;
   const job={epoch,promise:null};
+  const isCurrent=()=>playbackEpoch===epoch&&activeQueue===list&&current?.id===target;
+  const seed=[current.artist!=='YouTube'?current.artist:'',current.title].filter(Boolean).join(' ').trim().slice(0,100);
   queueExpansion=job;
   job.promise=(async()=>{
     try {
-      const excluded=new Set([...list.map(x=>x.id),...playedIds]);
-      const r=await fetch('/api/youtube-related?id='+encodeURIComponent(target)+'&exclude='+encodeURIComponent([...excluded].slice(0,80).join(',')),{cache:'no-store'});
-      if(!r.ok)return false;
-      const d=await r.json();
-      if(playbackEpoch!==epoch||activeQueue!==list||current?.id!==target)return false;
-      const fresh=uniqueTracks((d.items||[]).map(map)).filter(x=>!excluded.has(x.id));
+      const excluded=new Set([target,...list.map(x=>x.id),...playedIds]);
+      const valid=rows=>uniqueTracks(rows.filter(x=>x&&typeof x==='object').map(map)).filter(x=>!excluded.has(x.id));
+      const related='/api/youtube-related?id='+encodeURIComponent(target)+'&exclude='+encodeURIComponent([...excluded].slice(0,80).join(','));
+      let fresh=valid(await queueRequest(related,4500));
+      if(!isCurrent())return false;
+      if(!fresh.length&&seed){
+        fresh=valid(await queueRequest(API+encodeURIComponent(seed)+'&page=0',9500));
+      }
+      if(!isCurrent())return false;
       list.push(...fresh);
       if(fresh.length){drawQueue();persistSession()}
       return fresh.length>0;
@@ -169,6 +185,10 @@ function watchStall(){
     if(epoch!==playbackEpoch||appliedEpoch!==epoch||!wantPlayback)return;
     const state=player?.getPlayerState?.();
     if(matchesCurrentVideo()&&(state===YT.PlayerState.PLAYING||state===YT.PlayerState.ENDED))return;
+    if(playingEpoch===epoch&&state===YT.PlayerState.BUFFERING){
+      $('status').textContent='Pripojenie je pomalé. Prehrávač čaká na dáta.';
+      return;
+    }
     playbackFailure('Skladba sa načítava dlhšie. Stlač Prehrať a skús znova.');
   },14000);
 }
@@ -402,7 +422,7 @@ function onPlayerState(e, confirming=false) {
     if(seek?.epoch===playbackEpoch&&timeline&&seek.target<timeline.duration-3&&Date.now()-seek.at<2200)return;
     if(!wantPlayback||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch)return;
     endedEpoch=playbackEpoch;clearStall();
-    next();
+    $('status').textContent='Hľadám ďalšiu skladbu…';next();
   }
   media();
 }
