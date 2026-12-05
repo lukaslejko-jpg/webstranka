@@ -111,8 +111,10 @@ function harness({remote = false, response, width = 1280, delayedReady = false} 
     throw new Error('Unmocked URL in QA: '+u.href);
   };
   let url=URL;
-  const mediaSession={setActionHandler:(k,fn)=>mediaActions.set(k,fn),setPositionState(){}};
-  const context={window:win, document:doc, URL:url, URLSearchParams, Blob, Audio, AbortController,
+  let now=Date.now();
+  const positions=[];
+  const mediaSession={setActionHandler:(k,fn)=>mediaActions.set(k,fn),setPositionState(v){positions.push(v)}};
+  const context={window:win, document:doc, URL:url, URLSearchParams, Blob, Audio, AbortController,Date:class extends Date{static now(){return now}},
     location:stateUrl, navigator:{mediaSession}, MediaMetadata:class{constructor(v){Object.assign(this,v);}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
     YT:{Player,PlayerState:state}, fetch, console:{...console,warn(){}},
@@ -128,7 +130,7 @@ function harness({remote = false, response, width = 1280, delayedReady = false} 
     for(const [k,v] of [...m])if(pred(v)){if(m===timeouts)m.delete(k);const r=v.fn();if(r?.then)await r;}
     await flush();
   }
-  return {$,lookup,doc,win,calls,events,mediaActions,storage,state,player:()=>player,
+  return {$,lookup,doc,win,calls,events,mediaActions,positions,advance:n=>now+=n,storage,state,player:()=>player,
     async boot(){await flush();if(!remote){win.onYouTubeIframeAPIReady?.();await flush();}},
     async search(q){$('q').value=q;await $('searchForm').onsubmit(cleanEvent);await flush();},
     async click(e){await e.onclick(cleanEvent);await flush();},
@@ -253,4 +255,58 @@ test('mobile QR search sends one matching track/session and exposes errors hones
   const body=JSON.parse(requests[0].opts.body);assert.equal(body.session,'fixture-session');
   assert.equal(body.track.id,E.youtubeId);
   assert.doesNotMatch(h.$('rst').textContent,/Spustené v Tesle/i);
+});
+
+test('lock-screen absolute and relative seeks target the actual iframe, not the queue',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=22;
+ h.mediaActions.get('seekforward')({seekOffset:10});assert.deepEqual(p.seeks,[32]);
+ h.mediaActions.get('seekbackward')({seekOffset:5});assert.equal(p.seeks.at(-1),27);
+ h.mediaActions.get('seekto')({seekTime:54,fastSeek:true});assert.equal(p.seeks.at(-1),54);
+ h.mediaActions.get('seekforward')({});assert.equal(p.seeks.at(-1),64);
+ assert.equal(h.positions.at(-1).position,64);assert.deepEqual(p.loads,[A.youtubeId]);
+});
+test('stale iframe time does not rewind OS or site controls; failed seek reanchors after timeout',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=22;
+ p.seekTo=function(t){this.seeks.push(t)}; // emulate an asynchronous request with a stale reading
+ h.mediaActions.get('seekforward')({});h.mediaActions.get('seekforward')({});
+ assert.deepEqual(p.seeks,[32,42]);
+ h.advance(1100);await h.playbackTick();
+ assert.equal(h.positions.at(-1).position,42);assert.equal(Number(h.$('seek').value),420);
+ h.advance(1200);await h.playbackTick();
+ assert.equal(h.positions.at(-1).position,22);assert.equal(Number(h.$('seek').value),220);
+ assert.deepEqual(p.seeks,[32,42]);
+});
+test('seeking while paused stays paused, clamps bounds and ignores invalid and cued positions',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=5;
+ h.mediaActions.get('pause')();p.emit(h.state.PAUSED);
+ h.mediaActions.get('seekbackward')({});assert.equal(p.seeks.at(-1),0);
+ h.mediaActions.get('seekto')({seekTime:200});assert.equal(p.seeks.at(-1),99.75);
+ assert.equal(h.positions.at(-1).position,99.75);assert.equal(p.status,h.state.PAUSED);
+ assert.ok(!h.events.some(x=>x[0]==='play'));
+ const n=p.seeks.length;
+ h.mediaActions.get('seekto')({seekTime:NaN});p.length=Infinity;
+ h.mediaActions.get('seekto')({seekTime:25});p.length=100;p.status=h.state.CUED;
+ h.mediaActions.get('seekto')({seekTime:10});assert.equal(p.seeks.length,n);
+});
+test('page range stays under the user finger, then uses the shared seek and clears on song change',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=5;
+ const slider=h.$('seek');slider.value='330';slider.oninput();
+ await h.playbackTick();assert.equal(Number(slider.value),330);assert.equal(p.seeks.length,0);
+ slider.onchange();assert.equal(p.seeks.at(-1),33);
+ await h.click(h.lookup('.card')[1]);await h.playbackTick();
+ assert.deepEqual(p.loads,[A.youtubeId,B.youtubeId]);assert.notEqual(h.positions.at(-1)?.position,33);
+});
+
+test('a late end event cannot skip the track during a backward seek',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=99.6;
+ p.seekTo=function(t){this.seeks.push(t)};
+ h.mediaActions.get('seekto')({seekTime:12});p.emit(h.state.ENDED);
+ assert.deepEqual(p.loads,[A.youtubeId]);assert.deepEqual(p.seeks,[12]);
+ p.time=12;p.emit(h.state.PLAYING);h.advance(500);await h.playbackTick();
+ assert.equal(h.positions.at(-1).position,12);
 });
