@@ -403,3 +403,17 @@ test('browser-denied automatic resume leaves the manual Play path available once
  p.opts.events.onAutoplayBlocked();assert.match(h.$('status').textContent,/Stlač Prehrať/);
  await h.click(h.$('play'));assert.equal(p.time,43);assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId,A.youtubeId]);
 });
+
+test('a late PLAYING event without forward progress does not cancel the scheduled HTML5 recovery',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=43;await h.playbackTick();
+ p.error(5);p.emit(h.state.PLAYING);await h.recover();
+ assert.deepEqual(p.loads,[A.youtubeId,A.youtubeId]);assert.equal(p.time,43);
+});
+test('if the same iframe recovers with actual forward progress, do not reload it',async()=>{
+ const h=harness();await h.boot();await h.search('fixture search');await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=43;await h.playbackTick();
+ p.error(5);p.time=44;await h.recover();
+ assert.deepEqual(p.loads,[A.youtubeId]);assert.equal(h.$('status').textContent,'Prehráva sa');
+ p.time=46;await h.playbackTick();p.error(5);await h.recover();assert.deepEqual(p.loads,[A.youtubeId]);
+});
