@@ -13,7 +13,7 @@ const tr = (id,title,artist='QA Artist') => ({youtubeId:id,title,artist,duration
 const A = tr('aaaaaaaaaaa','Prvá skladba'), B = tr('bbbbbbbbbbb','Druhá skladba'), C = tr('ccccccccccc','Tretia skladba');
 const D = tr('ddddddddddd','Odporúčaná skladba'), E = tr('eeeeeeeeeee','Mobilná skladba');
 
-function harness({remote = false, response, width = 1280, delayedReady = false} = {}) {
+function harness({remote = false, response, width = 1280, delayedReady = false, nativePlaylist = false} = {}) {
   const classes = () => {
     const set = new Set();
     return {add:(...args)=>args.forEach(x=>set.add(x)), remove:(...args)=>args.forEach(x=>set.delete(x)),
@@ -88,6 +88,34 @@ function harness({remote = false, response, width = 1280, delayedReady = false} 
     emit(status){this.status=status;this.opts.events.onStateChange?.({data:status,target:this});}
     error(code){this.opts.events.onError?.({data:code,target:this});}
   }
+  // Model the iframe's own playback clock independently of the host page's events and timers.
+  if(nativePlaylist)Object.assign(Player.prototype,{
+    loadPlaylist(ids,index=0,startSeconds=0){
+      // The IFrame API's positional form accepts an array of individual video IDs.
+      assert.ok(Array.isArray(ids),'expected an array of video IDs');
+      this.playlist=Array.from(ids);this.loop=false;
+      this.playVideoAt(index);this.time=startSeconds;
+      events.push(['loadPlaylist',this.playlist.slice(),index,startSeconds]);
+    },
+    getPlaylist(){return this.playlist||[];},
+    getPlaylistIndex(){return this.playlistIndex??-1;},
+    playVideoAt(index){
+      assert.ok(this.playlist?.[index],'valid index in the native playlist');
+      this.playlistIndex=index;this.videoId=this.playlist[index];this.time=0;this.status=state.PLAYING;
+    },
+    setLoop(loop){this.loop=loop;},
+    nextVideo(){this.playVideoAt((this.playlistIndex+1)%this.playlist.length);},
+    previousVideo(){this.playVideoAt(Math.max(0,this.playlistIndex-1));},
+    naturalEnd({reportEnded=true,reportPlaying=true}={}){
+      assert.equal(this.status,state.PLAYING,'the iframe must actually be playing');
+      this.time=this.length;this.status=state.ENDED;
+      if(reportEnded)this.opts.events.onStateChange({data:state.ENDED,target:this});
+      const index=this.playlistIndex+1;
+      if(!this.playlist?.[index]&&!this.loop)return;
+      this.playVideoAt(index<this.playlist.length?index:0);
+      if(reportPlaying)this.opts.events.onStateChange({data:state.PLAYING,target:this});
+    }
+  });
   const stateUrl = new URL(remote ? '/?remote=1&s=fixture-session' : '/',ORIGIN);
   const win = {innerWidth:width, scrollTo(){},matchMedia:()=>({matches:false}),
     addEventListener:(k,fn)=>add(windowListeners,k,fn)};
@@ -131,6 +159,10 @@ function harness({remote = false, response, width = 1280, delayedReady = false} 
     await flush();
   }
   return {$,lookup,doc,win,calls,events,mediaActions,positions,advance:n=>now+=n,storage,state,player:()=>player,
+    visibility(hidden){
+      doc.hidden=hidden;doc.visibilityState=hidden?'hidden':'visible';
+      for(const fn of listeners.get('visibilitychange')||[])fn();
+    },
     async boot(){await flush();if(!remote){win.onYouTubeIframeAPIReady?.();await flush();}},
     async search(q){$('q').value=q;await $('searchForm').onsubmit(cleanEvent);await flush();},
     async click(e){await e.onclick(cleanEvent);await flush();},
@@ -416,4 +448,76 @@ test('if the same iframe recovers with actual forward progress, do not reload it
  p.error(5);p.time=44;await h.recover();
  assert.deepEqual(p.loads,[A.youtubeId]);assert.equal(h.$('status').textContent,'Prehráva sa');
  p.time=46;await h.playbackTick();p.error(5);await h.recover();assert.deepEqual(p.loads,[A.youtubeId]);
+});
+
+test('a hidden player advances ten tracks in the native playlist with no host timer or network handoff',async()=>{
+ const tracks=Array.from({length:26},(_,i)=>tr('track'+String(i).padStart(6,'0'),'Song '+i));
+ const h=harness({nativePlaylist:true,response:({u,json})=>
+   u.searchParams.get('q')==='long fixture'?json({items:tracks,hasMore:false}):null});
+ await h.boot();await h.search('long fixture');await h.click(h.$('shuffle'));
+ await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);h.visibility(true);
+ assert.ok(p.getPlaylist().length>20);
+ const requests=h.calls.length;
+ for(let i=1;i<=10;i++){
+   // Three transitions occur while the parent receives no callbacks at all.
+   p.naturalEnd({reportEnded:i>3,reportPlaying:i>3});
+   assert.equal(p.videoId,tracks[i].youtubeId);
+   if(i>3)assert.equal(h.$('now').textContent,tracks[i].title);
+ }
+ assert.equal(h.calls.length,requests);
+ assert.deepEqual(p.loads,[]);
+ assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+ // A delayed ENDED message carries no useful identity after the new item starts.
+ p.opts.events.onStateChange({data:h.state.ENDED,target:p});
+ h.visibility(false);await h.playbackTick();
+ assert.equal(h.$('now').textContent,tracks[10].title);
+ assert.equal(h.win.navigator.mediaSession.metadata.title,tracks[10].title);
+ assert.equal(p.videoId,tracks[10].youtubeId);
+});
+
+test('returning from a suspended page reconciles the actual native track without rewinding it',async()=>{
+ const h=harness({nativePlaylist:true});await h.boot();await h.search('fixture search');
+ await h.click(h.$('shuffle'));await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);h.visibility(true);
+ p.naturalEnd({reportEnded:false,reportPlaying:false});
+ p.naturalEnd({reportEnded:false,reportPlaying:false});
+ p.time=17;h.visibility(false);await h.playbackTick();
+ assert.equal(h.$('now').textContent,C.title);
+ assert.equal(h.win.navigator.mediaSession.metadata.title,C.title);
+ assert.equal(p.time,17);assert.equal(p.videoId,C.youtubeId);
+ assert.deepEqual(p.loads,[]);
+});
+
+test('lock-screen pause, seek and explicit next still operate on the active native track',async()=>{
+ const h=harness({nativePlaylist:true});await h.boot();await h.search('fixture search');
+ await h.click(h.$('shuffle'));await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);h.visibility(true);
+ h.mediaActions.get('seekto')({seekTime:47});assert.equal(p.time,47);
+ h.mediaActions.get('pause')();p.emit(h.state.PAUSED);
+ p.opts.events.onStateChange({data:h.state.ENDED,target:p});
+ await h.playbackTick();await h.timers();
+ assert.equal(p.status,h.state.PAUSED);assert.equal(p.videoId,A.youtubeId);
+ h.mediaActions.get('play')();p.emit(h.state.PLAYING);
+ h.mediaActions.get('nexttrack')();p.emit(h.state.PLAYING);
+ assert.equal(p.videoId,B.youtubeId);assert.equal(h.$('now').textContent,B.title);
+ h.mediaActions.get('previoustrack')();p.emit(h.state.PLAYING);
+ assert.equal(p.videoId,A.youtubeId);assert.equal(h.$('now').textContent,A.title);
+});
+
+test('a single search result stages its asynchronously fetched successors before its end',async()=>{
+ let resolveRelated;
+ const related=new Promise(resolve=>{resolveRelated=resolve;});
+ const h=harness({nativePlaylist:true,response:async({u,json})=>{
+   if(u.searchParams.get('q')==='one fixture')return json({items:[A],hasMore:false});
+   if(u.pathname==='/api/youtube-related')return json({items:await related});
+ }});
+ await h.boot();await h.search('one fixture');await h.click(h.$('shuffle'));
+ await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=19;
+ resolveRelated([B,C]);await new Promise(resolve=>setImmediate(resolve));await h.playbackTick();
+ assert.equal(p.videoId,A.youtubeId);assert.equal(p.time,19);
+ assert.deepEqual(p.getPlaylist().slice(0,3),[A.youtubeId,B.youtubeId,C.youtubeId]);
+ h.visibility(true);p.naturalEnd({reportEnded:false});
+ assert.equal(h.$('now').textContent,B.title);
 });
