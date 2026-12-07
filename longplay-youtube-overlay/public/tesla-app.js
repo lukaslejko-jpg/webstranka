@@ -306,7 +306,7 @@ function refreshNativeQueue() {
   const position=pendingSeek?.target??player.getCurrentTime();
   if(Number.isFinite(position))loadTrack(position,true);
 }
-function syncNativeTrack() {
+function syncNativeTrack(state) {
   const batch=nativeQueue;
   if(!batch?.allowAdvance||pausePending||html5Recovery)return false;
   const index=player.getPlaylistIndex?.();
@@ -318,6 +318,7 @@ function syncNativeTrack() {
   for(const skipped of batch.ids.slice(batch.index+1,index))playedIds.add(skipped);
   batch.index=index;
   start(track,true,true);
+  if(state===YT.PlayerState.ENDED)playingEpoch=playbackEpoch;
   return true;
 }
 function applyStart(intent) {
@@ -451,8 +452,23 @@ function seekOffset(details) {
 }
 function tick() {
   if(!ready||!current)return;
-  if(nativeQueue&&player.getPlayerState()===YT.PlayerState.PLAYING&&syncNativeTrack())onPlayerState({data:YT.PlayerState.PLAYING});
+  if(nativeQueue?.allowAdvance){
+    const state=player.getPlayerState();
+    if(state===YT.PlayerState.PLAYING||state===YT.PlayerState.ENDED){
+      const moved=syncNativeTrack(state);
+      const missedEnd=state===YT.PlayerState.ENDED&&endedEpoch!==playbackEpoch&&
+        !repeat&&nativeQueue.index===nativeQueue.ids.length-1;
+      if(moved||missedEnd)onPlayerState({data:state});
+    }
+  }
   const sample=readCurrentTimeline();
+  if(nativeQueue?.retryEpoch===playbackEpoch&&sample&&sample.position>0&&
+     sample.duration-sample.position<=30&&wantPlayback&&!pausePending&&!html5Recovery&&
+     player.getPlayerState()===YT.PlayerState.PLAYING&&navigator.onLine!==false){
+    const epoch=playbackEpoch;
+    delete nativeQueue.retryEpoch;
+    void expandQueue(true).then(()=>{if(playbackEpoch===epoch)refreshNativeQueue()});
+  }
   const recovery=html5Recovery?.epoch===playbackEpoch?html5Recovery:null;
   if(sample&&!recovery&&playingEpoch===playbackEpoch&&wantPlayback&&!pendingSeek){
     try{if(player.getPlayerState()===YT.PlayerState.PLAYING)lastVerifiedTimeline=sample}catch{}
@@ -502,7 +518,7 @@ function onPlayerState(e, confirming=false) {
   if(!current||appliedEpoch!==playbackEpoch)return;
   const states=YT.PlayerState;
   const actual=player?.getPlayerState?.();
-  if(e.data===states.PLAYING&&actual===states.PLAYING)syncNativeTrack();
+  if(actual===e.data&&(actual===states.PLAYING||actual===states.ENDED))syncNativeTrack(actual);
   if(!matchesCurrentVideo())return;
   if(Number.isFinite(actual)&&actual!==e.data){
     if(!confirming&&!stateCheck){
@@ -530,8 +546,11 @@ function onPlayerState(e, confirming=false) {
     if(first){
       const epoch=playbackEpoch;
       const almostEmpty=nativeQueue&&!repeat&&nativeQueue.ids.length-nativeQueue.index<=5;
-      void expandQueue(almostEmpty).then(()=>{
-        if(epoch===playbackEpoch)refreshNativeQueue();
+      void expandQueue(almostEmpty).then(added=>{
+        if(epoch!==playbackEpoch)return;
+        refreshNativeQueue();
+        if(!added&&almostEmpty&&nativeQueue&&nativeQueue.index===nativeQueue.ids.length-1)
+          nativeQueue.retryEpoch=epoch;
       });
     }
   } else if(e.data===states.PAUSED){
@@ -595,12 +614,14 @@ function initYT() {
       },
       onStateChange:onPlayerState,
       onAutoplayBlocked:()=>{
+        syncNativeTrack();
         if(current&&appliedEpoch===playbackEpoch&&wantPlayback&&matchesCurrentVideo()){
           if(html5Recovery?.mode==='auto'){html5Recovery.tried=false;html5Recovery.mode='';}
           playbackFailure('Automatické prehrávanie je blokované. Stlač Prehrať.');
         }
       },
       onError:e=>{
+        syncNativeTrack();
         if(current&&appliedEpoch===playbackEpoch&&matchesCurrentVideo()){
           if(e.data===5){
             const previous=html5Recovery?.epoch===playbackEpoch?html5Recovery:null;

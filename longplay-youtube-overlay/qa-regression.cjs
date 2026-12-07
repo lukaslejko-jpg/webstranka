@@ -521,3 +521,52 @@ test('a single search result stages its asynchronously fetched successors before
  h.visibility(true);p.naturalEnd({reportEnded:false});
  assert.equal(h.$('now').textContent,B.title);
 });
+
+test('waking after the entire native queue ended reconciles its last item and stops without another lookup',async()=>{
+ const h=harness({nativePlaylist:true});await h.boot();await h.search('fixture search');
+ await h.click(h.$('shuffle'));await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);
+ await new Promise(resolve=>setImmediate(resolve));
+ h.visibility(true);
+ for(let i=0;i<3;i++)p.naturalEnd({reportEnded:false,reportPlaying:false});
+ assert.equal(p.status,h.state.ENDED);
+ const requests=h.calls.filter(({u})=>u.pathname.startsWith('/api/youtube-')).length;
+ h.visibility(false);await h.playbackTick();
+ // The delayed terminal message, if delivered later, must be idempotent.
+ p.opts.events.onStateChange({data:h.state.ENDED,target:p});
+ await h.playbackTick();
+ assert.equal(h.$('now').textContent,C.title);assert.equal(p.videoId,C.youtubeId);
+ assert.equal(h.$('play').getAttribute('aria-label'),'Prehrať');
+ assert.equal(h.win.navigator.mediaSession.playbackState,'paused');
+ assert.equal(h.calls.filter(({u})=>u.pathname.startsWith('/api/youtube-')).length,requests);
+ assert.equal(h.events.filter(([action])=>action==='loadPlaylist').length,1);
+});
+
+test('a verified native successor that fails before PLAYING displays its own embedding error',async()=>{
+ const h=harness({nativePlaylist:true});await h.boot();await h.search('fixture search');
+ await h.click(h.$('shuffle'));await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);h.visibility(true);
+ p.playVideoAt(1);p.status=h.state.UNSTARTED;p.error(150);
+ assert.equal(h.$('now').textContent,B.title);
+ assert.match(h.$('status').textContent,/150/);
+ assert.equal(new URL(h.$('openYouTube').href).searchParams.get('v'),B.youtubeId);
+ assert.equal(h.$('play').getAttribute('aria-label'),'Prehrať');
+ assert.equal(h.events.filter(([action])=>action==='loadPlaylist').length,1);
+});
+
+test('changing repeat or shuffle mid-track preserves the playhead and uses the new native order',async()=>{
+ const h=harness({nativePlaylist:true});await h.boot();await h.search('fixture search');
+ await h.click(h.$('shuffle'));await h.click(h.lookup('.card')[0]);
+ const p=h.player();p.emit(h.state.PLAYING);p.time=44;
+ await h.click(h.$('repeat'));
+ assert.equal(p.time,44);assert.deepEqual(p.getPlaylist(),[A.youtubeId]);
+ h.visibility(true);p.naturalEnd();assert.equal(p.videoId,A.youtubeId);
+ assert.equal(p.status,h.state.PLAYING);h.visibility(false);
+ p.time=18;await h.click(h.$('repeat'));assert.equal(p.time,18);
+ assert.deepEqual(p.getPlaylist(),[A.youtubeId,B.youtubeId,C.youtubeId]);
+ await h.click(h.$('shuffle'));
+ assert.equal(p.time,18);assert.equal(p.getPlaylist()[0],A.youtubeId);
+ assert.deepEqual(new Set(p.getPlaylist().slice(1)),new Set([B.youtubeId,C.youtubeId]));
+ const nextId=p.getPlaylist()[1];p.naturalEnd();assert.equal(p.videoId,nextId);
+ assert.equal(h.$('now').textContent,nextId===B.youtubeId?B.title:C.title);
+});
