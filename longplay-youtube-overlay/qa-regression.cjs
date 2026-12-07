@@ -13,7 +13,7 @@ const tr = (id,title,artist='QA Artist') => ({youtubeId:id,title,artist,duration
 const A = tr('aaaaaaaaaaa','Prvá skladba'), B = tr('bbbbbbbbbbb','Druhá skladba'), C = tr('ccccccccccc','Tretia skladba');
 const D = tr('ddddddddddd','Odporúčaná skladba'), E = tr('eeeeeeeeeee','Mobilná skladba');
 
-function harness({remote = false, response, width = 1280, delayedReady = false, nativePlaylist = false, userAgent = '', platform = '', maxTouchPoints = 0, mobile = false, savedStorage = [], writeDenied = false} = {}) {
+function harness({remote = false, response, width = 1280, delayedReady = false, nativePlaylist = false, userAgent = '', platform = '', maxTouchPoints = 0, mobile = false, savedStorage = [], writeDenied = false, initialMediaState = 'PLAYING', deferredPlay = false} = {}) {
   const classes = () => {
     const set = new Set();
     return {add:(...args)=>args.forEach(x=>set.add(x)), remove:(...args)=>args.forEach(x=>set.delete(x)),
@@ -73,7 +73,19 @@ function harness({remote = false, response, width = 1280, delayedReady = false, 
   class Player {
     constructor(id, opts){
       this.id=id;this.opts=opts;this.time=0;this.length=100;this.status=state.PAUSED;this.videoId='';
-      this.loads=[];this.seeks=[];player=this;if(!delayedReady)queueMicrotask(()=>this.makeReady());
+      this.loads=[];this.seeks=[];player=this;
+      // Browser-created media can already be playing, buffering or blocked before the host receives onReady.
+      if(opts.videoId){
+        this.videoId=opts.videoId;
+        // With a CSV playlist the live iframe starts at its first member; it does not prepend videoId.
+        const ids=String(opts.playerVars.playlist||'').split(',').filter(Boolean);
+        this.playlist=ids;this.playlistIndex=ids.length?0:-1;
+        this.videoId=ids[0]||opts.videoId;
+        this.loop=Number(opts.playerVars.loop)===1;
+        this.status=Number(opts.playerVars.autoplay)===1?state[initialMediaState]:state.CUED;
+        events.push(['embedSource',this.videoId,this.playlist.slice()]);
+      }
+      if(!delayedReady)queueMicrotask(()=>this.makeReady());
     }
     makeReady(){this.opts.events.onReady?.({target:this});}
     loadVideoById(v,start=0){this.videoId=v.videoId||v;this.time=v.startSeconds??start;this.loads.push(this.videoId);}
@@ -82,7 +94,7 @@ function harness({remote = false, response, width = 1280, delayedReady = false, 
     getVideoUrl(){return 'https://www.youtube.com/watch?v='+this.videoId;}
     getCurrentTime(){return this.time;}getDuration(){return this.length;}
     getPlayerState(){return this.status;}
-    playVideo(){events.push(['play']);this.status=state.PLAYING;}
+    playVideo(){events.push(['play']);if(!deferredPlay)this.status=state.PLAYING;}
     pauseVideo(){events.push(['pause']);this.status=state.PAUSED;}
     seekTo(t){this.seeks.push(t);this.time=t;}
     emit(status){this.status=status;this.opts.events.onStateChange?.({data:status,target:this});}
@@ -96,6 +108,10 @@ function harness({remote = false, response, width = 1280, delayedReady = false, 
       this.playlist=Array.from(ids);this.loop=false;
       this.playVideoAt(index);this.time=startSeconds;
       events.push(['loadPlaylist',this.playlist.slice(),index,startSeconds]);
+    },
+    cuePlaylist(ids,index=0,startSeconds=0){
+      this.playlist=Array.from(ids);this.playVideoAt(index);this.status=state.CUED;this.time=startSeconds;
+      events.push(['cuePlaylist',this.videoId]);
     },
     getPlaylist(){return this.playlist||[];},
     getPlaylistIndex(){return this.playlistIndex??-1;},
@@ -171,10 +187,12 @@ function harness({remote = false, response, width = 1280, delayedReady = false, 
       doc.hidden=hidden;doc.visibilityState=hidden?'hidden':'visible';
       for(const fn of listeners.get('visibilitychange')||[])fn();
     },
+    pageEvent(type,persisted=true){for(const fn of windowListeners.get(type)||[])fn({type,persisted});},
     async boot(){await flush();if(!remote){win.onYouTubeIframeAPIReady?.();await flush();}},
     async search(q){$('q').value=q;await $('searchForm').onsubmit(cleanEvent);await flush();},
     async click(e){await e.onclick(cleanEvent);await flush();},
     async timers(){await runTimers(timeouts);}, async stall(){await runTimers(timeouts,v=>v.n===14000);}, async recover(){await runTimers(timeouts,v=>v.n===400);},
+    async cachePlaybackCheck(){now+=750;await runTimers(timeouts,v=>v.n===750);},
     async poll(){
       await runTimers(intervals,v=>v.n>=800);
       await runTimers(timeouts,v=>/\bpollRemote\s*\(/.test(String(v.fn)));
@@ -768,7 +786,7 @@ for(const [label,storage,expected] of [
    p.emit(h.state.PLAYING);
    assert.equal(h.$('status').textContent,'Prehráva sa');
    p.makeReady();await h.boot();
-   assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+   assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist'||cmd==='embedSource').length,1);
  });
 }
 
@@ -843,5 +861,174 @@ for(const [badKey,badValue] of [
    await h.boot();
    assert.equal(h.player().videoId,B.youtubeId);assert.equal(h.player().status,h.state.PLAYING);
    assert.equal(h.player().getPlaylist()[0],B.youtubeId);assert.equal(h.$('now').textContent,B.title);
+ });
+}
+
+
+for(const mode of ['PLAYING','BUFFERING']){
+ test('saved media boots directly in the iframe and keeps its '+mode+' playhead at readiness',async()=>{
+   const h=harness({mobile:true,nativePlaylist:true,delayedReady:true,initialMediaState:mode,
+     savedStorage:savedPlayback({current:storedTrack(B)})});
+   const p=h.player();
+   assert.equal(p.opts.videoId,B.youtubeId,'the first iframe navigation requests the saved song');
+   assert.equal(Number(p.opts.playerVars.autoplay),1);assert.notEqual(Number(p.opts.playerVars.mute),1);
+   assert.deepEqual(p.getPlaylist(),[B.youtubeId,C.youtubeId]);
+   p.time=7.25;
+   p.makeReady();p.makeReady();await h.boot();
+   assert.equal(h.$('now').textContent,B.title);
+   assert.equal(p.time,7.25);
+   assert.equal(p.getPlayerState(),h.state[mode]);
+   if(mode==='PLAYING')assert.equal(h.$('status').textContent,'Prehráva sa');
+   else assert.notEqual(h.$('status').textContent,'Prehráva sa');
+   assert.deepEqual(h.events.filter(([cmd])=>['play','loadPlaylist','cuePlaylist'].includes(cmd)),[]);
+   assert.deepEqual(p.loads,[]);
+   p.emit(h.state.PLAYING);h.visibility(true);
+   p.naturalEnd({reportEnded:false,reportPlaying:false});
+   assert.equal(p.videoId,C.youtubeId);
+   h.visibility(false);await h.playbackTick();
+   assert.equal(h.$('now').textContent,C.title);
+ });
+}
+
+test('a denied native autoplay reported before onReady remains stopped until manual Play',async()=>{
+ const h=harness({mobile:true,nativePlaylist:true,delayedReady:true,initialMediaState:'UNSTARTED',
+   savedStorage:savedPlayback({current:storedTrack(B)})});
+ const p=h.player();
+ p.opts.events.onAutoplayBlocked({target:p});p.makeReady();await h.boot();await h.playbackTick();await h.stall();
+ assert.equal(p.videoId,B.youtubeId);
+ assert.equal(p.getPlayerState(),h.state.UNSTARTED);
+ assert.match(h.$('status').textContent,/blokované|Prehrať/);
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='loadPlaylist'||cmd==='play'),[]);
+ await h.click(h.$('play'));p.emit(h.state.PLAYING);
+ assert.equal(p.getPlayerState(),h.state.PLAYING);assert.deepEqual(p.getPlaylist(),[B.youtubeId,C.youtubeId]);
+});
+
+test('a user pause before native startup readiness is honored when the iframe becomes ready',async()=>{
+ const h=harness({nativePlaylist:true,delayedReady:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+ const p=h.player();h.mediaActions.get('pause')();
+ p.makeReady();await h.boot();await h.playbackTick();
+ assert.equal(p.videoId,B.youtubeId);assert.ok([h.state.PAUSED,h.state.CUED].includes(p.getPlayerState()));
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[]);
+});
+
+test('a blocked initial embed cannot override a later selection pending readiness',async()=>{
+ const h=harness({mobile:true,nativePlaylist:true,delayedReady:true,initialMediaState:'UNSTARTED',
+   savedStorage:savedPlayback({current:storedTrack(B)})});
+ const p=h.player();
+ assert.equal(p.opts.videoId,B.youtubeId);
+ await h.click(h.lookup('.card')[2]);
+ p.opts.events.onAutoplayBlocked({target:p});
+ p.makeReady();await h.boot();p.emit(h.state.PLAYING);
+ assert.equal(p.videoId,C.youtubeId);assert.equal(h.$('now').textContent,C.title);
+ assert.equal(h.$('status').textContent,'Prehráva sa');
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='loadPlaylist').map(e=>e[1][0]),[C.youtubeId]);
+});
+
+for(const mode of ['CUED','PAUSED']){
+ test('native '+mode+' with no denial gets one normal Play request without a false success',async()=>{
+   const h=harness({mobile:true,nativePlaylist:true,delayedReady:true,initialMediaState:mode,deferredPlay:true,
+     savedStorage:savedPlayback({current:storedTrack(B)})});
+   const p=h.player();
+   assert.equal(p.videoId,B.youtubeId);p.makeReady();p.makeReady();await h.boot();await h.playbackTick();
+   assert.equal(p.videoId,B.youtubeId);assert.deepEqual(p.getPlaylist(),[B.youtubeId,C.youtubeId]);
+   assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'),[['play']]);
+   assert.deepEqual(h.events.filter(([cmd])=>cmd==='loadPlaylist'),[]);
+   assert.notEqual(h.$('status').textContent,'Prehráva sa');
+   assert.equal(h.$('play').getAttribute('aria-label'),'Prehrať');
+   p.opts.events.onAutoplayBlocked({target:p});await h.playbackTick();await h.stall();
+   assert.match(h.$('status').textContent,/blokované|Prehrať/);
+   assert.equal(h.events.filter(([cmd])=>cmd==='play').length,1);
+ });
+}
+
+test('a buffering native startup that later becomes cued gets exactly one Play',async()=>{
+ const h=harness({mobile:true,nativePlaylist:true,initialMediaState:'BUFFERING',deferredPlay:true,
+   savedStorage:savedPlayback({current:storedTrack(B)})});
+ await h.boot();const p=h.player();await h.playbackTick();
+ assert.equal(p.getPlayerState(),h.state.BUFFERING);
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'),[]);
+ assert.equal(h.$('play').getAttribute('aria-label'),'Prehrať');
+ p.emit(h.state.CUED);p.emit(h.state.CUED);await h.playbackTick();
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[['play']]);
+ assert.deepEqual(p.getPlaylist(),[B.youtubeId,C.youtubeId]);assert.equal(p.videoId,B.youtubeId);
+ assert.equal(h.$('play').getAttribute('aria-label'),'Prehrať');assert.notEqual(h.$('status').textContent,'Prehráva sa');
+ p.emit(h.state.PLAYING);
+ assert.equal(h.$('play').getAttribute('aria-label'),'Pozastaviť');assert.equal(h.$('status').textContent,'Prehráva sa');
+});
+
+test('a pre-ready user pause remains effective when an unstarted iframe later starts on its own',async()=>{
+ const h=harness({nativePlaylist:true,delayedReady:true,initialMediaState:'UNSTARTED',
+   savedStorage:savedPlayback({current:storedTrack(B)})});
+ const p=h.player();h.mediaActions.get('pause')();
+ p.makeReady();await h.boot();await h.playbackTick();
+ assert.equal(h.$('play').getAttribute('aria-label'),'Prehrať');
+ p.emit(h.state.PLAYING);await h.playbackTick();
+ assert.ok([h.state.PAUSED,h.state.CUED].includes(p.getPlayerState()),'the late iframe playback must actually stop');
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[]);
+ assert.notEqual(h.$('status').textContent,'Prehráva sa');assert.equal(h.$('play').getAttribute('aria-label'),'Prehrať');
+ await h.click(h.$('play'));p.emit(h.state.PLAYING);
+ assert.equal(p.getPlayerState(),h.state.PLAYING);assert.equal(h.$('play').getAttribute('aria-label'),'Pozastaviť');
+ assert.equal(p.videoId,B.youtubeId);assert.deepEqual(p.getPlaylist(),[B.youtubeId,C.youtubeId]);
+});
+
+test('returning to a cached page preserves an explicit user pause',async()=>{
+ const h=harness({mobile:true,nativePlaylist:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+ await h.boot();const p=h.player();
+ p.emit(h.state.PLAYING);await h.click(h.$('play'));p.emit(h.state.PAUSED);
+ h.pageEvent('pagehide');const commands=h.events.length;
+ h.pageEvent('pageshow');await h.playbackTick();
+ assert.equal(p.status,h.state.PAUSED);assert.equal(p.videoId,B.youtubeId);
+ assert.deepEqual(h.events.slice(commands).filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[]);
+});
+
+test('returning to a cached page leaves the current playing item and position intact',async()=>{
+ const h=harness({mobile:true,nativePlaylist:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+ await h.boot();const p=h.player();p.emit(h.state.PLAYING);p.time=38;
+ h.pageEvent('pagehide');const commands=h.events.length;
+ h.pageEvent('pageshow');await h.playbackTick();
+ assert.equal(p.status,h.state.PLAYING);assert.equal(p.videoId,B.youtubeId);assert.equal(p.time,38);
+ assert.deepEqual(h.events.slice(commands).filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[]);
+});
+
+
+test('a BFCache-suspended playing track gets one resume at the same position on return',async()=>{
+ const h=harness({mobile:true,nativePlaylist:true,deferredPlay:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+ await h.boot();const p=h.player();p.emit(h.state.PLAYING);p.time=38;await h.playbackTick();
+ h.pageEvent('pagehide');const commands=h.events.length;
+ // Safari can park the actual media while the page is suspended, with no JS PAUSED callback.
+ p.status=h.state.PAUSED;
+ h.pageEvent('pageshow');h.pageEvent('pageshow');await h.playbackTick();
+ assert.equal(p.videoId,B.youtubeId);assert.equal(p.time,38);assert.deepEqual(p.seeks,[]);
+ assert.deepEqual(h.events.slice(commands).filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[['play']]);
+ p.emit(h.state.PLAYING);assert.equal(h.$('status').textContent,'Prehráva sa');
+});
+
+test('an explicit pause between pagehide and pageshow cancels a BFCache resume',async()=>{
+ const h=harness({nativePlaylist:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+ await h.boot();const p=h.player();p.emit(h.state.PLAYING);p.time=38;
+ h.pageEvent('pagehide');h.mediaActions.get('pause')();p.emit(h.state.PAUSED);
+ const commands=h.events.length;
+ h.pageEvent('pageshow');await h.playbackTick();
+ assert.equal(p.status,h.state.PAUSED);assert.equal(p.time,38);
+ assert.deepEqual(h.events.slice(commands).filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[]);
+});
+
+for(const change of ['frozen','progressing','paused','switched','hidden']){
+ test('a cached iframe that reports PLAYING on return is '+change+' during the progress check',async()=>{
+   const h=harness({mobile:true,nativePlaylist:true,deferredPlay:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+   await h.boot();const p=h.player();p.emit(h.state.PLAYING);p.time=38;await h.playbackTick();
+   h.pageEvent('pagehide');h.pageEvent('pageshow');
+   assert.equal(p.getPlayerState(),h.state.PLAYING);
+   assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),[],'a playing iframe has time to advance');
+   if(change==='progressing')p.time+=0.65;
+   if(change==='paused'){await h.click(h.$('play'));p.emit(h.state.PAUSED);}
+   if(change==='switched')p.nextVideo();
+   if(change==='hidden')h.visibility(true);
+   await h.cachePlaybackCheck();await h.cachePlaybackCheck();
+   assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'||cmd==='loadPlaylist'),change==='frozen'?[['play']]:[]);
+   assert.equal(p.videoId,change==='switched'?C.youtubeId:B.youtubeId);
+   assert.deepEqual(p.seeks,[]);assert.deepEqual(p.loads,[]);
+   assert.equal(p.time,change==='progressing'?38.65:change==='switched'?0:38);
+   if(change==='paused')assert.equal(p.getPlayerState(),h.state.PAUSED);
  });
 }
