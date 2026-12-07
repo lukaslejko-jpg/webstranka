@@ -13,7 +13,7 @@ const tr = (id,title,artist='QA Artist') => ({youtubeId:id,title,artist,duration
 const A = tr('aaaaaaaaaaa','Prvá skladba'), B = tr('bbbbbbbbbbb','Druhá skladba'), C = tr('ccccccccccc','Tretia skladba');
 const D = tr('ddddddddddd','Odporúčaná skladba'), E = tr('eeeeeeeeeee','Mobilná skladba');
 
-function harness({remote = false, response, width = 1280, delayedReady = false, nativePlaylist = false} = {}) {
+function harness({remote = false, response, width = 1280, delayedReady = false, nativePlaylist = false, userAgent = '', platform = '', maxTouchPoints = 0, mobile = false} = {}) {
   const classes = () => {
     const set = new Set();
     return {add:(...args)=>args.forEach(x=>set.add(x)), remove:(...args)=>args.forEach(x=>set.delete(x)),
@@ -117,10 +117,15 @@ function harness({remote = false, response, width = 1280, delayedReady = false, 
     }
   });
   const stateUrl = new URL(remote ? '/?remote=1&s=fixture-session' : '/',ORIGIN);
+  if(mobile)stateUrl.searchParams.set('mobile','1');
   const win = {innerWidth:width, scrollTo(){},matchMedia:()=>({matches:false}),
     addEventListener:(k,fn)=>add(windowListeners,k,fn)};
   const timer = (m,fn,n)=>{const id=++serial;m.set(id,{fn,n});return id;};
-  class Audio { constructor(src){this.src=src;} play(){return Promise.resolve();} pause(){} addEventListener(){} }
+  class Audio {
+    constructor(src){this.src=src;events.push(['host-audio-created']);}
+    play(){events.push(['host-audio-play']);return Promise.resolve();}
+    pause(){} addEventListener(){}
+  }
   const json=(data,status=200)=>({ok:status<300,status,json:async()=>data});
   const fetch=async (req,opts={})=>{
     const u=new URL(String(req),ORIGIN); const method=opts.method||'GET';calls.push({u,method,opts});
@@ -143,7 +148,7 @@ function harness({remote = false, response, width = 1280, delayedReady = false, 
   const positions=[];
   const mediaSession={setActionHandler:(k,fn)=>mediaActions.set(k,fn),setPositionState(v){positions.push(v)}};
   const context={window:win, document:doc, URL:url, URLSearchParams, Blob, Audio, AbortController,Date:class extends Date{static now(){return now}},
-    location:stateUrl, navigator:{mediaSession}, MediaMetadata:class{constructor(v){Object.assign(this,v);}},
+    location:stateUrl, navigator:{mediaSession,userAgent,platform,maxTouchPoints}, MediaMetadata:class{constructor(v){Object.assign(this,v);}},
     localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
     YT:{Player,PlayerState:state}, fetch, console:{...console,warn(){}},
     setTimeout:(fn,n)=>timer(timeouts,fn,n),setInterval:(fn,n)=>timer(intervals,fn,n),
@@ -569,4 +574,154 @@ test('changing repeat or shuffle mid-track preserves the playhead and uses the n
  assert.deepEqual(new Set(p.getPlaylist().slice(1)),new Set([B.youtubeId,C.youtubeId]));
  const nextId=p.getPlaylist()[1];p.naturalEnd();assert.equal(p.videoId,nextId);
  assert.equal(h.$('now').textContent,nextId===B.youtubeId?B.title:C.title);
+});
+
+async function startOrderedPlayer(options={}) {
+ const h=harness({nativePlaylist:true,...options});
+ await h.boot();await h.search('fixture search');await h.click(h.$('shuffle'));
+ await h.click(h.lookup('.card')[0]);
+ h.player().emit(h.state.PLAYING);
+ return h;
+}
+
+for(const [action,details,expected] of [
+ ['seekforward',{seekOffset:10},36],['seekbackward',{seekOffset:10},16],['seekto',{seekTime:54},54]
+]){
+ test('lock-screen '+action+' acts on the song already playing before the host wakes',async()=>{
+   const h=await startOrderedPlayer(),p=h.player();
+   h.visibility(true);
+   p.naturalEnd({reportEnded:false,reportPlaying:false});
+   p.time=26;
+   h.mediaActions.get(action)(details);
+   assert.equal(p.videoId,B.youtubeId);assert.deepEqual(p.seeks,[expected]);
+   assert.equal(h.win.navigator.mediaSession.metadata.title,B.title);
+   assert.equal(h.positions.at(-1).position,expected);
+   assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+ });
+}
+
+for(const [action,expected] of [['nexttrack',C],['previoustrack',A]]){
+ test('lock-screen '+action+' steps once from the actual native item with host callbacks suspended',async()=>{
+   const h=await startOrderedPlayer(),p=h.player();
+   h.visibility(true);p.naturalEnd({reportEnded:false,reportPlaying:false});
+   h.mediaActions.get(action)();
+   assert.equal(p.videoId,expected.youtubeId);
+   assert.equal(h.win.navigator.mediaSession.metadata.title,expected.title);
+ });
+}
+
+test('delayed background seek retains the slider and relative base while the iframe is buffering',async()=>{
+ const h=await startOrderedPlayer(),p=h.player();
+ p.time=24;await h.playbackTick();h.visibility(true);
+ p.seekTo=function(t){this.seeks.push(t)};
+ h.mediaActions.get('seekforward')({});
+ p.emit(h.state.BUFFERING);h.advance(3400);await h.playbackTick();
+ assert.equal(Number(h.$('seek').value),340);
+ assert.equal(h.positions.at(-1).position,34);
+ h.mediaActions.get('seekforward')({});
+ h.mediaActions.get('seekbackward')({seekOffset:5});
+ assert.deepEqual(p.seeks,[34,44,39]);
+ p.time=39;p.emit(h.state.PLAYING);h.advance(500);h.visibility(false);await h.playbackTick();
+ assert.equal(Number(h.$('seek').value),390);
+ assert.equal(p.videoId,A.youtubeId);
+});
+
+for(const [action,target] of [['seekforward',42],['seekbackward',22]]){
+ test('site and OS playheads reject a delayed pre-seek sample after '+action+' was acknowledged',async()=>{
+   const h=await startOrderedPlayer(),p=h.player();
+   p.time=32;await h.playbackTick();
+   p.seekTo=function(t){this.seeks.push(t)};
+   h.mediaActions.get(action)({});
+   p.time=target+0.2;h.advance(400);await h.playbackTick();
+   // The iframe sends an out-of-order sample from the same video after acknowledging the seek.
+   p.time=32.3;h.advance(1050);await h.playbackTick();
+   const displayed=Number(h.$('seek').value)/10;
+   assert.ok(Math.abs(displayed-target)<3,'the site rewound to '+displayed);
+   assert.ok(Math.abs(h.positions.at(-1).position-target)<3,'the lock screen received the old time');
+   h.mediaActions.get('seekforward')({});
+   assert.ok(Math.abs(p.seeks.at(-1)-(target+10))<3,'relative seek reused the stale report');
+   assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+ });
+}
+
+test('unchanged hidden iframe samples do not repeatedly rewind the running OS scrubber',async()=>{
+ const h=await startOrderedPlayer(),p=h.player();
+ p.time=24;h.advance(1100);await h.playbackTick();h.visibility(true);
+ const before=h.positions.length;
+ for(let i=0;i<3;i++){h.advance(1100);await h.playbackTick()}
+ const anchors=h.positions.slice(before).filter(v=>v&&v.playbackRate!==0);
+ const stale=anchors.filter(v=>Math.abs(v.position-24)<0.01);
+ assert.ok(stale.length<=1,'the OS was sent '+stale.length+' identical playing positions while replaying its clock');
+});
+
+for(const [name,device] of [
+ ['iPhone Safari',{userAgent:'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',platform:'iPhone',maxTouchPoints:5}],
+ ['iPad requesting a desktop site',{userAgent:'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15',platform:'MacIntel',maxTouchPoints:5}],
+ ['explicit mobile player',{mobile:true}]
+]){
+ test(name+' leaves lock-screen ownership to the iframe and keeps the in-page slider functional',async()=>{
+   const h=await startOrderedPlayer(device),p=h.player();
+   p.time=22;await h.playbackTick();
+   const seek=h.$('seek');seek.value='570';seek.oninput();seek.onchange();
+   assert.equal(p.seeks.length,1);assert.ok(Math.abs(p.seeks[0]-57)<0.001);
+   assert.deepEqual(p.getPlaylist(),[A.youtubeId,B.youtubeId,C.youtubeId]);
+   h.visibility(true);p.naturalEnd();h.visibility(false);await h.playbackTick();
+   assert.equal(p.videoId,B.youtubeId);
+   assert.equal(h.$('now').textContent,B.title);
+   assert.deepEqual(h.events.filter(([event])=>event.startsWith('host-audio')),[]);
+   assert.equal(h.mediaActions.size,0);
+   assert.equal(h.win.navigator.mediaSession.metadata,undefined);
+   assert.equal(h.win.navigator.mediaSession.playbackState,undefined);
+   assert.deepEqual(h.positions,[]);
+ });
+}
+
+test('mobile shows the actual song and playhead after native lock-screen Previous while the host slept',async()=>{
+ const h=await startOrderedPlayer({mobile:true}),p=h.player();
+ p.naturalEnd();p.time=54;await h.playbackTick();
+ assert.equal(h.$('now').textContent,B.title);
+ h.visibility(true);p.previousVideo();p.time=13;
+ h.visibility(false);await h.playbackTick();
+ assert.equal(h.$('now').textContent,A.title);
+ assert.equal(Number(h.$('seek').value),130);
+ const seek=h.$('seek');seek.value=390;seek.oninput();seek.onchange();
+ assert.deepEqual(p.seeks,[39]);assert.equal(p.videoId,A.youtubeId);
+ assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+});
+
+test('mobile reflects deliberate native forward and backward seeks on one song when the screen returns',async()=>{
+ const h=await startOrderedPlayer({mobile:true}),p=h.player();
+ p.time=35;await h.playbackTick();
+ for(const target of [65,20]){
+   h.visibility(true);p.seekTo(target,true);h.advance(4000);
+   h.visibility(false);await h.playbackTick();
+   // Another sample from the same video confirms that the native player really sought.
+   p.time=target+0.4;h.advance(400);await h.playbackTick();
+   assert.ok(Math.abs(Number(h.$('seek').value)/10-target)<=1);
+   assert.equal(h.$('now').textContent,A.title);assert.equal(p.videoId,A.youtubeId);
+ }
+ assert.deepEqual(p.seeks,[65,20]);
+ assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+});
+
+test('TV playback recovery resumes at the confirmed seek instead of a discarded old sample',async()=>{
+ const h=await startOrderedPlayer(),p=h.player();
+ p.time=32;await h.playbackTick();
+ p.seekTo=function(t){this.seeks.push(t)};
+ h.mediaActions.get('seekforward')({});
+ p.time=42.2;h.advance(400);await h.playbackTick();
+ p.time=32.3;h.advance(500);await h.playbackTick();
+ p.status=h.state.UNSTARTED;p.error(5);await h.recover();
+ assert.equal(p.videoId,A.youtubeId);assert.ok(Math.abs(p.time-42.2)<0.5);
+});
+
+test('a later background seek starts from confirmed progress after a suspended seek acknowledgement',async()=>{
+ const h=await startOrderedPlayer(),p=h.player();
+ h.visibility(true);p.time=32;
+ h.mediaActions.get('seekforward')({});
+ assert.equal(p.time,42);
+ // The first iframe update after sleeping arrives 15 seconds past the requested position.
+ h.advance(15000);p.time=57;
+ h.mediaActions.get('seekforward')({});
+ assert.deepEqual(p.seeks,[42,67]);assert.equal(p.videoId,A.youtubeId);
 });

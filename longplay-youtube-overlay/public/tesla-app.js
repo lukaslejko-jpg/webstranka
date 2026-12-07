@@ -14,11 +14,22 @@
     $('rst').textContent='Odoslané do Tesly: '+x.title;
   }catch{$('rst').textContent='Odoslanie do Tesly sa nepodarilo potvrdiť.'}
   finally{clearTimeout(timeout);sending=false}
-});$('rst').textContent=a.length+' výsledkov'}catch(e){$('rst').textContent='Chyba vyhľadávania'}}$('rf').onsubmit=e=>{e.preventDefault();rs()};return}function silentWavUrl(){const rate=8000,n=rate,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}const keepAlive=new Audio(silentWavUrl());keepAlive.loop=true;keepAlive.volume=0;const hold=()=>Promise.resolve(keepAlive.play()).catch(()=>{});document.addEventListener('pointerdown',hold,{once:true,capture:true});document.addEventListener('touchstart',hold,{once:true,capture:true});let player,ready=false,items=[],queue=[],idx=-1,current=null,shuffle=true,repeat=false,view='home';
+});$('rst').textContent=a.length+' výsledkov'}catch(e){$('rst').textContent='Chyba vyhľadávania'}}$('rf').onsubmit=e=>{e.preventDefault();rs()};return}function silentWavUrl(){const rate=8000,n=rate,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+// The accepted mobile player lets the audible YouTube iframe own the system clock and controls.
+const nativeMobileMedia=params.get('mobile')==='1'||/iPhone|iPad|iPod/i.test(navigator.userAgent||'')||
+  (navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const keepAlive=nativeMobileMedia?null:new Audio(silentWavUrl());
+const hold=()=>Promise.resolve(keepAlive?.play()).catch(()=>{});
+if(keepAlive){
+  keepAlive.loop=true;keepAlive.volume=0;
+  document.addEventListener('pointerdown',hold,{once:true,capture:true});
+  document.addEventListener('touchstart',hold,{once:true,capture:true});
+}
+let player,ready=false,items=[],queue=[],idx=-1,current=null,shuffle=true,repeat=false,view='home';
 let activeQueue=[], playbackEpoch=0, appliedEpoch=0, playingEpoch=0, endedEpoch=0, pendingStart=null, wantPlayback=false, pausePending=false;
 let nativeQueue=null;
 let bootTimer=0, bootPoll=0, stallTimer=0, stateCheck=null, queueExpansion=null, pendingAdvance=null;
-let mediaTrack=null, mediaState='', mediaPositionAt=0;const STORE={likes:'teslaYT:likes',recent:'teslaYT:recent',last:'teslaYT:last'};const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));let likes=load(STORE.likes),recent=load(STORE.recent),filter='music';const fmt=n=>{n=Math.max(0,Math.round(Number(n)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));const map=x=>({id:x.youtubeId||String(x.id||'').replace(/^youtube:/,''),title:x.title||'',artist:x.artist||'YouTube',duration:Number(x.duration||0),art:x.artwork||''});function render(){ $('grid').innerHTML=items.map((x,i)=>'<div class="card" data-i="'+i+'"><div class="thumbWrap"><img class="thumb" src="'+esc(x.art)+'"><span class="dur">'+fmt(x.duration)+'</span><button class="fav '+(likes.some(l=>l.id===x.id)?'on':'')+'" data-like="'+i+'" aria-label="Obľúbené">'+(likes.some(l=>l.id===x.id)?'♥':'♡')+'</button></div><div class="ct">'+esc(x.title)+'</div><div class="ca">'+esc(x.artist)+'</div></div>').join('');document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-like]'))return;start(items[+c.dataset.i])});document.querySelectorAll('[data-like]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=items[+b.dataset.like],on=likes.some(l=>l.id===x.id);likes=on?likes.filter(l=>l.id!==x.id):[x,...likes];save(STORE.likes,likes);if(view==='likes')items=[...likes];render()});drawQueue()}function drawQueue(){$('queue').innerHTML=(current?activeQueue:queue).map((x,i)=>'<div class="qi '+(i===idx?'on':'')+'">'+esc(x.title)+'</div>').join('')}let searchPage=0,searchQuery='',searchLoading=null,searchHasMore=false,relatedLoading=false,searchGeneration=0,searchItems=[],searchAbort=null,searchSupplementStarted=false;const playedIds=new Set(recent.slice(0,60).map(x=>x.id));
+let mediaTrack=null, mediaState='', mediaAnchor=null, mediaSample=null;const STORE={likes:'teslaYT:likes',recent:'teslaYT:recent',last:'teslaYT:last'};const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));let likes=load(STORE.likes),recent=load(STORE.recent),filter='music';const fmt=n=>{n=Math.max(0,Math.round(Number(n)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));const map=x=>({id:x.youtubeId||String(x.id||'').replace(/^youtube:/,''),title:x.title||'',artist:x.artist||'YouTube',duration:Number(x.duration||0),art:x.artwork||''});function render(){ $('grid').innerHTML=items.map((x,i)=>'<div class="card" data-i="'+i+'"><div class="thumbWrap"><img class="thumb" src="'+esc(x.art)+'"><span class="dur">'+fmt(x.duration)+'</span><button class="fav '+(likes.some(l=>l.id===x.id)?'on':'')+'" data-like="'+i+'" aria-label="Obľúbené">'+(likes.some(l=>l.id===x.id)?'♥':'♡')+'</button></div><div class="ct">'+esc(x.title)+'</div><div class="ca">'+esc(x.artist)+'</div></div>').join('');document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-like]'))return;start(items[+c.dataset.i])});document.querySelectorAll('[data-like]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=items[+b.dataset.like],on=likes.some(l=>l.id===x.id);likes=on?likes.filter(l=>l.id!==x.id):[x,...likes];save(STORE.likes,likes);if(view==='likes')items=[...likes];render()});drawQueue()}function drawQueue(){$('queue').innerHTML=(current?activeQueue:queue).map((x,i)=>'<div class="qi '+(i===idx?'on':'')+'">'+esc(x.title)+'</div>').join('')}let searchPage=0,searchQuery='',searchLoading=null,searchHasMore=false,relatedLoading=false,searchGeneration=0,searchItems=[],searchAbort=null,searchSupplementStarted=false;const playedIds=new Set(recent.slice(0,60).map(x=>x.id));
 const SESSION_KEY='teslaYT:session';const safeLoadSession=()=>{try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}};function persistSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({version:2,view,filter,query:$('q').value,searchQuery,items:items.slice(0,110),queue:(current?activeQueue:queue).slice(0,140),idx,current:current||null,shuffle,repeat}))}catch{}}function restoreSession(){const old=safeLoadSession();if(!old)return false;const valid=x=>x&&/^[A-Za-z0-9_-]{11}$/.test(String(x.id||''));view=['home','search','likes','recent'].includes(old.view)?old.view:'search';filter=['music','similar','artist'].includes(old.filter)?old.filter:'music';$('q').value=String(old.query||old.searchQuery||'');searchQuery=String(old.searchQuery||'');items=(Array.isArray(old.items)?old.items:[]).filter(valid).slice(0,110);queue=(Array.isArray(old.queue)?old.queue:[]).filter(valid).slice(0,140);if(!queue.length)queue=[...items];idx=Math.max(0,Math.min(queue.length-1,Number(old.idx)||0));shuffle=old.shuffle!==false;repeat=!!old.repeat;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));$('heading').textContent=view==='search'?'Vyhľadané · '+searchQuery:view==='recent'?'Naposledy prehrané':view==='likes'?'Obľúbené':'Pre teba';render();return true}
 
 const showSearchStatus=message=>{const el=$('searchFeedback');if(el)el.textContent=message};
@@ -168,6 +179,7 @@ function matchesCurrentVideo() {
   return !id||id===current?.id;
 }
 function claimTeslaMedia() {
+  if(!keepAlive)return;
   try {
     keepAlive.muted=false;keepAlive.volume=0.01;keepAlive.loop=true;
     if(keepAlive.paused)hold();
@@ -195,12 +207,13 @@ function watchStall(){
 }
 function cancelStateCheck(){if(stateCheck){clearTimeout(stateCheck.timer);stateCheck=null}}
 function pausePlayback() {
+  syncForControl();
   clearCode5Timer();
   if(nativeQueue)nativeQueue.allowAdvance=false;
   const mustPause=wantPlayback||playingEpoch===playbackEpoch;
   wantPlayback=false;pendingAdvance=null;pausePending=ready&&mustPause;clearStall();cancelStateCheck();
   if(ready&&mustPause)try{player?.pauseVideo()}catch{}
-  try{keepAlive.pause()}catch{}
+  try{keepAlive?.pause()}catch{}
   if(current)$('status').textContent='Pozastavené';
   refreshPlayButton(false);media();
 }
@@ -247,6 +260,7 @@ function scheduleCode5(recovery){
   },400);
 }
 function playPlayback() {
+  syncForControl();
   if(!current)return;
   const recovery=html5Recovery;
   if(recovery?.epoch===playbackEpoch){
@@ -268,7 +282,7 @@ function playbackFailure(message) {
   clearCode5Timer();
   if(nativeQueue)nativeQueue.allowAdvance=false;
   pendingStart=null;wantPlayback=false;pausePending=false;pendingAdvance=null;clearStall();cancelStateCheck();
-  try{keepAlive.pause()}catch{}
+  try{keepAlive?.pause()}catch{}
   $('status').textContent=message;
   refreshPlayButton(false);media();
 }
@@ -310,7 +324,7 @@ function syncNativeTrack(state) {
   const batch=nativeQueue;
   if(!batch?.allowAdvance||pausePending||html5Recovery)return false;
   const index=player.getPlaylistIndex?.();
-  if(!Number.isInteger(index)||index<=batch.index||index>=batch.ids.length)return false;
+  if(!Number.isInteger(index)||index<0||index===batch.index||index>=batch.ids.length)return false;
   const id=playerTrackId(),list=player.getPlaylist?.();
   if(id!==batch.ids[index]||list?.length!==batch.ids.length||list[0]!==batch.ids[0]||list[index]!==id)return false;
   const track=activeQueue.find(t=>t.id===id);
@@ -318,8 +332,16 @@ function syncNativeTrack(state) {
   for(const skipped of batch.ids.slice(batch.index+1,index))playedIds.add(skipped);
   batch.index=index;
   start(track,true,true);
-  if(state===YT.PlayerState.ENDED)playingEpoch=playbackEpoch;
+  if(state===YT.PlayerState.ENDED||state===YT.PlayerState.PAUSED)playingEpoch=playbackEpoch;
   return true;
+}
+function syncForControl() {
+  if(!nativeQueue?.allowAdvance||!ready)return;
+  const state=player.getPlayerState();
+  if(state!==YT.PlayerState.PLAYING&&state!==YT.PlayerState.PAUSED&&state!==YT.PlayerState.BUFFERING)return;
+  if(syncNativeTrack(state)&&(state===YT.PlayerState.PLAYING||state===YT.PlayerState.PAUSED)){
+    onPlayerState({data:state});
+  }
 }
 function applyStart(intent) {
   if(!ready||intent.epoch!==playbackEpoch||appliedEpoch===intent.epoch)return;
@@ -346,7 +368,7 @@ function start(t, keepQueue=false, alreadyPlaying=false) {
   const epoch=++playbackEpoch;
   if(alreadyPlaying)appliedEpoch=epoch;
   else nativeQueue=null;
-  pendingSeek=null;sliderPreview=false;seekSettled=false;lastVerifiedTimeline=null;html5Recovery=null;
+  pendingSeek=null;seekGuard=null;sliderPreview=false;seekSettled=false;lastVerifiedTimeline=null;html5Recovery=null;
   current=t;idx=activeQueue.findIndex(x=>x.id===t.id);
   updateOfficialLink(false);
   wantPlayback=true;pausePending=false;
@@ -357,7 +379,9 @@ function start(t, keepQueue=false, alreadyPlaying=false) {
   playedIds.add(t.id);save(STORE.recent,recent);
   localStorage.setItem(STORE.last,JSON.stringify(t));
   $('now').textContent=t.title;$('artist').textContent=t.artist;
-  $('seek').value=0;$('elapsed').textContent='0:00';$('remaining').textContent='-0:00';
+  const playingTime=alreadyPlaying&&readCurrentTimeline();
+  if(playingTime)drawTimeline(playingTime);
+  else{$('seek').value=0;$('elapsed').textContent='0:00';$('remaining').textContent='-0:00'}
   refreshPlayButton(true);drawQueue();persistSession();media();
   if(alreadyPlaying)return;
   const intent={track:t,epoch};
@@ -373,6 +397,7 @@ function pickNext() {
   return choices.length?choices[Math.floor(Math.random()*choices.length)]:null;
 }
 function next() {
+  syncForControl();
   if(html5Recovery?.timer)playbackFailure('Obnova je pozastavená.');
   if(!current&&!activeQueue.length)return;
   const pick=pickNext();
@@ -389,11 +414,12 @@ function next() {
   });
 }
 function prev() {
+  syncForControl();
   if(!activeQueue.length)return;
   const at=activeQueue.findIndex(x=>x.id===current?.id);
   start(activeQueue[(at<=0?activeQueue.length:at)-1],true);
 }
-let pendingSeek=null, sliderPreview=false, seekSettled=false;
+let pendingSeek=null, seekGuard=null, sliderPreview=false, seekSettled=false;
 let lastVerifiedTimeline=null,html5Recovery=null,autoRecoveryUsedEpoch=-1;
 function readCurrentTimeline() {
   if(!ready||!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo())return null;
@@ -404,12 +430,34 @@ function readCurrentTimeline() {
   } catch{return null}
 }
 function displayTimeline(sample) {
-  const cmd=pendingSeek;if(cmd?.epoch!==playbackEpoch)return sample;
-  const dt=Date.now()-cmd.at;
-  if((dt>=180&&Math.abs(sample.position-cmd.target)<=1.25)||dt>=2200){
-    pendingSeek=null;seekSettled=true;return sample;
+  const now=Date.now(),cmd=pendingSeek;
+  if(cmd?.epoch===playbackEpoch){
+    const age=now-cmd.at;
+    const state=player.getPlayerState(),buffering=state===YT.PlayerState.BUFFERING;
+    if(document.hidden||buffering)cmd.visibleSince=null;
+    else if(cmd.visibleSince===null)cmd.visibleSince=now;
+    const advance=state===YT.PlayerState.PLAYING?age/1000:0;
+    const delta=sample.position-cmd.target;
+    const landed=Math.abs(delta)<=1.25||
+      (delta>0&&Math.abs(delta-advance)<=1.25&&Math.abs(sample.position-cmd.origin)>1.25);
+    // Hidden or buffering frames can keep reporting the old time until they resume.
+    if(age>=180&&landed){
+      pendingSeek=null;seekSettled=true;
+      seekGuard={position:sample.position,at:now,expires:now+3000};
+    }else if(cmd.visibleSince!==null&&now-cmd.visibleSince>=2200){
+      pendingSeek=null;seekSettled=true;
+    }else return {...sample,position:Math.min(sample.duration,cmd.target)};
   }
-  return {...sample,position:Math.min(sample.duration,cmd.target)};
+  if(seekGuard){
+    if(now>=seekGuard.expires)seekGuard=null;
+    else{
+      const delta=sample.position-seekGuard.position;
+      if(delta < -1.25||delta>(now-seekGuard.at)/1000+1.25)
+        return {...sample,position:seekGuard.position};
+      seekGuard.position=sample.position;seekGuard.at=now;
+    }
+  }
+  return sample;
 }
 function updateOfficialLink(withPosition) {
   const link=$('openYouTube');if(!link)return;
@@ -426,10 +474,12 @@ const officialLink=$('openYouTube');
 if(officialLink)officialLink.onclick=()=>updateOfficialLink(true);
 function drawTimeline(t) {
   if(!t)return;
-  if(!sliderPreview)$('seek').value=Math.round(t.position/t.duration*1000);
+  const slider=$('seek'),value=Math.round(t.position/t.duration*1000);
+  if(!sliderPreview&&Number(slider.value)!==value)slider.value=value;
   $('elapsed').textContent=fmt(t.position);$('remaining').textContent='-'+fmt(Math.max(0,t.duration-t.position));
 }
 function seekTrack(value, relative=false) {
+  syncForControl();
   if(html5Recovery?.timer){playbackFailure('Obnova je pozastavená. Stlač Prehrať.');return}
   if(!Number.isFinite(value)||typeof player?.seekTo!=='function')return;
   const t=readCurrentTimeline();if(!t)return;
@@ -437,14 +487,15 @@ function seekTrack(value, relative=false) {
   let state;try{state=player.getPlayerState()}catch{return}
   const states=YT.PlayerState;
   if(state!==states.PAUSED&&(!wantPlayback||(state!==states.PLAYING&&state!==states.BUFFERING)))return;
-  const cmd=pendingSeek;
-  const base=(cmd?.epoch===playbackEpoch&&Date.now()-cmd.at<2200)?cmd.target:t.position;
+  const base=displayTimeline(t).position;
   // Stay inside the current item; an explicit seek must not become Next.
   const target=Math.max(0,Math.min(Math.max(0,t.duration-0.25),relative?base+value:value));
   try {
     player.seekTo(target,true);
-    pendingSeek={epoch:playbackEpoch,target,at:Date.now()};
-    drawTimeline({...t,position:target});teslaPanelBridge(true,{...t,position:target});
+    const now=Date.now();
+    seekGuard=null;pendingSeek={epoch:playbackEpoch,origin:t.position,target,at:now,
+      visibleSince:document.hidden||state===states.BUFFERING?null:now};
+    drawTimeline({...t,position:target});teslaPanelBridge(true,{...t,position:target},true);
   } catch {}
 }
 function seekOffset(details) {
@@ -454,7 +505,7 @@ function tick() {
   if(!ready||!current)return;
   if(nativeQueue?.allowAdvance){
     const state=player.getPlayerState();
-    if(state===YT.PlayerState.PLAYING||state===YT.PlayerState.ENDED){
+    if(state===YT.PlayerState.PLAYING||state===YT.PlayerState.PAUSED||state===YT.PlayerState.ENDED){
       const moved=syncNativeTrack(state);
       const missedEnd=state===YT.PlayerState.ENDED&&endedEpoch!==playbackEpoch&&
         !repeat&&nativeQueue.index===nativeQueue.ids.length-1;
@@ -470,39 +521,48 @@ function tick() {
     void expandQueue(true).then(()=>{if(playbackEpoch===epoch)refreshNativeQueue()});
   }
   const recovery=html5Recovery?.epoch===playbackEpoch?html5Recovery:null;
-  if(sample&&!recovery&&playingEpoch===playbackEpoch&&wantPlayback&&!pendingSeek){
-    try{if(player.getPlayerState()===YT.PlayerState.PLAYING)lastVerifiedTimeline=sample}catch{}
-  }
   const t=recovery?.timeline||(sample?displayTimeline(sample):null);
+  if(t&&!recovery&&playingEpoch===playbackEpoch&&wantPlayback&&!pendingSeek){
+    try{if(player.getPlayerState()===YT.PlayerState.PLAYING)lastVerifiedTimeline=t}catch{}
+  }
   drawTimeline(t);
-  teslaPanelBridge(seekSettled,t);seekSettled=false;
+  teslaPanelBridge(seekSettled,t,seekSettled);seekSettled=false;
 }
 /* Refresh the existing Media Session on focus; the app never forces playback from a timer. */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){teslaPanelBridge(true);if(wantPlayback&&player?.getPlayerState?.()===1)claimTeslaMedia()}});window.addEventListener('focus',()=>{if(current)teslaPanelBridge(true)});
 
-function teslaPanelBridge(force=false,sample) {
-  if(!current||!('mediaSession' in navigator))return;
+function teslaPanelBridge(force=false,sample,resetPosition=false) {
+  if(nativeMobileMedia||!current||!('mediaSession' in navigator))return;
   try {
     const ms=navigator.mediaSession;
     if(mediaTrack!==current){
       ms.metadata=new MediaMetadata({title:String(current.title||'Music'),artist:String(current.artist||'YouTube'),album:'Music',artwork:current.art?[{src:current.art,sizes:'512x512'}]:[]});
       mediaTrack=current;
-      mediaPositionAt=0;
-      try{ms.setPositionState?.()}catch{}
+      mediaAnchor=null;mediaSample=null;
     }
     const state=wantPlayback?'playing':'paused';
-    if(mediaState!==state){ms.playbackState=state;mediaState=state}
+    const stateChanged=mediaState!==state;
+    if(stateChanged){ms.playbackState=state;mediaState=state}
+    if(typeof ms.setPositionState!=='function')return;
+    const raw=sample===undefined?(html5Recovery?.timeline||readCurrentTimeline()):sample;
+    const t=sample===undefined&&raw?displayTimeline(raw):raw;
+    if(!t)return;
     const now=Date.now();
-    if((force||now-mediaPositionAt>=1000)&&typeof ms.setPositionState==='function'){
-      const raw=sample===undefined?(html5Recovery?.timeline||readCurrentTimeline()):sample;
-      const t=sample===undefined&&raw?displayTimeline(raw):raw;
-      if(t){ms.setPositionState({duration:t.duration,position:t.position,playbackRate:1});mediaPositionAt=now}
+    const sameSample=t.position===mediaSample;
+    mediaSample=t.position;
+    if(mediaAnchor&&!stateChanged&&!resetPosition&&t.duration===mediaAnchor.duration){
+      // The OS advances its own clock. Republishing a frozen iframe sample rewinds it.
+      if(sameSample)return;
+      const expected=mediaAnchor.position+(state==='playing'?(now-mediaAnchor.at)/1000:0);
+      if(!force&&Math.abs(t.position-expected)<1.25)return;
     }
+    ms.setPositionState({duration:t.duration,position:t.position,playbackRate:1});
+    mediaAnchor={duration:t.duration,position:t.position,at:now};
   } catch(e) {console.warn('tesla_media_sync_failed',e?.message||'unknown')}
 }
 function media(){teslaPanelBridge(true)}
 function bindMediaActions() {
-  if(!('mediaSession' in navigator))return;
+  if(nativeMobileMedia||!('mediaSession' in navigator))return;
   const ms=navigator.mediaSession;
   for(const [a,h] of [['play',playPlayback],['pause',pausePlayback],['nexttrack',next],['previoustrack',prev],['seekbackward',d=>seekTrack(-seekOffset(d),true)],['seekforward',d=>seekTrack(seekOffset(d),true)],['seekto',d=>seekTrack(d?.seekTime)]])
     try{ms.setActionHandler(a,h)}catch{}
@@ -518,7 +578,7 @@ function onPlayerState(e, confirming=false) {
   if(!current||appliedEpoch!==playbackEpoch)return;
   const states=YT.PlayerState;
   const actual=player?.getPlayerState?.();
-  if(actual===e.data&&(actual===states.PLAYING||actual===states.ENDED))syncNativeTrack(actual);
+  if(actual===e.data&&(actual===states.PLAYING||actual===states.PAUSED||actual===states.ENDED))syncNativeTrack(actual);
   if(!matchesCurrentVideo())return;
   if(Number.isFinite(actual)&&actual!==e.data){
     if(!confirming&&!stateCheck){
@@ -557,7 +617,7 @@ function onPlayerState(e, confirming=false) {
     if(html5Recovery?.timer&&!pausePending)return;
     if(pausePending||playingEpoch===playbackEpoch){
       pausePending=false;wantPlayback=false;pendingAdvance=null;clearStall();
-      try{keepAlive.pause()}catch{}
+      try{keepAlive?.pause()}catch{}
       refreshPlayButton(false);$('status').textContent='Pozastavené';
     }
   } else if(e.data===states.BUFFERING){
@@ -715,7 +775,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'||document.hidden){if(html5Recovery?.timer)playbackFailure('Obnova je pozastavená. Stlač Prehrať.');persistSession();}
   else{remoteDelay=REMOTE_POLL_MS;scheduleRemote(0)}
 });
-const miniToggle=$('miniToggle');const upperMini=$('minimizePlayer');const toggleMini=()=>{const minimized=document.body.classList.toggle('miniPlayer');miniToggle.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';miniToggle.setAttribute('aria-label',minimized?'Rozbaliť prehrávač':'Minimalizovať prehrávač');if(upperMini){upperMini.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';upperMini.setAttribute('aria-expanded',String(!minimized))}if(!minimized)window.scrollTo({top:0,behavior:'smooth'});setTimeout(fillSearchViewport,0)};if(miniToggle)miniToggle.onclick=toggleMini;if(upperMini)upperMini.onclick=toggleMini;const main=$('main'),split=$('splitter');let resizing=false;split.onpointerdown=e=>{resizing=true;split.setPointerCapture?.(e.pointerId)};split.onpointermove=e=>{if(!resizing)return;const r=main.getBoundingClientRect(),pct=Math.max(38,Math.min(72,(e.clientX-r.left)/r.width*100));main.style.setProperty('--browse',pct+'%')};split.onpointerup=()=>resizing=false;$('swap').onclick=()=>{main.classList.toggle('playerLeft');const left=main.classList.contains('playerLeft');main.style.gridTemplateColumns=left?'1fr 7px minmax(430px,46%)':'minmax(430px,46%) 7px 1fr';const b=main.querySelector('.browse'),p=main.querySelector('.player'),sp=$('splitter');if(left){main.insertBefore(p,main.firstChild);main.insertBefore(sp,b)}else{main.insertBefore(b,main.firstChild);main.insertBefore(sp,p)}};$('wide').onclick=()=>{const wide=main.dataset.wide==='1';main.dataset.wide=wide?'0':'1';main.style.gridTemplateColumns=wide?'minmax(430px,46%) 7px 1fr':'minmax(330px,34%) 7px 1fr';$('wide').classList.toggle('active',!wide)};const qi=$('q');$('clearSearch').onclick=()=>{qi.value='';qi.focus()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;if(filter==='similar'&&current){qi.value=(current.artist||'')+' '+(current.title||'')+' similar music';search()}else if(filter==='artist'&&current){qi.value=current.artist||'';search()}});const sf=$('searchForm');sf.onsubmit=e=>{e.preventDefault();search();return false};$('go').onclick=e=>{e.preventDefault();search()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};$('next').onclick=next;$('prev').onclick=prev;$('play').onclick=()=>{if(wantPlayback)pausePlayback();else playPlayback()};$('shuffle').classList.add('active');$('shuffle').onclick=()=>{shuffle=!shuffle;$('shuffle').classList.toggle('active',shuffle);refreshNativeQueue()};$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('active',repeat);refreshNativeQueue()};$('seek').oninput=()=>{sliderPreview=true};$('seek').onblur=$('seek').onpointercancel=()=>{sliderPreview=false};$('seek').onchange=()=>{sliderPreview=false;const t=readCurrentTimeline();if(t)seekTrack(Number($('seek').value)/1000*t.duration)};const DISCOVERY_KEY='teslaYT:forYouSeen';let discoveryRequest=0;async function openForYou(){const request=++discoveryRequest;const saved=(()=>{try{return JSON.parse(localStorage.getItem(DISCOVERY_KEY)||'[]')}catch{return[]}})();const seen=new Set([...saved,...recent.slice(0,60).map(x=>x.id)]);const seed=current||recent[0]||(()=>{try{return JSON.parse(localStorage.getItem(STORE.last)||'null')}catch{return null}})();const genre=seed?(seed.artist||'')+' '+(seed.title||'').split(/[|–—-]/)[0]:(searchQuery||'popular music');const variants=[genre+' similar artists',genre+' new music '+new Date().getFullYear(),genre+' mix live',genre+' remix',genre+' similar music'];const offset=Math.floor(Date.now()/86400000)%variants.length;const queries=[...variants.slice(offset),...variants.slice(0,offset)];view='home';items=[];$('heading').textContent='Pre teba';render();showSearchStatus('Hľadám nové odporúčania…');let selected=[],ids=new Set(),fallback=[];for(let page=0;page<5&&selected.length<100;page++){const results=await Promise.allSettled(queries.map(q=>fetch(API+encodeURIComponent(q)+'&page='+page,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('search '+r.status);return r.json()})));if(request!==discoveryRequest||view!=='home')return;let added=0;const batches=results.filter(r=>r.status==='fulfilled').map(r=>(r.value.items||[]).map(map).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id)));for(let n=0;n<20;n++)for(const batch of batches){const item=batch[n];if(item&&!ids.has(item.id)){ids.add(item.id);if(seen.has(item.id))fallback.push(item);else{selected.push(item);added++}}}if(added){items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length+' odporúčaní · načítavam ďalšie…')}if(!batches.length)break}if(selected.length<100)selected.push(...fallback.slice(0,100-selected.length));if(request!==discoveryRequest||view!=='home')return;items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length?items.length+' odporúčaní · načítané':'Odporúčania teraz nie sú dostupné');if(items.length)try{localStorage.setItem(DISCOVERY_KEY,JSON.stringify([...items.map(x=>x.id),...saved].slice(0,300)))}catch{}persistSession()}
+const miniToggle=$('miniToggle');const upperMini=$('minimizePlayer');const toggleMini=()=>{const minimized=document.body.classList.toggle('miniPlayer');miniToggle.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';miniToggle.setAttribute('aria-label',minimized?'Rozbaliť prehrávač':'Minimalizovať prehrávač');if(upperMini){upperMini.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';upperMini.setAttribute('aria-expanded',String(!minimized))}if(!minimized)window.scrollTo({top:0,behavior:'smooth'});setTimeout(fillSearchViewport,0)};if(miniToggle)miniToggle.onclick=toggleMini;if(upperMini)upperMini.onclick=toggleMini;const main=$('main'),split=$('splitter');let resizing=false;split.onpointerdown=e=>{resizing=true;split.setPointerCapture?.(e.pointerId)};split.onpointermove=e=>{if(!resizing)return;const r=main.getBoundingClientRect(),pct=Math.max(38,Math.min(72,(e.clientX-r.left)/r.width*100));main.style.setProperty('--browse',pct+'%')};split.onpointerup=()=>resizing=false;$('swap').onclick=()=>{main.classList.toggle('playerLeft');const left=main.classList.contains('playerLeft');main.style.gridTemplateColumns=left?'1fr 7px minmax(430px,46%)':'minmax(430px,46%) 7px 1fr';const b=main.querySelector('.browse'),p=main.querySelector('.player'),sp=$('splitter');if(left){main.insertBefore(p,main.firstChild);main.insertBefore(sp,b)}else{main.insertBefore(b,main.firstChild);main.insertBefore(sp,p)}};$('wide').onclick=()=>{const wide=main.dataset.wide==='1';main.dataset.wide=wide?'0':'1';main.style.gridTemplateColumns=wide?'minmax(430px,46%) 7px 1fr':'minmax(330px,34%) 7px 1fr';$('wide').classList.toggle('active',!wide)};const qi=$('q');$('clearSearch').onclick=()=>{qi.value='';qi.focus()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;if(filter==='similar'&&current){qi.value=(current.artist||'')+' '+(current.title||'')+' similar music';search()}else if(filter==='artist'&&current){qi.value=current.artist||'';search()}});const sf=$('searchForm');sf.onsubmit=e=>{e.preventDefault();search();return false};$('go').onclick=e=>{e.preventDefault();search()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};$('next').onclick=next;$('prev').onclick=prev;$('play').onclick=()=>{if(wantPlayback)pausePlayback();else playPlayback()};$('shuffle').classList.add('active');$('shuffle').onclick=()=>{shuffle=!shuffle;$('shuffle').classList.toggle('active',shuffle);refreshNativeQueue()};$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('active',repeat);refreshNativeQueue()};$('seek').onpointerdown=$('seek').oninput=()=>{sliderPreview=true};$('seek').onpointerup=$('seek').onblur=$('seek').onpointercancel=()=>{sliderPreview=false};$('seek').onchange=()=>{const units=Number($('seek').value);sliderPreview=false;syncForControl();const t=readCurrentTimeline();if(t)seekTrack(units*t.duration/1000)};const DISCOVERY_KEY='teslaYT:forYouSeen';let discoveryRequest=0;async function openForYou(){const request=++discoveryRequest;const saved=(()=>{try{return JSON.parse(localStorage.getItem(DISCOVERY_KEY)||'[]')}catch{return[]}})();const seen=new Set([...saved,...recent.slice(0,60).map(x=>x.id)]);const seed=current||recent[0]||(()=>{try{return JSON.parse(localStorage.getItem(STORE.last)||'null')}catch{return null}})();const genre=seed?(seed.artist||'')+' '+(seed.title||'').split(/[|–—-]/)[0]:(searchQuery||'popular music');const variants=[genre+' similar artists',genre+' new music '+new Date().getFullYear(),genre+' mix live',genre+' remix',genre+' similar music'];const offset=Math.floor(Date.now()/86400000)%variants.length;const queries=[...variants.slice(offset),...variants.slice(0,offset)];view='home';items=[];$('heading').textContent='Pre teba';render();showSearchStatus('Hľadám nové odporúčania…');let selected=[],ids=new Set(),fallback=[];for(let page=0;page<5&&selected.length<100;page++){const results=await Promise.allSettled(queries.map(q=>fetch(API+encodeURIComponent(q)+'&page='+page,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('search '+r.status);return r.json()})));if(request!==discoveryRequest||view!=='home')return;let added=0;const batches=results.filter(r=>r.status==='fulfilled').map(r=>(r.value.items||[]).map(map).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id)));for(let n=0;n<20;n++)for(const batch of batches){const item=batch[n];if(item&&!ids.has(item.id)){ids.add(item.id);if(seen.has(item.id))fallback.push(item);else{selected.push(item);added++}}}if(added){items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length+' odporúčaní · načítavam ďalšie…')}if(!batches.length)break}if(selected.length<100)selected.push(...fallback.slice(0,100-selected.length));if(request!==discoveryRequest||view!=='home')return;items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length?items.length+' odporúčaní · načítané':'Odporúčania teraz nie sú dostupné');if(items.length)try{localStorage.setItem(DISCOVERY_KEY,JSON.stringify([...items.map(x=>x.id),...saved].slice(0,300)))}catch{}persistSession()}
 
 let homeDiscovery=null;
 function ensureHomeDiscovery(){
