@@ -1,4 +1,4 @@
-<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Music</title><style>
+<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Music for Tesla</title><link rel="icon" type="image/png" href="/apple-touch-icon.png?v=7"><link rel="manifest" href="./manifest.webmanifest"><style>
 *{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;background:#0b0c0e;color:#fff;font-family:Arial,sans-serif;overflow:hidden}
 .top{height:70px;display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid #25272b}.logo{font-size:24px;font-weight:800}.search{flex:1;max-width:720px;border:1px solid #444;background:#17191d;color:#fff;border-radius:24px;padding:12px 18px;font-size:18px}.go,.nav button,.tool{border:0;border-radius:18px;padding:10px 15px;background:#25282d;color:#fff;font-weight:700}.go{background:#fff;color:#111}.nav{display:flex;gap:6px}.nav button.active{background:#fff;color:#111}
 .main{height:calc(100vh - 70px);display:grid;grid-template-columns:minmax(430px,46%) 7px 1fr;--browse:46%}.browse{overflow:auto;padding:16px 18px}.player{min-width:0;padding:14px 16px;display:flex;flex-direction:column;border-left:1px solid #25272b}.splitter{cursor:col-resize;background:#22252a}
@@ -8,13 +8,81 @@
 
 .searchBox{position:relative;flex:1;max-width:720px}.searchBox .search{width:100%;padding-right:46px}.clearSearch{position:absolute;right:7px;top:50%;transform:translateY(-50%);width:32px;height:32px;border:0;border-radius:50%;background:#30343a;color:#fff;font-size:22px;line-height:1}.chips,.playerTools{display:flex;gap:8px;margin:7px 0 12px}.chips button,.playerTools button{border:0;border-radius:999px;padding:8px 13px;background:#24272c;color:#ddd;font-weight:700}.chips button.active,.playerTools button.active{background:#f4f4f4;color:#111}
 .video{min-height:260px}.timeRow{display:flex;justify-content:space-between;font-size:12px;color:#aaa;margin-top:2px}.seek{width:100%;accent-color:#fff}
-.controls{justify-content:center}.controls button::before{display:block}.controls #prev::before{content:"◀◀";font-size:14px}.controls #play::before{content:"▶";font-size:22px}.controls #play.paused::before{content:"";width:16px;height:20px;margin:auto;border-left:6px solid currentColor;border-right:6px solid currentColor}.controls #next::before{content:"▶▶";font-size:14px}.controls #shuffle::before{content:"🔀";font-size:20px}.controls #repeat::before{content:"🔁";font-size:20px}.controls #shuffle,.controls #repeat{position:relative}.controls button.active{background:#f4f4f4!important;color:#111!important;box-shadow:0 0 0 2px #f4f4f433}.controls button:not(.active){background:#24272c;color:#fff}
+.controls{justify-content:center}.controls button::before{display:block}.controls #prev::before{content:"◀◀";font-size:14px}.controls #play::before{content:"▶";font-size:22px}.controls #next::before{content:"▶▶";font-size:14px}.controls #shuffle::before{content:"🔀";font-size:20px}.controls #repeat::before{content:"🔁";font-size:20px}.controls #shuffle,.controls #repeat{position:relative}.controls button.active{background:#f4f4f4!important;color:#111!important;box-shadow:0 0 0 2px #f4f4f433}.controls button:not(.active){background:#24272c;color:#fff}
 .qrBtn{width:48px;height:48px;padding:0;border:1px solid #555;border-radius:50%;background:#1e2126;color:#fff;font-weight:800;font-size:14px}.qrBox{text-align:center;color:#111;max-width:250px;font-size:12px}.qrBox img{display:block;margin:auto auto 8px}
 
 .remoteMode{overflow:auto!important}.remote{min-height:100vh;background:#0b0c0e;color:#fff;padding:14px;font-family:Arial,sans-serif}.remote .rTop{position:sticky;top:0;z-index:5;background:#0b0c0ef2;padding:8px 0 12px}.remote .rTop b{display:block;font-size:24px;margin-bottom:10px}.remote form{display:flex;gap:8px}.remote input{min-width:0;flex:1;height:44px;border:1px solid #444;border-radius:22px;background:#191b1f;color:#fff;padding:0 16px;font-size:16px}.remote form button{height:44px;border:0;border-radius:22px;background:#fff;color:#111;padding:0 18px;font-weight:800}.remote #rst{font-size:14px;color:#aaa;margin:9px 2px}.remoteGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.remoteCard{display:block;width:100%;padding:0;border:0;background:#15171a;color:#fff;border-radius:12px;overflow:hidden;text-align:left}.remoteCard img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover}.remoteCard span{display:block;padding:9px;font-size:14px;font-weight:700;line-height:1.25}.remoteCard:active{transform:scale(.98);background:#292c31}@media(max-width:420px){.remote{padding:10px}.remoteGrid{gap:9px}.remoteCard span{font-size:13px;padding:7px}}
-.fav{position:absolute;left:7px;top:7px;width:34px;height:34px;border:0;border-radius:50%;background:#000b;color:#fff;font-size:22px;line-height:34px;padding:0;z-index:3}.fav.on{background:#fff;color:#111}</style><link rel="icon" type="image/svg+xml" href="./music-icon.svg"><link rel="apple-touch-icon" href="./music-icon.svg"><link rel="manifest" href="./manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Music"><style>@media(max-width:700px){html,body{overflow:auto}.top{height:auto;min-height:62px;padding:8px;gap:7px;flex-wrap:wrap}.logo{font-size:20px}.searchBox{order:3;flex-basis:72%;max-width:none}.search{font-size:16px;padding:10px 14px}.go{order:3}.nav{width:100%;overflow-x:auto}.main{height:auto;display:flex;flex-direction:column}.browse{order:2;overflow:auto;padding:10px;max-height:calc(100vh - 62px);-webkit-overflow-scrolling:touch}.player{order:1;border:0;padding:10px;min-height:54vh}.splitter,.playerTools{display:none}.video{min-height:240px;max-height:42vh}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.controls button{width:48px;height:48px}.controls #play{width:58px;height:58px}.qrBtn,.qrBox{display:none!important}}</style></head><body>
-<div id="remoteApp" style="display:none"></div><div id="desktopApp"><div class="top"><div class="logo">Music</div><form id="searchForm" action="/" method="get" style="display:contents"><div class="searchBox"><input id="q" class="search" type="text" name="q" autocomplete="off" spellcheck="false" placeholder="Hľadať na YouTube"><button id="clearSearch" class="clearSearch" type="button">×</button></div><button id="go" class="go" type="submit">Hľadať</button></form><div class="nav"><button class="active" data-view="home">Pre teba</button><button data-view="search">Vyhľadané</button><button data-view="likes">Obľúbené</button><button data-view="recent">Naposledy</button></div></div>
-<div id="main" class="main"><section class="browse"><h2 id="heading" class="title">Pre teba</h2><div id="chips" class="chips"><button class="chip active" data-filter="music">Hudba</button><button class="chip" data-filter="similar">Podobná hudba</button><button class="chip" data-filter="artist">Interpret</button></div><div id="grid" class="grid"></div></section><div id="splitter" class="splitter" title="Potiahni pre zmenu veľkosti"></div><aside class="player"><div class="playerTools"><button id="swap" type="button">⇄ Prehodiť</button><button id="wide" type="button">▣ Player</button></div><div class="video"><div id="yt"></div></div><div id="now" class="now">Vyber skladbu</div><div id="artist" class="artist">YouTube</div><input id="seek" class="seek" type="range" min="0" max="1000" value="0"><div class="timeRow"><span id="elapsed">0:00</span><span id="remaining">-0:00</span></div><div class="controls"><button id="prev" class="ctl" aria-label="Predchádzajúca"></button><button id="play" class="ctl play" aria-label="Prehrať"></button><button id="next" class="ctl" aria-label="Ďalšia"></button><button id="shuffle" class="ctl" aria-label="Náhodne"></button><button id="repeat" class="ctl repeat" aria-label="Opakovať"></button></div><div id="status" class="status">Pripravené</div><div id="queue" class="queue"></div></aside></div></div><button id="qrBtn" class="qrBtn" type="button">QR</button><div id="qrBox" class="qrBox"><img id="qrImg" alt="QR"><div>Vyhľadaj na mobile a pošli skladbu do Tesly</div></div>
+
+.fav{position:absolute;left:7px;top:7px;width:34px;height:34px;border:0;border-radius:50%;background:#000b;color:#fff;font-size:22px;line-height:34px;padding:0;z-index:3}.fav.on{background:#fff;color:#111}.card:hover .thumb{transform:scale(1.015)}.thumb{transition:transform .15s ease}
+
+/* One layout for ordinary browser windows, touch screens and Tesla. */
+:root{--surface:#101114;--dock-height:76px;--mini-height:126px;--safe-bottom:env(safe-area-inset-bottom,0px);--safe-left:env(safe-area-inset-left,0px);--safe-right:env(safe-area-inset-right,0px)}
+body{min-width:0}
+#desktopApp{height:100vh;height:100dvh;display:flex;flex-direction:column;min-width:0;padding-inline:var(--safe-left) var(--safe-right)}
+.top{height:auto;min-height:70px;flex-shrink:0;gap:clamp(7px,1vw,14px)}
+.searchBox{min-width:0}.searchBox .search{min-width:0;max-width:none}.nav{min-width:0;flex-wrap:wrap}
+.nav button,.go,.playerTools button{min-height:44px}.playerTools,.chips{flex-wrap:wrap}
+.qrBtn{position:static;flex:0 0 44px;width:44px;height:44px;min-width:44px}
+.qrBox{top:calc(58px + env(safe-area-inset-top,0px));right:calc(10px + var(--safe-right));bottom:auto;width:min(250px,calc(100vw - 20px - var(--safe-left) - var(--safe-right)));max-width:none;max-height:calc(100dvh - 75px);overflow:auto;z-index:80}
+.qrBox img{width:min(220px,100%,calc(100dvh - 125px));height:auto;aspect-ratio:1}
+.main{flex:1;min-width:0;min-height:0;height:auto;grid-template-columns:minmax(0,clamp(260px,var(--browse,46%),calc(100% - 315px))) 7px minmax(0,1fr)!important}
+.main.playerLeft{grid-template-columns:minmax(0,1fr) 7px minmax(0,clamp(260px,var(--browse,46%),calc(100% - 315px)))!important}
+.main[data-wide="1"]{--browse:34%}.browse,.player{min-width:0;min-height:0;overflow:auto}
+.video{position:relative;flex:1 0 200px;min-height:200px;max-height:min(65vh,700px)}
+.video iframe,#yt{width:100%;height:100%;display:block;border:0}
+.artist,.status{overflow-wrap:anywhere}.seek{margin-inline:0;min-height:28px;touch-action:pan-x}
+.controls{flex:0 0 auto;gap:clamp(5px,1.3vw,16px);min-width:0;margin:0;padding:7px 0}
+.controls button{flex:0 0 44px;min-width:44px;min-height:44px}
+.controls #play{flex-basis:52px;min-width:52px;min-height:52px;background:#fff;color:#111}
+.controls #play.paused::before{content:"❚❚"}
+#miniToggle{display:none}
+body.musicPlaying.miniPlayer .player{position:fixed;inset:auto 0 0;z-index:40;height:calc(var(--mini-height) + var(--safe-bottom));display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:24px 28px 48px;align-content:center;gap:3px;padding:7px calc(10px + var(--safe-right)) calc(7px + var(--safe-bottom)) calc(10px + var(--safe-left));background:var(--surface);border:0;border-top:1px solid #30323a;overflow:visible}
+body.musicPlaying.miniPlayer .player :is(.playerTools,.video,.artist,.timeRow,.status,.queue){display:none}
+body.musicPlaying.miniPlayer .player .now{grid-row:1;grid-column:1;padding-right:98px;font-size:16px;min-width:0}
+body.musicPlaying.miniPlayer .player .seek{grid-row:2;grid-column:1;display:block;margin:0}
+body.musicPlaying.miniPlayer .player .controls{grid-row:3;grid-column:1;padding:0;gap:clamp(4px,1.5vw,14px)}
+body.musicPlaying.miniPlayer #miniToggle{display:block;position:fixed;right:calc(8px + var(--safe-right));bottom:calc(var(--safe-bottom) + var(--mini-height) - 46px);z-index:41;min-height:44px;border:1px solid #555;border-radius:22px;background:#fff;color:#111;font-weight:700;padding:0 9px}
+body.musicPlaying.miniPlayer .browse{padding-bottom:calc(var(--mini-height) + var(--safe-bottom) + 18px);scroll-padding-bottom:calc(var(--mini-height) + var(--safe-bottom) + 18px)}
+@media(min-width:851px){
+  body.musicPlaying:not(.miniPlayer) .main{margin-bottom:calc(var(--dock-height) + var(--safe-bottom))}
+  body.musicPlaying:not(.miniPlayer) .player .controls{position:fixed;inset:auto 0 0;z-index:40;min-height:calc(var(--dock-height) + var(--safe-bottom));padding:5px calc(12px + var(--safe-right)) calc(5px + var(--safe-bottom)) calc(12px + var(--safe-left));background:var(--surface);border-top:1px solid #30323a}
+  body.musicPlaying:not(.miniPlayer) .player .controls button{width:52px;height:52px;flex-basis:52px}
+  body.musicPlaying:not(.miniPlayer) .player .controls #play{width:60px;height:60px;flex-basis:60px}
+}
+@media(min-width:1500px){.main{--browse:48%}}
+@media(max-width:850px){
+  html,body{height:auto;min-height:100%;overflow:auto}
+  #desktopApp{height:auto;min-height:100vh;min-height:100dvh}
+  .top{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:5px;padding:calc(7px + env(safe-area-inset-top,0px)) 8px 7px}
+  .logo{font-size:clamp(14px,4vw,20px)}
+  .searchBox .search{height:44px;padding:8px 32px 8px 9px;font-size:16px}
+  .clearSearch{width:24px;height:32px;right:4px}
+  .go{padding:0 8px}.nav{grid-column:1/-1;flex-wrap:wrap;gap:4px}
+  .nav button{flex:1 1 auto;padding:6px;min-height:40px;font-size:12px}
+  .main,.main.playerLeft{display:flex;flex-direction:column;height:auto}
+  .splitter,#swap,#wide{display:none}
+  .browse{order:0;overflow:visible;padding:13px 10px 24px}
+  .player{order:1;padding:9px 10px 14px;overflow:visible;border-left:0;border-top:1px solid #25272b}
+  body.musicPlaying:not(.miniPlayer) .player{order:-1}
+  .video{flex:none;min-height:200px;height:auto;max-height:none;aspect-ratio:16/9}
+  .video iframe,#yt{position:absolute;inset:0}
+  .grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,44%),1fr));gap:9px}
+  .playerTools{margin:0 0 6px}
+}
+@media(max-width:850px) and (orientation:landscape) and (max-height:480px){
+  .video{height:clamp(200px,64dvh,315px);max-width:640px;margin-inline:auto}
+  .top{padding-block:3px}.nav button{min-height:34px}
+}
+@media(min-width:660px){.remoteGrid{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}}
+.remote{padding-left:calc(12px + var(--safe-left));padding-right:calc(12px + var(--safe-right));padding-bottom:calc(12px + var(--safe-bottom))}
+:where(button,input):focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){.thumb{transition:none}}
+/* User-initiated handoff to the official player, separate from the embedded controls. */
+.officialPlayback:not([hidden]){display:inline-flex;align-self:flex-start;align-items:center;min-height:44px;padding:4px 10px;color:#ddd;text-underline-offset:3px;font-size:14px}
+body.musicPlaying.miniPlayer .officialPlayback{display:none}
+</style></head><body>
+<div id="remoteApp" style="display:none"></div><div id="desktopApp"><div class="top"><div class="logo">Music</div><form id="searchForm" action="/" method="get" style="display:contents"><div class="searchBox"><input id="q" class="search" type="text" name="q" autocomplete="off" spellcheck="false" placeholder="Hľadať na YouTube"><button id="clearSearch" class="clearSearch" type="button">×</button></div><button id="go" class="go" type="submit">Hľadať</button></form><button id="qrBtn" class="qrBtn" type="button">QR</button><div class="nav"><button class="active" data-view="home">Pre teba</button><button data-view="search">Vyhľadané</button><button data-view="likes">Obľúbené</button><button data-view="recent">Naposledy</button></div></div>
+<div id="main" class="main"><section class="browse"><h2 id="heading" class="title">Pre teba</h2><div id="chips" class="chips"><button class="chip active" data-filter="music">Hudba</button><button class="chip" data-filter="similar">Podobná hudba</button><button class="chip" data-filter="artist">Interpret</button></div><div id="searchFeedback" class="status" role="status" aria-live="polite"></div><div id="grid" class="grid"></div></section><div id="splitter" class="splitter" title="Potiahni pre zmenu veľkosti"></div><aside class="player"><div class="playerTools"><button id="swap" type="button">⇄ Prehodiť</button><button id="wide" type="button">▣ Player</button><button id="minimizePlayer" type="button" aria-label="Minimalizovať prehrávač" aria-expanded="true">Zmenšiť ▾</button></div><div class="video"><div id="yt"></div></div><div id="now" class="now">Vyber skladbu</div><div id="artist" class="artist">YouTube</div><input id="seek" class="seek" type="range" min="0" max="1000" value="0"><div class="timeRow"><span id="elapsed">0:00</span><span id="remaining">-0:00</span></div><div class="controls"><button id="prev" class="ctl" aria-label="Predchádzajúca"></button><button id="play" class="ctl play" aria-label="Prehrať"></button><button id="next" class="ctl" aria-label="Ďalšia"></button><button id="shuffle" class="ctl" aria-label="Náhodne"></button><button id="repeat" class="ctl repeat" aria-label="Opakovať"></button></div><div id="status" class="status">Pripravené</div><a id="openYouTube" class="officialPlayback" hidden>Otvoriť v YouTube</a><div id="queue" class="queue"></div></aside></div></div><button id="miniToggle" type="button" aria-label="Minimalizovať prehrávač">Zmenšiť ▾</button><div id="qrBox" class="qrBox"><img id="qrImg" alt="QR"><div>Vyhľadaj na mobile a pošli skladbu do Tesly</div></div>
 <script>
 // This release saves version 1 sessions. Keep its writes separate from the newer Bottom8 session.
 (() => {
@@ -39,4 +107,4 @@
   };
 })();
 </script>
-<script src="https://www.youtube.com/iframe_api"></script><script src="./tesla-app.js?v=20261004-6"></script></body></html>
+<script src="https://www.youtube.com/iframe_api"></script><script src="./tesla-app.js?v=bottom8-bc236ff4c902"></script></body></html>
