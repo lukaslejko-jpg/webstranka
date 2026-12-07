@@ -13,13 +13,13 @@ const tr = (id,title,artist='QA Artist') => ({youtubeId:id,title,artist,duration
 const A = tr('aaaaaaaaaaa','Prvá skladba'), B = tr('bbbbbbbbbbb','Druhá skladba'), C = tr('ccccccccccc','Tretia skladba');
 const D = tr('ddddddddddd','Odporúčaná skladba'), E = tr('eeeeeeeeeee','Mobilná skladba');
 
-function harness({remote = false, response, width = 1280, delayedReady = false, nativePlaylist = false, userAgent = '', platform = '', maxTouchPoints = 0, mobile = false} = {}) {
+function harness({remote = false, response, width = 1280, delayedReady = false, nativePlaylist = false, userAgent = '', platform = '', maxTouchPoints = 0, mobile = false, savedStorage = [], writeDenied = false} = {}) {
   const classes = () => {
     const set = new Set();
     return {add:(...args)=>args.forEach(x=>set.add(x)), remove:(...args)=>args.forEach(x=>set.delete(x)),
       contains:x=>set.has(x), toggle:(x,b)=>{if(b===undefined)b=!set.has(x); if(b)set.add(x);else set.delete(x);return b;}};
   };
-  const els = new Map(), listeners = new Map(), windowListeners = new Map(), storage = new Map();
+  const els = new Map(), listeners = new Map(), windowListeners = new Map(), storage = new Map(savedStorage);
   const calls = [], timeouts = new Map(), intervals = new Map(), mediaActions = new Map(), events = [];
   let serial = 0, player;
   const attr = (source,key) => new RegExp('(?:^|\\s)'+key+'="([^"]*)"').exec(source)?.[1];
@@ -149,7 +149,10 @@ function harness({remote = false, response, width = 1280, delayedReady = false, 
   const mediaSession={setActionHandler:(k,fn)=>mediaActions.set(k,fn),setPositionState(v){positions.push(v)}};
   const context={window:win, document:doc, URL:url, URLSearchParams, Blob, Audio, AbortController,Date:class extends Date{static now(){return now}},
     location:stateUrl, navigator:{mediaSession,userAgent,platform,maxTouchPoints}, MediaMetadata:class{constructor(v){Object.assign(this,v);}},
-    localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>storage.set(k,String(v)),removeItem:k=>storage.delete(k)},
+    localStorage:{getItem:k=>storage.get(k)??null,setItem:(k,v)=>{
+      if(writeDenied)throw new Error('Storage quota exceeded');
+      storage.set(k,String(v));
+    },removeItem:k=>storage.delete(k)},
     YT:{Player,PlayerState:state}, fetch, console:{...console,warn(){}},
     setTimeout:(fn,n)=>timer(timeouts,fn,n),setInterval:(fn,n)=>timer(intervals,fn,n),
     clearTimeout:x=>timeouts.delete(x),clearInterval:x=>intervals.delete(x),
@@ -725,3 +728,120 @@ test('a later background seek starts from confirmed progress after a suspended s
  h.mediaActions.get('seekforward')({});
  assert.deepEqual(p.seeks,[42,67]);assert.equal(p.videoId,A.youtubeId);
 });
+
+function storedTrack(row){
+  return {id:row.youtubeId,title:row.title,artist:row.artist,duration:row.duration,art:row.artwork};
+}
+
+function savedPlayback({last,current,recent,version=2}={}){
+  const records=new Map();
+  if(current!==undefined){
+    const rows=[A,B,C].map(storedTrack);
+    records.set('teslaYT:session',JSON.stringify({
+      version,view:'search',query:'fixture search',searchQuery:'fixture search',
+      queue:rows,items:rows,idx:1,current,shuffle:false,repeat:false
+    }));
+  }
+  if(last!==undefined)records.set('teslaYT:last',JSON.stringify(last));
+  if(recent!==undefined)records.set('teslaYT:recent',JSON.stringify(recent));
+  return records;
+}
+
+for(const [label,storage,expected] of [
+  ['session-only v2',savedPlayback({current:storedTrack(B)}),B],
+  ['older v1 snapshot',savedPlayback({version:1,current:storedTrack(B)}),B],
+  ['newest session ahead of stale last key',savedPlayback({current:storedTrack(B),last:storedTrack(A),recent:[storedTrack(C)]}),B],
+  ['valid last key ahead of history',savedPlayback({current:null,last:storedTrack(B),recent:[storedTrack(A)]}),B],
+  ['malformed last and a valid recent item',savedPlayback({current:null,last:{id:'bad'},recent:[storedTrack(B)]}),B],
+  ['older YouTube-prefixed last ID',savedPlayback({last:{...storedTrack(B),id:'youtube:'+B.youtubeId}}),B],
+  ['older youtubeId track representation',savedPlayback({last:B}),B]
+]){
+ test('opening automatically requests the previously played track from '+label,async()=>{
+   const h=harness({nativePlaylist:true,mobile:true,savedStorage:storage});
+   await h.boot();
+   const p=h.player();
+   assert.equal(p.videoId,expected.youtubeId);
+   assert.equal(p.opts.playerVars.autoplay,1);
+   assert.equal(h.$('now').textContent,expected.title);
+   assert.equal(p.getPlaylist()[0],expected.youtubeId);
+   assert.equal(p.status,h.state.PLAYING);
+   p.emit(h.state.PLAYING);
+   assert.equal(h.$('status').textContent,'Prehráva sa');
+   p.makeReady();await h.boot();
+   assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+ });
+}
+
+test('same-origin reload restarts the last selection, keeps the displayed results and continues while hidden',async()=>{
+ const first=harness({nativePlaylist:true,mobile:true});
+ await first.boot();await first.search('fixture search');await first.click(first.$('shuffle'));
+ await first.click(first.lookup('.card')[1]);first.player().emit(first.state.PLAYING);
+ const reopened=harness({nativePlaylist:true,mobile:true,savedStorage:first.storage});
+ await reopened.boot();
+ const p=reopened.player();assert.equal(p.status,reopened.state.PLAYING);assert.equal(p.videoId,B.youtubeId);
+ assert.equal(reopened.$('q').value,'fixture search');assert.match(reopened.$('grid').innerHTML,/Prvá skladba.*Tretia skladba/);
+ p.emit(reopened.state.PLAYING);reopened.visibility(true);
+ p.naturalEnd({reportEnded:false,reportPlaying:false});
+ assert.equal(p.videoId,C.youtubeId);assert.equal(p.status,reopened.state.PLAYING);
+ reopened.visibility(false);await reopened.playbackTick();
+ assert.equal(reopened.$('now').textContent,C.title);assert.equal(reopened.mediaActions.size,0);
+});
+
+test('visibility saves before player readiness do not erase the session-only startup track',async()=>{
+ const h=harness({nativePlaylist:true,delayedReady:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+ await h.boot();h.visibility(true);h.visibility(false);h.player().makeReady();await h.boot();
+ assert.equal(h.player().videoId,B.youtubeId);
+});
+
+test('a newer selection before readiness supersedes the saved startup track',async()=>{
+ const h=harness({nativePlaylist:true,delayedReady:true,savedStorage:savedPlayback({current:storedTrack(B)})});
+ await h.boot();await h.click(h.lookup('.card')[2]);h.player().makeReady();await h.boot();
+ assert.equal(h.player().videoId,C.youtubeId);
+ assert.equal(h.events.filter(([cmd])=>cmd==='loadPlaylist').length,1);
+});
+
+test('a fresh origin with only favorites never invents a last-played item',async()=>{
+ const h=harness({nativePlaylist:true,mobile:true,savedStorage:new Map([
+   ['teslaYT:likes',JSON.stringify([storedTrack(B)])]
+ ])});
+ await h.boot();
+ assert.equal(h.player().videoId,'');
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='loadPlaylist'),[]);
+});
+
+test('an explicitly denied startup stays stopped until the normal Play action and retains its queue',async()=>{
+ const h=harness({nativePlaylist:true,mobile:true,savedStorage:savedPlayback({current:storedTrack(B),last:storedTrack(B)})});
+ await h.boot();const p=h.player();
+ // Simulate a browser which accepted the command but withheld audible playback.
+ p.status=h.state.UNSTARTED;p.opts.events.onAutoplayBlocked();
+ await h.playbackTick();
+ assert.match(h.$('status').textContent,/blokované|Prehrať/);
+ assert.equal(p.videoId,B.youtubeId);assert.equal(p.status,h.state.UNSTARTED);
+ assert.deepEqual(h.events.filter(([cmd])=>cmd==='play'),[]);
+ await h.click(h.$('play'));p.emit(h.state.PLAYING);
+ assert.equal(p.status,h.state.PLAYING);assert.equal(p.videoId,B.youtubeId);
+ assert.deepEqual(p.getPlaylist(),[B.youtubeId,C.youtubeId]);
+});
+
+test('a saved song still starts when the browser allows reading storage but refuses writes',async()=>{
+ const storage=savedPlayback({current:storedTrack(B),last:storedTrack(B)});
+ const h=harness({nativePlaylist:true,mobile:true,savedStorage:storage,writeDenied:true});
+ await h.boot();
+ assert.equal(h.player().videoId,B.youtubeId);assert.equal(h.player().status,h.state.PLAYING);
+ assert.deepEqual(h.player().getPlaylist(),[B.youtubeId,C.youtubeId]);
+});
+
+for(const [badKey,badValue] of [
+ ['teslaYT:recent','{"unexpected":"object"}'],
+ ['teslaYT:likes','null'],
+ ['teslaYT:recent','[null]']
+]){
+ test('invalid history collections do not prevent startup with an independent valid session: '+badKey+'='+badValue,async()=>{
+   const storage=savedPlayback({current:storedTrack(B),last:storedTrack(B)});
+   storage.set(badKey,badValue);
+   const h=harness({nativePlaylist:true,mobile:true,savedStorage:storage});
+   await h.boot();
+   assert.equal(h.player().videoId,B.youtubeId);assert.equal(h.player().status,h.state.PLAYING);
+   assert.equal(h.player().getPlaylist()[0],B.youtubeId);assert.equal(h.$('now').textContent,B.title);
+ });
+}
