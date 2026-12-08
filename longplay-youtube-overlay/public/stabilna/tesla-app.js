@@ -115,11 +115,12 @@ function restoreSession(){
   if(view==='likes')items=Array.isArray(session.items)?displayed:[...likes];
   else if(view==='recent')items=Array.isArray(session.items)?displayed:[...recent];
   else items=[...feeds[view].items];
-  queue=items.length?[...items]:normalizeTracks(session.queue);
+  const savedQueue=normalizeTracks(session.queue);
+  queue=mobileMode&&savedQueue.length?savedQueue:items.length?[...items]:savedQueue;
   if(mobileMode&&!queue.length)queue=normalizeTracks([restoredTrack,...recent]);
   const feed=activeFeed(),savedSource=session.queueSource;
-  if(items.length&&feed)queueSource={name:feed.name,query:feed.query,revision:feed.revision};
-  else if(!items.length&&['home','search'].includes(savedSource?.name)){
+  if(items.length&&feed&&(!mobileMode||!savedQueue.length))queueSource={name:feed.name,query:feed.query,revision:feed.revision};
+  else if((mobileMode||!items.length)&&['home','search'].includes(savedSource?.name)){
     const source=feeds[savedSource.name];
     if(savedSource.query===source.query&&savedSource.revision===source.revision)
       queueSource={name:source.name,query:source.query,revision:source.revision};
@@ -267,9 +268,9 @@ function render(){syncBrowseControls(); $('grid').innerHTML=items.map((x,i)=>'<d
   if(data&&data.success===true&&typeof data.text==='string')data=JSON.parse(data.text);
   return normalizeTracks((Array.isArray(data?.items)?data.items:[]).map(map));
 }
-function ensureMobileHome(){
+function ensureMobileHome(forPlayback=false){
   const feed=feeds.home;
-  if(view!=='home'||feed.items.length||feed.request)return;
+  if((view!=='home'&&!forPlayback)||feed.items.length||feed.request)return;
   const seed=current||recent[0]||restoredTrack;
   const query=seed?[seed.artist,seed.title.split(/[|–—-]/)[0]].join(' ').trim():'';
   void loadFeed(feed,query||feeds.search.query||'popular music');
@@ -398,6 +399,10 @@ function loadFeed(feed,query){
         }
         showFeed(feed);
       }else persistSession();
+      if(discovering&&extendMobileQueue(tracks)){
+        drawQueue();
+        refreshMobileCycle();
+      }
       if(discovering&&!tracks.length)return;
       const revision=feed.revision;
       setTimeout(()=>{
@@ -434,6 +439,16 @@ function maybeLoadMore(fromWindow=false){
 function claimTeslaMedia(){if(mobileMode)return;try{keepAlive.muted=false;keepAlive.volume=0.01;keepAlive.loop=true;void keepAlive.play();if('mediaSession'in navigator){navigator.mediaSession.playbackState='playing';try{navigator.mediaSession.setActionHandler('play',()=>{void keepAlive.play();player?.playVideo()})}catch{}try{navigator.mediaSession.setActionHandler('pause',()=>{player?.pauseVideo();keepAlive.pause()})}catch{}try{navigator.mediaSession.setActionHandler('nexttrack',()=>next())}catch{}try{navigator.mediaSession.setActionHandler('previoustrack',()=>prev())}catch{}}}catch{}}
 // iOS may freeze the page while its audible YouTube frame continues independently.
 let mobileCycle=null;
+function extendMobileQueue(candidates){
+  if(!mobileMode||repeat||queue.length>1)return false;
+  const anchor=current||pendingStart?.track||restoredTrack;
+  if(!anchor)return false;
+  const expanded=normalizeTracks([anchor,...queue,...candidates]);
+  if(expanded.length<=1)return false;
+  queue=expanded;
+  idx=current?queue.findIndex(track=>track.id===current.id):-1;
+  return true;
+}
 function mobileTrackIds(){
   if(repeat)return [current.id];
   const ids=queue.slice(idx+1).concat(queue.slice(0,idx)).map(t=>t.id);
@@ -491,8 +506,11 @@ function start(t,sourceQueue,resume=false){
   rememberPlayingTrack(t);
   if(resume)watchStartupRequest(t);
   try{
-    if(mobileMode)loadMobileCycle(0);
-    else player.loadPlaylist({playlist:resume?[t.id]:queue.map(x=>x.id),index:resume?0:idx,startSeconds:0,suggestedQuality:'default'});
+    if(mobileMode){
+      if(extendMobileQueue([...feeds.home.items,...recent,...likes]))drawQueue();
+      loadMobileCycle(0);
+      if(!repeat&&queue.length===1)ensureMobileHome(true);
+    }else player.loadPlaylist({playlist:resume?[t.id]:queue.map(x=>x.id),index:resume?0:idx,startSeconds:0,suggestedQuality:'default'});
   }catch{mobileCycle=null;player.loadVideoById(t.id)}
   media();
 }
@@ -544,6 +562,17 @@ function handlePlayerError(){
     if(current?.id===failedId)next();
   },250);
 }
+function scheduleMobileEndFallback(cycle){
+  if(cycle.endTimer)return;
+  const index=cycle.index,trackId=current?.id;
+  cycle.endTimer=setTimeout(()=>{
+    cycle.endTimer=null;
+    if(mobileCycle!==cycle||player.getPlayerState()!==YT.PlayerState.ENDED)return;
+    const nativeIndex=player.getPlaylistIndex?.(),nativeId=player.getVideoData?.()?.video_id;
+    if((Number.isInteger(nativeIndex)&&nativeIndex>=0&&nativeIndex!==index)||(nativeId&&nativeId!==trackId))return;
+    if(current?.id===trackId)next();
+  },1200);
+}
 function handlePlayerState(e){
   const state=e.data;
   if(mobileCycle){
@@ -554,7 +583,8 @@ function handlePlayerState(e){
   if(state===YT.PlayerState.PLAYING){refreshMobileCycle();claimTeslaMedia();media()}
   if(state===YT.PlayerState.ENDED){
     const cycle=mobileCycle;
-    if(!cycle||(!cycle.loop&&cycle.index===cycle.ids.length-1))next();
+    if(cycle)scheduleMobileEndFallback(cycle);
+    else next();
   }
   media();
 }
