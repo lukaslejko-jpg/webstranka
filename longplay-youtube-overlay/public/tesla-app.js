@@ -406,8 +406,25 @@ function tick() {
   drawTimeline(t);
   teslaPanelBridge(seekSettled,t);seekSettled=false;
 }
+function recoverMissedEndOnReturn() {
+  const sample=readCurrentTimeline();
+  const recovery=html5Recovery?.epoch===playbackEpoch;
+  if(!sample||recovery||document.visibilityState!=='visible'||!wantPlayback||
+     pausePending||pendingSeek||sliderPreview||playingEpoch!==playbackEpoch||
+     endedEpoch===playbackEpoch||sample.duration<=1||sample.duration-sample.position>0.8)return;
+  try {
+    if(player.getPlayerState()!==YT.PlayerState.ENDED)return;
+    const frame=player.getIframe();
+    const rect=frame.getBoundingClientRect();
+    const css=window.getComputedStyle(frame);
+    if(css.visibility!=='visible'||css.display==='none'||Number(css.opacity)===0||
+       rect.width<=0||rect.height<=0||rect.bottom<=0||rect.right<=0||
+       rect.top>=window.innerHeight||rect.left>=window.innerWidth)return;
+    onPlayerState({data:YT.PlayerState.ENDED},true);
+  } catch{}
+}
 /* Refresh the existing Media Session on focus; the app never forces playback from a timer. */
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){teslaPanelBridge(true);if(wantPlayback&&player?.getPlayerState?.()===1)claimTeslaMedia()}});window.addEventListener('focus',()=>{if(current)teslaPanelBridge(true)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){recoverMissedEndOnReturn();teslaPanelBridge(true);if(wantPlayback&&player?.getPlayerState?.()===1)claimTeslaMedia()}});window.addEventListener('focus',()=>{if(current){recoverMissedEndOnReturn();teslaPanelBridge(true)}});
 
 function teslaPanelBridge(force=false,sample) {
   if(!current||!('mediaSession' in navigator))return;
