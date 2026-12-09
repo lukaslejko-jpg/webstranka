@@ -2,7 +2,13 @@
 
 ## Stav
 
-Kandidát je pripravený na vetve `fix/music-tesla-paused-ended-addon-20261209` nad auditným `c710f35a`, ktorého runtime je totožný s produkčným `fb8d07623c5d72ed5a4a99dafcbae6f57441d2c9`. Technické porovnanie prešlo **94/94 automatickými testmi**. **Nie je označený za opravu overenú na Tesle. Produkcia zostáva bez zmeny.**
+Kandidát je pripravený na vetve `fix/music-tesla-paused-ended-addon-20261209` nad auditným `c710f35a`, ktorého runtime je totožný s produkčným `fb8d07623c5d72ed5a4a99dafcbae6f57441d2c9`. Technické porovnanie prešlo **94/94 automatickými testmi a ďalšími 27/27 existujúcimi testmi so zapnutým doplnkom** (spolu 121 úspešných vykonaní). **Nasadený je iba oddelený test. Oprava nie je overená na Tesle a produkcia zostáva bez zmeny.**
+
+- [Jeden porovnávací test pre Teslu](https://music-tesla-transition-test-20261209.onrender.com/tesla-transition-check.html).
+- Testový commit: [`3c9d7e467329a557711ef2e94884a7df1eecdc1a`](https://github.com/lukaslejko-jpg/webstranka/commit/3c9d7e467329a557711ef2e94884a7df1eecdc1a).
+- Render test: [`srv-dccqe9rl550s739r00i0`](https://dashboard.render.com/web/srv-dccqe9rl550s739r00i0), deployment `dep-dccqeb3l550s739r0690`, **live od 9. 12. 2026 20:09:00 CET**.
+- Plán `free`, región Frankfurt, `autoDeploy=no` / `off`. Žiadne nové premenné, databáza, disk ani kľúč. Nasledujúci dokumentačný/testový commit nemení nasadené runtime súbory a nevyvoláva automatické nasadenie.
+- Produkcia: [`srv-dbia7fvlk1mc73fnlf1g`](https://dashboard.render.com/web/srv-dbia7fvlk1mc73fnlf1g), `fb8d0762`, `dep-dcc0nrfavr4c73erdrh0`, bez zmeny. Starý `music-bottom8-background-test` tiež bez zmeny.
 
 ## Nový dôkaz a úzky rozsah
 
@@ -71,6 +77,7 @@ Lokálne vykonané 9. 12. 2026:
 | Sada / kontrola | Výsledok | Čo dokazuje |
 |---|---|---|
 | `qa-regression.cjs` | 27/27 PASS | Existujúca hlavná logika vrátane hľadania, seek, QR, bežného ENDED a TV/HTML5 error handling, s predvolene vypnutým doplnkom |
+| `test/tesla-existing-qa-addon-on.test.cjs` | 27/27 PASS | Tie isté nezmenené existujúce QA assertions s načítaným a zapnutým doplnkom |
 | `test/bottom8-background.test.cjs` | 10/10 PASS | Nezmenené mobilné fronty a stalled transition mechanizmy v mocku; nie fyzický iPhone |
 | `test/tesla-transition-history.test.cjs` | 13/13 PASS | Reprodukovateľné rozlíšenie starého missing-END fallbacku, bežného ENDED a neprítomného vykonávania |
 | `test/tesla-terminal-end-addon.test.cjs` | 44/44 PASS | OFF/ON, dva potvrdené prechody, Pause/resume, identity, seek, error, dedupe, startup, loader a zlyhanie addon assetu; 17 testov opakuje PAUSED→END na všetkých decembrových nasadených hlavných runtime |
@@ -82,14 +89,30 @@ OFF porovnanie kontroluje rovnaké player príkazy, uložené údaje, časovače
 Reprodukcia z koreňa checkoutu s dostupnou Git históriou:
 
 ```sh
-node --test longplay-youtube-overlay/qa-regression.cjs longplay-youtube-overlay/test/bottom8-background.test.cjs longplay-youtube-overlay/test/tesla-transition-history.test.cjs longplay-youtube-overlay/test/tesla-terminal-end-addon.test.cjs
+node --test longplay-youtube-overlay/qa-regression.cjs longplay-youtube-overlay/test/bottom8-background.test.cjs longplay-youtube-overlay/test/tesla-transition-history.test.cjs longplay-youtube-overlay/test/tesla-terminal-end-addon.test.cjs longplay-youtube-overlay/test/tesla-existing-qa-addon-on.test.cjs
 ```
 
 Fyzický test Tesla/iPhone/Hisense nebol vykonaný. Predošlý pokus v cloud Chrome na produkcii zostal pri načítaní videa na 0:00; nebolo možné nechať reálnu skladbu prirodzene dohrať. Toto nie je reprodukcia Tesly ani dôkaz úspechu kandidáta.
 
-Samostatná stránka `public/tesla-transition-check.html` je sprievodca jediným A/B testom; nevstupuje do UI prehrávača. Jej presný verejný URL a identita testovacieho nasadenia sa zaznamenajú po dokončení nového Render deployu. Existujúca staršia mobilná testovacia služba sa nemení.
+Samostatná stránka `public/tesla-transition-check.html` je sprievodca jediným A/B testom; nevstupuje do UI prehrávača. Verejný odkaz je overený v HTTP aj otvorením v cloud Chrome. Existujúca staršia mobilná testovacia služba sa nemení.
 
-Prepínač: `teslaEndFix=1` doplnok výslovne zapína; `teslaEndFix=0` alebo neprítomný parameter ho vypína. Prepínač sa neukladá do localStorage. Rovnaký testovací origin a rovnaký nasadený commit slúžia pre OFF aj ON.
+### Kontrola živého testovacieho deploymentu
+
+HTTP 200 a bajtová zhoda s kandidátom boli overené pre obe hlavné OFF/ON adresy, hlavný JS, addon JS a stránku testu. `/health` vrátil `ok:true`. iPhone User-Agent na rovnakom origin aj s `teslaEndFix=1` dostal nezmenený `/stabilna/index.html`; jeho JS sa tiež bajtovo zhodoval s produkciou. V aplikačných error logoch od vzniku deployu po 20:09:43 CET nebol záznam chyby.
+
+| Živý súbor | SHA-256 |
+|---|---|
+| Hlavný `index.html` pre OFF aj ON | `392ea059abe0757e12e9ae773aeabd236b2226ae8eb17e9bda286e34e7a764ac` |
+| `tesla-app.js` | `eaa786fa75a8d599f4f5abfa6558e3df4b322333edd51221e25e90aa87aefeda` |
+| `tesla-terminal-end-addon.js` | `4d7b45593227d8cdb2e59beb097280b6c7787b984d7ac17df0f0fec077b2154e` |
+| iPhone HTML | `e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1` |
+| iPhone JS | `8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad` |
+
+**Cloud Chrome OFF/ON, približne 20:10–20:12 CET:** rovnaké ovládanie a rozloženie; OFF mal nula script tagov doplnku, ON jeden s presným addon URL. Vyhľadanie `Kali` vrátilo 45 položiek. Zvolená `Náhody 2` (`mxUtjA6gvfI`) sa načítala ako aktuálna skladba a pri otvorení ON sa obnovila z uloženého stavu bez ďalšieho výberu. **Samotné video v oboch režimoch zostalo na 0:00**, neskôr so správou „Skladba sa načítava dlhšie. Stlač Prehrať a skús znova.“ Jedno ponúknuté obnovenie v OFF prehrávanie nepotvrdilo. V ON konzole sa nenašla aplikačná chyba; chyby rozšírenia prehliadača sa nevyhodnocujú ako chyba aplikácie. Reálne prirodzené prechody ani zvukový autostart preto v tomto prostredí neboli overené. Príčina nenačítaného videa nie je týmto pokusom určená.
+
+Nový Render build používa rovnaké zdroje, build/start príkazy a nezmenený `package.json`; nie je to totožný produkčný image. `npm install` môže vyriešiť rozsahové závislosti odlišne. OFF aj ON však bežia z jedného konkrétneho testovacieho deploymentu vyššie.
+
+Prepínač: [ON — `teslaEndFix=1`](https://music-tesla-transition-test-20261209.onrender.com/?teslaEndFix=1) doplnok výslovne zapína; [OFF — `teslaEndFix=0`](https://music-tesla-transition-test-20261209.onrender.com/?teslaEndFix=0) alebo neprítomný parameter ho vypína. Po otvorení OFF sa addon skript nenačíta. Prepínač sa neukladá do localStorage. Rovnaký testovací origin a rovnaký nasadený commit slúžia pre OFF aj ON.
 
 Nový origin má samostatné uložené skladby. Na overenie obnovy poslednej skladby sa najprv musí skladba uložiť bežným prehratím priamo na testovacej adrese; nemôže automaticky zdediť produkčné localStorage.
 

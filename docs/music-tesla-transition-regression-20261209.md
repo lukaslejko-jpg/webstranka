@@ -4,7 +4,7 @@
 
 Vlastník následne potvrdil, že skladba dohrá a zastaví sa **aj pri otvorenom, viditeľnom prehrávači**, pod ním je **„Pozastavené“** a ručná **Ďalšia ihneď spustí inú skladbu**. Požiadal skontrolovať iba posledný týždeň a vybrať iba časť ovplyvňujúcu automatický prechod. To zužuje vyšetrovanie na spracovanie konca; nejde o súhlas s plošným návratom starej verzie.
 
-Na základe tohto nového príznaku sa pripravuje samostatný vypínateľný doplnok pre jediný reprodukovaný prípad: **koncové `PAUSED` → následné skutočné `ENDED`**, ktoré súčasná aplikácia odmietne po vynulovaní `wantPlayback`. Stav doplnku, rozsah prepojenia, OFF/ON a testovací protokol sú v [samostatnom zázname doplnku](music-tesla-paused-ended-addon-20261209.md).
+Na základe tohto nového príznaku je pripravený samostatný vypínateľný doplnok pre jediný reprodukovaný prípad: **koncové `PAUSED` → následné skutočné `ENDED`**, ktoré súčasná aplikácia odmietne po vynulovaní `wantPlayback`. Beží výhradne na [oddelenom teste](https://music-tesla-transition-test-20261209.onrender.com/tesla-transition-check.html). Stav doplnku, rozsah prepojenia, OFF/ON a testovací protokol sú v [samostatnom zázname doplnku](music-tesla-paused-ended-addon-20261209.md).
 
 **Nejde o dôkaz, že fyzická Tesla doručila práve túto postupnosť. Ak prichádza iba `PAUSED`, chýba `ENDED` alebo je vykonávanie stránky pozastavené, tento úzky doplnok nepokračovanie nevyrieši. Produkcia sa nemení bez skutočnej akceptácie v aute.**
 
