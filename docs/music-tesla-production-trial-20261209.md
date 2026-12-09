@@ -1,5 +1,7 @@
 # Tesla Music — produkčná skúška na výslovný pokyn vlastníka
 
+**Skutočne nasadené na pôvodnej adrese od 9. 12. 2026 20:23:12 CET.** Render potvrdil `live` pre commit [`11c230d27816080b01158d25e065634a47e3c464`](https://github.com/lukaslejko-jpg/webstranka/commit/11c230d27816080b01158d25e065634a47e3c464). HTTP kontrola nasadených súborov prešla o 20:25:18 CET. **Fyzická Tesla a prehrávanie na pozadí zatiaľ nie sú overené.**
+
 ## Poverenie a hranica tvrdení
 
 Vlastník po výsledku oddeleného testu napísal: „Čiže je to nasadené do produkcie? Ak nie je, nasaď to na produkciu, lebo ja v Tesle to nijak ináč neviem otvoriť.“
@@ -40,9 +42,24 @@ node --test longplay-youtube-overlay/qa-regression.cjs longplay-youtube-overlay/
 
 ## Nasadenie
 
-Cieľ je pôvodná adresa <https://music-tesla-bottom8.onrender.com/>, služba [`srv-dbia7fvlk1mc73fnlf1g`](https://dashboard.render.com/web/srv-dbia7fvlk1mc73fnlf1g), workspace `tea-dbhips8ae00c73dsq0m0`. Použije sa existujúca vetva `fix/music-bottom8-viewport-edge-20261030`, bez zmeny konfigurácie služby. Auto-deploy ostáva OFF.
+Nasadená je pôvodná adresa <https://music-tesla-bottom8.onrender.com/>, služba [`srv-dbia7fvlk1mc73fnlf1g`](https://dashboard.render.com/web/srv-dbia7fvlk1mc73fnlf1g), workspace `tea-dbhips8ae00c73dsq0m0`. Existujúca vetva `fix/music-bottom8-viewport-edge-20261030` bola fast-forwardnutá z `fb8d0762` na presný overený v2 commit. Konfigurácia služby sa nemenila; auto-deploy ostáva OFF. [PR #5](https://github.com/lukaslejko-jpg/webstranka/pull/5) GitHub následne označil za merged s týmto commitom.
 
-Najprv sa overí presný v2 commit na existujúcom oddelenom preview; následne sa tento commit fast-forwardne na produkčnú vetvu a vyvolá sa jeden produkčný deploy. MCP nevystavuje promóciu build artefaktu; ide o nový build rovnakých runtime zdrojov, nie o premenu preview artefaktu na produkciu. Výsledné SHA, deployment ID a kontroly sa doplnia po stave `live`.
+| Prostredie | Commit | Render deployment | `finishedAt` v CET | Stav |
+|---|---|---|---|---|
+| [Oddelený test](https://music-tesla-transition-test-20261209.onrender.com/) | `11c230d27816080b01158d25e065634a47e3c464` | `dep-dccqke0n74is738fi8p0` | 9. 12. 2026 20:21:53 | live, HTTP/hashe overené pred produkčným deployom |
+| [Pôvodná produkcia](https://music-tesla-bottom8.onrender.com/) | `11c230d27816080b01158d25e065634a47e3c464` | `dep-dccql15g1s2s73fgsq60` | 9. 12. 2026 20:23:12 | live, HTTP/hashe overené po deployi |
+
+Produkčný deploy sa začal o 20:22:44 CET a skončil o `2026-12-09T19:23:12.310816Z`. Vyvolané bolo jedno produkčné nasadenie. MCP nevystavuje promóciu build artefaktu; išlo o nový build rovnakých runtime zdrojov, nie o premenu preview artefaktu na produkciu. Nasledujúci dokumentačný commit nemení runtime a nevyvoláva ďalšie nasadenie.
+
+### Výsledky kontroly produkcie
+
+O 20:25:18 CET prešlo všetkých osem HTTP kontrol: `/health`, root so syntetickým Tesla UA, rovnaký root s explicitným OFF, hlavný JS, addon JS, root so syntetickým iPhone UA, nezmenený mobilný JS a samostatný sprievodca testom. Všetky odpovede mali HTTP 200; sedem súborových odpovedí sa bajtovo zhodovalo s konkrétnymi zdrojmi v nasadenom commite. `/health` vrátil `ok:true`. [Presný strojový záznam kontroly](evidence/music-tesla-production-http-20261209.json) obsahuje cesty, syntetické UA, čas a hashe. Hash HTML samotný nedokazuje vykonanie klientskeho prepínača; jeho OFF/ON a default vetvy pokrýva vyššie uvedená simulácia.
+
+Root s iPhone UA stále vracia nezmenený `public/stabilna/index.html` (SHA-256 `e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1`) a jeho JS má SHA-256 `8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad`. Nový fyzický test iPhonu ani Hisense sa tým netvrdí.
+
+Druhý agent nezávisle potvrdil presný živý deploy a prečítal všetkých 17 app logov od 20:22:44 do približne 20:25:19 CET (`hasMore=false`). Oba existujúce štartové `music_smoke_test` skončili `pass:true`, HTTP 200 a 20 výsledkami. **V logu však o 20:24:34 CET bol `youtubei_related_failed` s upstream HTTP 403 z YouTube `/youtubei/v1/player`.** Nezmenený server v tejto chybovej vetve vracia `502 related_unavailable`; úspešný smoke vyhľadávania preto nedokazuje dostupnosť odporúčaní. Vo vybranom intervale nie je zaznamenaný pád servera. Táto upstream chyba neurčuje príčinu prechodu v aute a týmto doplnkom sa neopravuje. Stav sa neoznačuje ako „bez všetkých aplikačných chýb“.
+
+Aktuálne rozlíšenie: **nasadenie a HTTP identita overené; simulácia OFF/ON 127/127 PASS; prirodzené prechody, zvukový autostart a minimalizované prehrávanie v reálnej Tesle neoverené.**
 
 ## Vypnutie a návratový bod
 

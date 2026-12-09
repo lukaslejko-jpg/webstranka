@@ -2,15 +2,15 @@
 
 ## Novší výslovný pokyn vlastníka: pôvodná produkčná adresa
 
-Po pripravení oddeleného testu vlastník výslovne požiadal nasadiť doplnok na produkciu, pretože v Tesle nevie otvoriť inú adresu. Toto novšie poverenie povoľuje **skúšobné nasadenie pred fyzickým testom**, nemení však stav dôkazov na „overené v aute“. Aktuálne nasadenie, default pre Teslu, vypnutie a návratový bod sú v [produkčnom zázname](music-tesla-production-trial-20261209.md). Nasledujúce závery o nenasedení opisujú skoršie fázy vyšetrovania.
+Po pripravení oddeleného testu vlastník výslovne požiadal nasadiť doplnok na produkciu, pretože v Tesle nevie otvoriť inú adresu. Toto novšie poverenie povoľuje **skúšobné nasadenie pred fyzickým testom**, nemení však stav dôkazov na „overené v aute“. Od **9. 12. 2026 20:23:12 CET** je na pôvodnej produkcii `11c230d27816080b01158d25e065634a47e3c464`, deploy `dep-dccql15g1s2s73fgsq60`. Aktuálne nasadenie, default pre Teslu, vypnutie a návratový bod sú v [produkčnom zázname](music-tesla-production-trial-20261209.md). Nasledujúce závery o nenasadení opisujú skoršie fázy vyšetrovania.
 
 ## Doplnenie po novom hlásení vlastníka
 
 Vlastník následne potvrdil, že skladba dohrá a zastaví sa **aj pri otvorenom, viditeľnom prehrávači**, pod ním je **„Pozastavené“** a ručná **Ďalšia ihneď spustí inú skladbu**. Požiadal skontrolovať iba posledný týždeň a vybrať iba časť ovplyvňujúcu automatický prechod. To zužuje vyšetrovanie na spracovanie konca; nejde o súhlas s plošným návratom starej verzie.
 
-Na základe tohto nového príznaku je pripravený samostatný vypínateľný doplnok pre jediný reprodukovaný prípad: **koncové `PAUSED` → následné skutočné `ENDED`**, ktoré súčasná aplikácia odmietne po vynulovaní `wantPlayback`. Beží výhradne na [oddelenom teste](https://music-tesla-transition-test-20261209.onrender.com/tesla-transition-check.html). Stav doplnku, rozsah prepojenia, OFF/ON a testovací protokol sú v [samostatnom zázname doplnku](music-tesla-paused-ended-addon-20261209.md).
+Na základe tohto nového príznaku bol pripravený samostatný vypínateľný doplnok pre jediný reprodukovaný prípad: **koncové `PAUSED` → následné skutočné `ENDED`**, ktoré pôvodná aplikácia odmietne po vynulovaní `wantPlayback`. Najprv bežal na [oddelenom teste](https://music-tesla-transition-test-20261209.onrender.com/tesla-transition-check.html); na novší pokyn vlastníka bol nasadený aj na pôvodný origin. Rozsah prepojenia, OFF/ON a testovací protokol sú v [samostatnom zázname doplnku](music-tesla-paused-ended-addon-20261209.md).
 
-**Nejde o dôkaz, že fyzická Tesla doručila práve túto postupnosť. Ak prichádza iba `PAUSED`, chýba `ENDED` alebo je vykonávanie stránky pozastavené, tento úzky doplnok nepokračovanie nevyrieši. Produkcia sa nemení bez skutočnej akceptácie v aute.**
+**Nejde o dôkaz, že fyzická Tesla doručila práve túto postupnosť. Ak prichádza iba `PAUSED`, chýba `ENDED` alebo je vykonávanie stránky pozastavené, tento úzky doplnok nepokračovanie nevyrieši. Produkčná skúška je výslovne autorizovaná; fyzická akceptácia v aute stále chýba.**
 
 Nasledujúce časti 1–7 zachovávajú výsledok prvého auditu z 18:20 CET. Ich záver „doplnok neexistuje“ opisuje túto prvú fázu; aktuálny stav je v zázname vyššie. Rozlíšenie simulácie, historickej skúsenosti a fyzického testu zostáva platné.
 
