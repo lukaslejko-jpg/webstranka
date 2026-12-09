@@ -15,7 +15,7 @@
 <body>
   <h1>Tesla Music: jeden porovnávací test</h1>
   <p>Obe tlačidlá na tejto adrese otvoria ten istý prehrávač a tú istú nasadenú verziu; líšia sa iba zapnutím doplnku pre automatický prechod. Vlastník povolil skúšku aj na pôvodnej produkčnej adrese.</p>
-  <p class="note"><strong>Skúšaj v zaparkovanej Tesle.</strong> Kandidát zatiaľ nie je potvrdenou opravou v aute. Doplnok vie spracovať potvrdené dohratie po koncovej pauze. Ak signál dohratia vôbec nepríde, nevynucuje ďalšiu skladbu.</p>
+  <p class="note"><strong>Skúšaj v zaparkovanej Tesle.</strong> Predchádzajúci doplnok v aute nepomohol. Tento kandidát vracia pôvodné časovanie prechodu: príkaz pre ďalšiu skladbu môže poslať ešte v posledných 0,8 sekundy prehrávania. Môže teda skrátiť úplný záver skladby. Samotné pozastavenie neprekonáva a úspech na pozadí zatiaľ nie je potvrdený.</p>
 
   <h2>1. Doplnok vypnutý — porovnanie</h2>
   <p><a class="run" href="/?teslaEndFix=0">Otvoriť prehrávač — VYPNUTÉ</a></p>
@@ -28,10 +28,10 @@
   <h2>2. Doplnok zapnutý — rovnaká skúška</h2>
   <p><a class="run" href="/?teslaEndFix=1">Otvoriť prehrávač — ZAPNUTÉ</a></p>
   <p>Vráť sa na túto stránku a otvor zapnutú verziu. Použi tú istú vyhľadanú hudbu a rovnakú prvú skladbu. Zopakuj obnovu stránky aj minimalizáciu podľa krokov vyššie.</p>
-  <p><strong>Úspech znamená dva počuté prirodzené prechody A → B → C počas minimalizácie, bez zásahu, a zachovaný automatický štart poslednej skladby.</strong> Ak sa hudba rozbehne až po otvorení prehliadača, skúška pozadia neprešla.</p>
+  <p><strong>Pôvodné kritérium úspechu je zachovaný automatický štart poslednej skladby a dva počuté prirodzené prechody A → B → C počas minimalizácie bez zásahu.</strong> Pri tomto kandidáte navyše rozlíš, či skladba naozaj dohrala alebo bol jej záver skrátený skorším prechodom. Skorší handoff nie je dôkazom prirodzeného dohratia. Ak sa hudba rozbehne až po otvorení prehliadača, skúška pozadia neprešla.</p>
 
   <h2>Čo poslať späť</h2>
-  <p>Pre každý režim stačí: <strong>štart poslednej skladby áno/nie; A → B áno/nie; B → C áno/nie; prípadný text pod prehrávačom; či sa pokračovanie spustilo až po návrate.</strong></p>
+  <p>Pre každý režim stačí: <strong>štart poslednej skladby áno/nie; A → B áno/nie; B → C áno/nie; skrátený záver áno/nie/neviem; prípadný text pod prehrávačom a názov dohratej alebo ďalšej skladby; či sa pokračovanie spustilo až po návrate.</strong></p>
   <p>Vypnutie je okamžité otvorením tlačidla VYPNUTÉ. Voľba sa neukladá. <a href="/">Bežné otvorenie aplikácie bez parametra</a> zapne doplnok iba v prehliadači identifikovanom ako Tesla; v ostatných prehliadačoch zostáva vypnutý.</p>
 </body>
 </html>

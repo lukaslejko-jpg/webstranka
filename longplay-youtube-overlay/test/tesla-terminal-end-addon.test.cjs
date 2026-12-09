@@ -1,6 +1,6 @@
 'use strict';
 /* Full-code regression tests in a mocked DOM/YT harness. These do not replace
- * natural transitions in a physical parked Tesla or other hardware acceptance.
+ * a physical parked Tesla trial. The guarded legacy handoff may finish A early.
  */
 const assert=require('node:assert/strict');
 const fs=require('node:fs');
@@ -46,7 +46,7 @@ function fixture({enabled=false,code=source,install=true,storage={},query,userAg
 async function started(options={}){
   const h=fixture(options);await h.boot();await h.search('fixture search');
   await h.click(h.$('shuffle')); // deterministic sequential queue
-  await h.click(h.lookup('.card')[0]);h.player().emit(h.state.PLAYING);return h;
+  await h.click(h.lookup('.card')[0]);h.player().emit(h.state.PLAYING);await h.playbackTick();return h;
 }
 function terminalPause(h,position=99.5){h.player().time=position;h.player().emit(h.state.PAUSED)}
 function ended(h,position=100){h.player().time=position;h.player().emit(h.state.ENDED)}
@@ -59,188 +59,218 @@ function trace(h){return JSON.parse(JSON.stringify({loads:h.player().loads,seeks
   timeouts:[...h.timeouts.values()].map(x=>x.n)}))}
 
 const deviceCases=[
-  ['Tesla','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Tesla/2026.44',true],
+  ['Tesla','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36 Tesla/2026.44',true],
   ['Tesla lowercase','Mozilla/5.0 tesla/2026.44',true],
   ['desktop','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',false],
   ['iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',false],
   ['Hisense','Mozilla/5.0 (Linux; U; Hisense TV) AppleWebKit/537.36 Safari/537.36 VIDAA/6.0',false],
   ['unknown','',false]
 ]; // Synthetic classification fixtures, not a capture of the owner's car UA.
+const timer80=h=>[...h.timeouts.values()].filter(x=>x.n===80);
+async function arm(h,position=99.5,state=h.state.PLAYING){
+  h.player().time=position;h.player().status=state;await h.playbackTick();
+}
+async function dispatch(h){h.advance(80);await h.timers(80)}
 
-test('default loader enables only Tesla UA; explicit flags override without waiting for the addon',()=>{
+test('loader defaults only Tesla ON, honors explicit flags, and leaves all other markup intact',()=>{
   const block=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(([tag])=>tag.includes('/tesla-terminal-end-addon.js'))?.[0];
-  assert.ok(block);assert.equal(html.replace(block,'').replace('terminal-end-addon-20261209-2','stable-tv-d5a48f530ccc'),originalHTML,'markup stays byte-identical apart from addon loader and cache version');
+  assert.ok(block);assert.equal(html.replace(block,'').replace('legacy-handoff-20261209-3','stable-tv-d5a48f530ccc'),originalHTML);
   for(const [name,userAgent,byDefault] of deviceCases)for(const [search,enabled] of [['',byDefault],['?teslaEndFix=0',false],['?teslaEndFix=1',true],['?teslaEndFix=invalid',false]]){
-    const calls=[];
-    const doc={createElement(type){calls.push(['create',type]);return {}},head:{appendChild(node){calls.push(['append',node])}}};
+    const calls=[],doc={createElement(type){calls.push(['create',type]);return {}},head:{appendChild(node){calls.push(['append',node])}}};
     vm.runInNewContext(block.slice(8,-9),{URLSearchParams,location:{search},navigator:{userAgent},document:doc});
     assert.equal(calls.filter(x=>x[0]==='append').length,Number(enabled),name+search);
-    if(enabled){assert.equal(calls[1][1].src,'/tesla-terminal-end-addon.js?v=20261209-2');assert.equal(calls[1][1].async,true)}
+    if(enabled){assert.equal(calls[1][1].src,'/tesla-terminal-end-addon.js?v=20261209-3');assert.equal(calls[1][1].async,true)}
   }
 });
 
-for(const [name,userAgent,byDefault] of deviceCases)test(name+' default and explicit flags agree in the addon and full player adapter',async()=>{
+for(const [name,userAgent,byDefault] of deviceCases)test(name+' loader selection agrees with the actual policy and player adapter',async()=>{
   for(const [query,enabled] of [['',byDefault],['?teslaEndFix=0',false],['?teslaEndFix=1',true],['?teslaEndFix=invalid',false]]){
     const h=await started({query,userAgent});
-    assert.equal(!!h.win.TeslaTerminalEndAddon,enabled);
-    terminalPause(h);ended(h);assert.equal(h.player().loads.length,enabled?2:1,query||'no parameter');
+    assert.equal(!!h.win.TeslaLegacyHandoffAddon,enabled);assert.equal(h.win.TeslaTerminalEndAddon,undefined,'V2 is not layered underneath');
+    await arm(h);await dispatch(h);assert.equal(h.player().loads.length,enabled?2:1,query||'no parameter');
   }
 });
 
-test('OFF produces the same player, storage, timer and request trace as live',async()=>{
-  const a=await started({code:original}),others=[await started(),await started({query:'?teslaEndFix=0',userAgent:deviceCases[0][1]})];
-  for(const h of [a,...others]){
-    terminalPause(h);ended(h);await h.click(h.$('next'));h.player().emit(h.state.PLAYING);
-    await h.click(h.$('prev'));h.player().emit(h.state.PLAYING);await h.playbackTick();
-  }
-  for(const b of others){assert.deepEqual(trace(b),trace(a));assert.equal(b.win.TeslaTerminalEndAddon,undefined)}
+for(const [label,code,expected] of [
+  ['legacy 3e2a7655',readAt('3e2a7655','public/tesla-app.js'),2],
+  ['removed in 84a95241',readAt('84a95241','public/tesla-app.js'),1],
+  ['previous live fb8d0762',original,1],
+  ['failed V2 11c230d',readAt('11c230d','public/tesla-app.js'),1],
+  ['guarded legacy candidate',source,2]
+])for(const actual of ['PLAYING','ENDED'])test(label+': missing END callback with running ticks and getter '+actual,async()=>{
+  const h=await started({enabled:true,code});await arm(h,99.5,h.state[actual]);
+  assert.equal(h.player().loads.length,1,'no synchronous pre-end advance');await dispatch(h);
+  assert.equal(h.player().loads.length,expected);
 });
 
-test('ON preserves normal END, Next/Previous, seeks and explicit pause/resume traces',async()=>{
-  const a=await started({code:original}),b=await started({enabled:true});
-  for(const h of [a,b]){
-    h.player().time=20;h.mediaActions.get('seekto')({seekTime:30});await h.playbackTick();
-    await h.click(h.$('play'));h.player().emit(h.state.PAUSED);
-    await h.click(h.$('play'));h.player().emit(h.state.PLAYING);
-    ended(h);h.player().emit(h.state.PLAYING);await h.click(h.$('next'));
-    h.player().emit(h.state.PLAYING);await h.click(h.$('prev'));h.player().emit(h.state.PLAYING);
-    await settle();await settle();
-  }
-  assert.deepEqual(trace(b),trace(a));
+test('legacy handoff really calls load B while A is PLAYING and can cut its last fraction',async()=>{
+  const h=await started({enabled:true}),p=h.player(),calls=[],load=p.loadVideoById.bind(p);
+  p.loadVideoById=request=>{calls.push({state:p.status,time:p.time,request});return load(request)};
+  await arm(h,99.21);p.time=99.29;await dispatch(h);
+  assert.equal(calls.length,1);assert.equal(calls[0].state,h.state.PLAYING);assert.equal(calls[0].time,99.29);
+  assert.equal(calls[0].request.videoId,tracks[1].id,'historical timing, not proof of natural completion');
 });
 
-test('ON advances A -> B -> C only after each confirmed END following terminal PAUSED',async()=>{
+test('candidate handoff A -> B -> C has one owner and one advance per epoch',async()=>{
   const h=await started({enabled:true}),p=h.player();
-  terminalPause(h);assert.deepEqual(p.loads,[tracks[0].id]);
-  ended(h);assert.deepEqual(p.loads,[tracks[0].id,tracks[1].id]);
-  p.emit(h.state.ENDED);assert.equal(p.loads.length,2,'late duplicate does not skip unstarted B');
-  p.emit(h.state.PLAYING);terminalPause(h);ended(h);
+  for(let n=1;n<=2;n++){
+    await arm(h);await h.playbackTick();assert.equal(timer80(h).length,1);await dispatch(h);
+    assert.equal(p.loads.length,n+1);p.emit(h.state.ENDED);assert.equal(p.loads.length,n+1,'old END cannot skip unstarted successor');
+    p.emit(h.state.PLAYING);await h.playbackTick();
+  }
   assert.deepEqual(p.loads,tracks.map(t=>t.id));
-  p.emit(h.state.ENDED);assert.equal(p.loads.length,3);
+  assert.deepEqual([...h.intervals.values()].map(x=>x.n),[350],'no second periodic timer');
 });
 
-test('repeated PAUSED callbacks do not erase the qualified terminal pause',async()=>{
-  const h=await started({enabled:true});terminalPause(h);terminalPause(h);ended(h);
-  assert.equal(h.player().loads.length,2);
+test('normal callback END cancels an armed 80ms ticket and owns the only transition',async()=>{
+  const h=await started({enabled:true});await arm(h);const stale=timer80(h)[0].fn;
+  ended(h);assert.equal(timer80(h).length,0);assert.equal(h.player().loads.length,2);
+  stale();await dispatch(h);assert.equal(h.player().loads.length,2);
 });
 
-test('terminal PAUSED without END remains paused despite ticks, timers, focus and visibility events',async()=>{
-  const h=await started({enabled:true});terminalPause(h);
-  await h.playbackTick();await h.timers(80);await h.timers(90);await h.stall();
-  for(const fn of h.windowListeners.get('focus')||[])fn({});
-  for(const fn of h.listeners.get('visibilitychange')||[])fn({});
-  assert.equal(h.player().loads.length,1);assert.equal(h.player().status,h.state.PAUSED);
-  assert.equal(h.events.filter(x=>x[0]==='play').length,0);
+test('getter END after arming still routes through the normal END handler',async()=>{
+  const h=await started({enabled:true});await arm(h);h.player().time=100;h.player().status=h.state.ENDED;
+  await dispatch(h);assert.equal(h.player().loads.length,2);ended(h);assert.equal(h.player().loads.length,2);
 });
 
-for(const mode of ['app','media','media-after-terminal'])test('explicit '+mode+' pause cannot be overridden by END',async()=>{
-  const h=await started({enabled:true});h.player().time=99.5;
-  if(mode==='media-after-terminal')terminalPause(h);
+for(const mode of ['app','media'])test('explicit '+mode+' pause cancels a queued task and cannot rearm on a stale ENDED getter',async()=>{
+  const h=await started({enabled:true});await arm(h);const stale=timer80(h)[0].fn;
   if(mode==='app')await h.click(h.$('play'));else h.mediaActions.get('pause')();
-  h.player().emit(h.state.PAUSED);ended(h);
+  h.player().emit(h.state.PAUSED);stale();h.player().time=100;h.player().status=h.state.ENDED;
+  await h.playbackTick();await dispatch(h);ended(h);
+  assert.equal(h.player().loads.length,1);assert.equal(timer80(h).length,0);assert.equal(h.$('status').textContent,'Pozastavené');
+});
+
+test('explicit pause then user resume preserves normal END playback',async()=>{
+  const h=await started({enabled:true});h.mediaActions.get('pause')();h.player().emit(h.state.PAUSED);
+  h.mediaActions.get('play')();h.player().emit(h.state.PLAYING);ended(h);assert.equal(h.player().loads.length,2);
+});
+
+for(const emit of [true,false])test('native PAUSED '+(emit?'callback':'getter without callback')+' never becomes a handoff',async()=>{
+  const h=await started({enabled:true});await arm(h);
+  if(emit)h.player().emit(h.state.PAUSED);else h.player().status=h.state.PAUSED;
+  await dispatch(h);await h.playbackTick();await dispatch(h);
+  assert.equal(h.player().loads.length,1);assert.equal(h.player().status,h.state.PAUSED);
+});
+
+test('V2 terminal PAUSED -> END recovery is removed',async()=>{
+  const h=await started({enabled:true});terminalPause(h);ended(h);await h.playbackTick();await dispatch(h);
   assert.equal(h.player().loads.length,1);assert.equal(h.$('status').textContent,'Pozastavené');
 });
 
-test('explicit pause then user resume permits the following normal automatic END',async()=>{
-  const h=await started({enabled:true});h.mediaActions.get('pause')();h.player().emit(h.state.PAUSED);
-  h.mediaActions.get('play')();h.player().emit(h.state.PLAYING);ended(h);
+test('already selected B PLAYING0 -> PAUSED0 remains paused without Play spam',async()=>{
+  const h=await started({enabled:true});ended(h);h.player().emit(h.state.PLAYING);h.player().emit(h.state.PAUSED);
+  await h.playbackTick();await dispatch(h);await h.stall();
+  for(const fn of h.windowListeners.get('focus')||[])fn({});
+  for(const fn of h.listeners.get('visibilitychange')||[])fn({});
+  assert.equal(h.$('now').textContent,tracks[1].title);assert.equal(h.$('status').textContent,'Pozastavené');
+  assert.equal(h.player().loads.length,2);assert.equal(h.events.filter(x=>x[0]==='play').length,0);
+});
+
+for(const kind of ['error150','error5','autoplay-blocked'])test(kind+' cancels the 80ms task and prevents rearming after failure',async()=>{
+  const h=await started({enabled:true});await arm(h);const stale=timer80(h)[0].fn;
+  if(kind==='autoplay-blocked')h.player().opts.events.onAutoplayBlocked();else h.player().error(kind==='error5'?5:150);
+  stale();h.player().time=100;h.player().status=h.state.ENDED;await h.playbackTick();await dispatch(h);ended(h);
+  assert.equal(h.player().loads.length,1);assert.equal(timer80(h).length,0);
+});
+
+for(const control of ['next','prev','card'])test('manual '+control+' cannot be skipped by an old 80ms task',async()=>{
+  const h=await started({enabled:true});await arm(h);const stale=timer80(h)[0].fn;
+  await h.click(control==='card'?h.lookup('.card')[1]:h.$(control));
+  const expected=h.player().loads.length;stale();await dispatch(h);
+  assert.equal(h.player().loads.length,expected);
+  h.player().emit(h.state.PLAYING);await h.playbackTick();
+  if(control==='next'){await arm(h);await dispatch(h);assert.equal(h.player().loads.length,expected+1,'old ticket must not poison the new epoch')}
+});
+
+test('seek into the handoff window stays disarmed after pendingSeek settles',async()=>{
+  const h=await started({enabled:true});await arm(h);const stale=timer80(h)[0].fn;
+  h.mediaActions.get('seekto')({seekTime:99.75});h.advance(2300);await h.playbackTick();stale();await dispatch(h);
+  assert.equal(h.player().loads.length,1);assert.equal(timer80(h).length,0);
+  h.player().status=h.state.ENDED;await h.playbackTick();await dispatch(h);assert.equal(h.player().loads.length,1);
+  ended(h);assert.equal(h.player().loads.length,2,'a genuine END callback keeps its original path');
+});
+
+test('backward seek must settle and show playing outside the window before a new handoff',async()=>{
+  const h=await started({enabled:true});await arm(h);const stale=timer80(h)[0].fn;
+  h.mediaActions.get('seekto')({seekTime:10});stale();assert.equal(h.player().loads.length,1);
+  h.advance(2300);await h.playbackTick();await arm(h);await dispatch(h);assert.equal(h.player().loads.length,2);
+});
+
+test('an addon installed after a completed seek near the end cannot arm',async()=>{
+  const h=await started({enabled:true,install:false});h.mediaActions.get('seekto')({seekTime:99.75});
+  h.advance(2300);await h.playbackTick();vm.runInNewContext(addon,h.win);
+  await h.playbackTick();await dispatch(h);assert.equal(timer80(h).length,0);assert.equal(h.player().loads.length,1);
+  h.player().status=h.state.ENDED;await h.playbackTick();await dispatch(h);assert.equal(h.player().loads.length,1);
+  ended(h);assert.equal(h.player().loads.length,2);
+});
+
+test('late async installation does not delay startup and qualifies only after ordinary playing is observed',async()=>{
+  const h=await started({enabled:true,install:false});assert.equal(h.player().loads.length,1);
+  vm.runInNewContext(addon,h.win);h.player().time=20;await h.playbackTick();await arm(h);await dispatch(h);
   assert.equal(h.player().loads.length,2);
 });
 
-test('mid-track PAUSED followed by END is not treated as a terminal pause',async()=>{
-  const h=await started({enabled:true});terminalPause(h,40);ended(h);
+for(const phase of ['arm','confirm'])for(const identity of ['absent','different'])test(identity+' player identity at '+phase+' prevents handoff',async()=>{
+  const h=await started({enabled:true}),p=h.player();if(phase==='confirm')await arm(h);
+  p.getVideoUrl=()=>identity==='absent'?'':'https://www.youtube.com/watch?v=zzzzzzzzzzz';
+  p.getVideoData=()=>identity==='absent'?{}:{video_id:'zzzzzzzzzzz'};
+  if(phase==='arm')await arm(h);await dispatch(h);assert.equal(p.loads.length,1);
+});
+
+for(const nextState of ['BUFFERING','CUED','UNSTARTED'])test('fresh '+nextState+' after arming is not a valid handoff state',async()=>{
+  const h=await started({enabled:true});await arm(h);h.player().status=h.state[nextState];await dispatch(h);
   assert.equal(h.player().loads.length,1);
 });
 
-test('END with a still-PAUSED getter is not enough',async()=>{
-  const h=await started({enabled:true});terminalPause(h);h.player().time=100;
-  h.player().opts.events.onStateChange({data:h.state.ENDED,target:h.player()});await h.timers(90);
-  assert.equal(h.player().loads.length,1);
-});
-
-for(const position of [0,99.5])test('END whose timeline has not confirmed completion stays stopped: '+position,async()=>{
-  const h=await started({enabled:true});terminalPause(h);ended(h,position);
-  assert.equal(h.player().loads.length,1);
-});
-
-for(const phase of ['before-pause','after-pause'])test('pending seek '+phase+' prevents terminal-END recovery',async()=>{
-  const h=await started({enabled:true}),p=h.player();p.time=99.5;
-  p.seekTo=function(t){this.seeks.push(t)};
-  if(phase==='before-pause')h.mediaActions.get('seekto')({seekTime:12});
-  terminalPause(h);
-  if(phase==='after-pause')h.mediaActions.get('seekto')({seekTime:12});
-  ended(h);assert.equal(p.loads.length,1);
-});
-
-test('error clears pending terminal continuation',async()=>{
-  const h=await started({enabled:true});terminalPause(h);h.player().error(150);ended(h);
-  assert.equal(h.player().loads.length,1);
-});
-
-test('a completed explicit seek invalidates the preceding terminal pause',async()=>{
-  const h=await started({enabled:true}),p=h.player();terminalPause(h);
-  h.mediaActions.get('seekto')({seekTime:12});
-  h.advance(2300);await h.playbackTick(); // seek settled; pendingSeek no longer protects END
-  ended(h);assert.equal(p.loads.length,1);assert.equal(h.$('status').textContent,'Pozastavené');
-});
-
-test('HTML5 recovery remains owned by existing code',async()=>{
-  const h=await started({enabled:true}),p=h.player();p.time=43;await h.playbackTick();
-  p.status=h.state.UNSTARTED;p.time=0;p.error(5);p.emit(h.state.ENDED);
-  assert.equal(p.loads.length,1);await h.recover();assert.deepEqual(p.loads,[tracks[0].id,tracks[0].id]);
-});
-
-test('new track and identity changes cannot reuse an old terminal pause',async()=>{
-  const h=await started({enabled:true});terminalPause(h);
-  await h.click(h.lookup('.card')[1]);ended(h);
-  assert.deepEqual(h.player().loads,[tracks[0].id,tracks[1].id]);
-});
-
-for(const phase of ['before-pause','before-end'])test('missing player identity '+phase+' prevents terminal-END recovery',async()=>{
-  const h=await started({enabled:true}),p=h.player();
-  const videoUrl=p.getVideoUrl,videoData=p.getVideoData;
-  if(phase==='before-end')terminalPause(h);
-  p.getVideoUrl=()=>'';p.getVideoData=()=>({});
-  if(phase==='before-pause'){terminalPause(h);p.getVideoUrl=videoUrl;p.getVideoData=videoData}
-  ended(h);assert.equal(p.loads.length,1);
-});
-
-test('explicit repeat still produces exactly one reload of the same track',async()=>{
-  const h=await started({enabled:true});await h.click(h.$('repeat'));terminalPause(h);ended(h);
-  assert.deepEqual(h.player().loads,[tracks[0].id,tracks[0].id]);
-});
-
-test('a late addon install never delays initial startup and can observe the later pause',async()=>{
-  const h=await started({enabled:true,install:false});assert.equal(h.player().loads.length,1);
-  vm.runInNewContext(addon,h.win);terminalPause(h);ended(h);assert.equal(h.player().loads.length,2);
-});
-
-test('unavailable or throwing addon fails closed without changing normal playback',async()=>{
-  for(const broken of [undefined,{paused(){throw Error('probe')},ended(){throw Error('probe')},reset(){throw Error('probe')}}]){
-    const h=await started({enabled:true,install:false});h.win.TeslaTerminalEndAddon=broken;
-    terminalPause(h);ended(h);assert.equal(h.player().loads.length,1);
-    await h.click(h.$('next'));h.player().emit(h.state.PLAYING);ended(h);assert.equal(h.player().loads.length,3);
+test('fresh backward or invalid timeline cancels the handoff',async()=>{
+  for(const position of [10,0,NaN]){
+    const h=await started({enabled:true});await arm(h);h.player().time=position;await dispatch(h);assert.equal(h.player().loads.length,1);
   }
 });
 
-test('visibility alone triggers no transition; a delivered confirmed END uses the same policy',async()=>{
-  const h=await started({enabled:true});h.doc.hidden=true;h.doc.visibilityState='hidden';
-  for(const fn of h.listeners.get('visibilitychange')||[])fn({});
-  terminalPause(h);await h.playbackTick();assert.equal(h.player().loads.length,1);
-  ended(h);assert.equal(h.player().loads.length,2);
-  // Synthetic hidden flags are not evidence of physical-car background playback.
+test('repeat still reloads exactly once through the existing queue owner',async()=>{
+  const h=await started({enabled:true});await h.click(h.$('repeat'));await arm(h);await dispatch(h);
+  assert.deepEqual(h.player().loads,[tracks[0].id,tracks[0].id]);ended(h);assert.equal(h.player().loads.length,2);
 });
 
-test('first load with saved last track and queue is identical OFF/ON/live',async()=>{
+test('frozen callbacks and timers cannot produce background progress',async()=>{
+  const h=await started({enabled:true});h.doc.hidden=true;h.doc.visibilityState='hidden';h.player().time=100;h.player().status=h.state.ENDED;
+  h.advance(120000);assert.equal(h.player().loads.length,1,'no dispatched tick/callback means no advancement');
+  // Synthetic hidden flags cannot certify background playback in a physical Tesla.
+});
+
+test('unavailable or throwing addon fails closed without changing normal END playback',async()=>{
+  for(const broken of [undefined,{arm(){throw Error('policy')},confirm(){throw Error('policy')},reset(){throw Error('policy')},seek(){throw Error('policy')}}]){
+    const h=await started({enabled:true,install:false});h.win.TeslaLegacyHandoffAddon=broken;
+    await arm(h);await dispatch(h);assert.equal(h.player().loads.length,1);ended(h);assert.equal(h.player().loads.length,2);
+  }
+});
+
+test('OFF trace is identical to fb8d0762, including near-end ticks and manual controls',async()=>{
+  const baseline=await started({code:original}),others=[await started(),await started({query:'?teslaEndFix=0',userAgent:deviceCases[0][1]})];
+  for(const h of [baseline,...others]){
+    await arm(h);await dispatch(h);terminalPause(h);ended(h);await h.click(h.$('next'));h.player().emit(h.state.PLAYING);
+    await h.click(h.$('prev'));h.player().emit(h.state.PLAYING);await h.playbackTick();await settle();await settle();
+  }
+  for(const h of others){assert.deepEqual(trace(h),trace(baseline));assert.equal(h.win.TeslaLegacyHandoffAddon,undefined)}
+});
+
+test('ON preserves normal callback END, Next/Previous, seek and pause/resume traces',async()=>{
+  const baseline=await started({code:original}),candidate=await started({enabled:true});
+  for(const h of [baseline,candidate]){
+    h.player().time=20;h.mediaActions.get('seekto')({seekTime:30});await h.playbackTick();
+    await h.click(h.$('play'));h.player().emit(h.state.PAUSED);await h.click(h.$('play'));h.player().emit(h.state.PLAYING);
+    ended(h);h.player().emit(h.state.PLAYING);await h.click(h.$('next'));h.player().emit(h.state.PLAYING);
+    await h.click(h.$('prev'));h.player().emit(h.state.PLAYING);await settle();await settle();
+  }
+  assert.deepEqual(trace(candidate),trace(baseline));
+});
+
+test('saved last-track first load and queue restore are identical to fb8 OFF, explicit ON and Tesla default',async()=>{
   const [a,b]=tracks;
   const storage={'teslaYT:last':JSON.stringify(a),'teslaYT:session':JSON.stringify({version:2,view:'search',query:'fixture search',searchQuery:'fixture search',items:[a,b],queue:[a,b],current:a,idx:0,shuffle:false})};
   const all=[fixture({code:original,storage}),fixture({storage}),fixture({enabled:true,storage}),fixture({storage,userAgent:deviceCases[0][1]})];
   for(const h of all){await h.boot();assert.deepEqual(h.player().loads,[a.id]);h.player().emit(h.state.PLAYING);ended(h);await settle();await settle()}
   for(const h of all.slice(1))assert.deepEqual(trace(h),trace(all[0]));
-});
-
-const deployed=['734beb4863742524c850a1be82b9f02e9a0ffeff','2c66980c895e4b1eacb31dad2bf94fa08f5385f1','83d9d37ab6ad84f193feeda07e51526744450e02','ef52c9ba83df11a00e697798f29fcca61b63c8b7','ede61fc2dec3ad3fe3cee95fc2a45caf4019eb24','fda9aace163cd214a20bb80d2cc3ea201b708412','d220147bb5457771ac3ec96cbe3c89ca71129d85','6d8c6f0ffa6dcb9bde854ca3a3223e44b00f0e97','c02589c7b4810e58e41c222b19e3abd681be9b09','5cb659019c169cc48871506eb007e93c22b42493','98901b3265a0527808a94e48a995c791327fe34f','5a1b7b5042392e4953374fa75d4cbe5a679587f7','0e9c2a460e3fd364eb1750f729493f6c9a02128f','84aaaabe36a8f24ee09da7162339b0d7c1bf126f','35f0042301cea896023c9f3db682e27a39a75f99','249bca0054171845300fa9fbb860665a406eed14',live];
-for(const ref of deployed)test('deployed week source '+ref.slice(0,8)+': PAUSED -> END previously stays stopped',async()=>{
-  const h=await started({code:readAt(ref,'public/tesla-app.js'),install:false});terminalPause(h);ended(h);await settle();
-  assert.equal(h.player().loads.length,1);assert.equal(h.$('status').textContent,'Pozastavené');
 });

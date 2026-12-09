@@ -389,7 +389,7 @@ function seekTrack(value, relative=false) {
   // Stay inside the current item; an explicit seek must not become Next.
   const target=Math.max(0,Math.min(Math.max(0,t.duration-0.25),relative?base+value:value));
   try {
-    terminalEndAddon('reset');
+    terminalEndAddon('seek');
     player.seekTo(target,true);
     pendingSeek={epoch:playbackEpoch,target,at:Date.now()};
     drawTimeline({...t,position:target});teslaPanelBridge(true,{...t,position:target});
@@ -408,8 +408,9 @@ function tick() {
   const t=recovery?.timeline||(sample?displayTimeline(sample):null);
   drawTimeline(t);
   teslaPanelBridge(seekSettled,t);seekSettled=false;
+  terminalEndAddon('tick');
 }
-/* Refresh the existing Media Session on focus; the app never forces playback from a timer. */
+/* Focus refreshes Media Session only; optional historical handoff uses the existing tick. */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){teslaPanelBridge(true);if(wantPlayback&&player?.getPlayerState?.()===1)claimTeslaMedia()}});window.addEventListener('focus',()=>{if(current)teslaPanelBridge(true)});
 
 function teslaPanelBridge(force=false,sample) {
@@ -446,21 +447,44 @@ function restoreLastTrack() {
   activeQueue=uniqueTracks([...(queue.some(x=>x.id===track.id)?[]:[track]),...queue]);
   start(track,true);
 }
-// Optional scalar-only policy adapter. The existing player keeps all transport control.
-function terminalEndAddon(action,actualState) {
+// Optional historical handoff: one 80ms timeout, all transport remains with this owner.
+let legacyHandoff=null;
+function terminalEndAddon(action) {
   const flag=params.get('teslaEndFix');
   if(flag!=='1'&&(flag!==null||!/Tesla/i.test(navigator.userAgent||'')))return false;
+  if(action==='reset'||action==='seek'){
+    if(legacyHandoff)clearTimeout(legacyHandoff.timer);
+    legacyHandoff=null;
+  }
   try{
-    const addon=window.TeslaTerminalEndAddon;
-    if(!addon||typeof addon[action]!=='function')return false;
-    if(action==='reset'){addon.reset();return false}
-    const timeline=readCurrentTimeline();
-    return addon[action]({epoch:playbackEpoch,id:current?.id||'',actualState,
-      active:ready&&playingEpoch===playbackEpoch&&appliedEpoch===playbackEpoch&&playerTrackId()===current?.id,
-      ended:endedEpoch===playbackEpoch,wanted:wantPlayback,pausePending,
-      blocked:!!(pendingSeek||sliderPreview||html5Recovery),
-      position:timeline?.position,duration:timeline?.duration})===true;
+    const addon=window.TeslaLegacyHandoffAddon;
+    if(!addon)return false;
+    if(action==='reset'||action==='seek'){addon[action]?.(playbackEpoch);return false}
+    if(action!=='tick'||legacyHandoff||typeof addon.arm!=='function'||typeof addon.confirm!=='function')return false;
+    const snapshot=()=>{
+      const timeline=readCurrentTimeline();
+      return {epoch:playbackEpoch,id:current?.id||'',actualState:player?.getPlayerState?.(),
+        active:ready&&playingEpoch===playbackEpoch&&appliedEpoch===playbackEpoch&&playerTrackId()===current?.id,
+        ended:endedEpoch===playbackEpoch,wanted:wantPlayback,pausePending,
+        blocked:!!(pendingSeek||sliderPreview||html5Recovery),
+        position:timeline?.position,duration:timeline?.duration};
+    };
+    if(addon.arm(snapshot())!==true)return false;
+    const request={epoch:playbackEpoch,id:current.id,timer:0};
+    legacyHandoff=request;
+    request.timer=setTimeout(()=>{
+      if(legacyHandoff!==request)return;
+      legacyHandoff=null;
+      try{
+        if(request.epoch!==playbackEpoch||request.id!==current?.id||window.TeslaLegacyHandoffAddon!==addon){addon.reset?.();return}
+        const fresh=snapshot();
+        if(addon.confirm(fresh)!==true)return;
+        if(fresh.actualState===YT.PlayerState.ENDED){onPlayerState({data:YT.PlayerState.ENDED});return}
+        endedEpoch=playbackEpoch;clearStall();next();
+      }catch{try{addon.reset?.()}catch{}}
+    },80);
   }catch{return false}
+  return false;
 }
 function onPlayerState(e, confirming=false) {
   if(!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo())return;
@@ -492,7 +516,7 @@ function onPlayerState(e, confirming=false) {
   } else if(e.data===states.PAUSED){
     if(html5Recovery?.timer&&!pausePending)return;
     if(pausePending||playingEpoch===playbackEpoch){
-      terminalEndAddon('paused',actual);
+      terminalEndAddon('reset');
       pausePending=false;wantPlayback=false;pendingAdvance=null;clearStall();
       try{keepAlive.pause()}catch{}
       refreshPlayButton(false);$('status').textContent='Pozastavené';
@@ -500,12 +524,12 @@ function onPlayerState(e, confirming=false) {
   } else if(e.data===states.BUFFERING){
     if(wantPlayback){$('status').textContent='Načítavam skladbu…';watchStall()}
   } else if(e.data===states.ENDED){
+    terminalEndAddon('reset');
     if(html5Recovery?.epoch===playbackEpoch)return;
     const seek=pendingSeek;
     const timeline=seek?readCurrentTimeline():null;
     if(seek?.epoch===playbackEpoch&&timeline&&seek.target<timeline.duration-3&&Date.now()-seek.at<2200)return;
-    const confirmedTerminalEnd=terminalEndAddon('ended',actual);
-    if((!wantPlayback&&!confirmedTerminalEnd)||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch)return;
+    if(!wantPlayback||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch)return;
     endedEpoch=playbackEpoch;clearStall();
     $('status').textContent='Hľadám ďalšiu skladbu…';next();
   }
@@ -546,6 +570,7 @@ function initYT() {
       },
       onError:e=>{
         if(current&&appliedEpoch===playbackEpoch&&matchesCurrentVideo()){
+          terminalEndAddon('reset');
           if(e.data===5){
             const previous=html5Recovery?.epoch===playbackEpoch?html5Recovery:null;
             if(previous?.timer)return; // Duplicate failure while the first recovery is queued.
