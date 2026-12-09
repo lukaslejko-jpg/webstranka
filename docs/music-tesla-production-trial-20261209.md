@@ -1,6 +1,16 @@
 # Tesla Music — produkčná skúška na výslovný pokyn vlastníka
 
-**Skutočne nasadené na pôvodnej adrese od 9. 12. 2026 20:23:12 CET.** Render potvrdil `live` pre commit [`11c230d27816080b01158d25e065634a47e3c464`](https://github.com/lukaslejko-jpg/webstranka/commit/11c230d27816080b01158d25e065634a47e3c464). HTTP kontrola nasadených súborov prešla o 20:25:18 CET. **Fyzická Tesla a prehrávanie na pozadí zatiaľ nie sú overené.**
+**Fyzická skúška vlastníka po nasadení: FAIL.** Kandidát nezabezpečil požadovaný prechod v Tesle. Bol skutočne nasadený na pôvodnej adrese od 9. 12. 2026 20:23:12 CET; Render potvrdil `live` pre commit [`11c230d27816080b01158d25e065634a47e3c464`](https://github.com/lukaslejko-jpg/webstranka/commit/11c230d27816080b01158d25e065634a47e3c464). HTTP kontrola nasadených súborov prešla o 20:25:18 CET. Technicky úspešné nasadenie ani 127 simulovaných kontrol neznamenali úspech opravy v aute.
+
+## Nový výsledok z Tesly a oprava opisu
+
+Vlastník po nasadení uviedol, že sa nič nezlepšilo: skladba skončí, ďalšia zostane pripravená a stav je „Pozastavené“. Na otázku o hlavnom názve najprv vybral možnosť „Zostane názov dohratej skladby“, následne ju výslovne opravil správou **„Naskočí názov ďalšej skladby“**. Posledné spresnenie má prednosť: aplikácia už zobrazí B, ale prehrávanie nepokračuje. Požadované dva prechody neprešli. Nejde iba o chýbajúci budúci test.
+
+Nezávislá kontrola o 20:32:56–57 CET stále našla presný live `11c230d`, HTTP 200 a bajtovú zhodu index/main/addon. Použitý UA bol syntetický; Render request logy v dostupnom intervale nemali žiadny záznam a app logy neobsahujú verziu ani udalosti klientskeho playera. Nemožno nimi dokázať načítanie konkrétneho buildu alebo vykonanie flagu v aute. Táto medzera nemení používateľom oznámený neúspech.
+
+Aktualizácia logov: do 20:32:27 CET bolo dostupných 25 app záznamov, vrátane piatich `youtubei_related_failed`/upstream 403 a jedného timeoutu referenčného vyhľadávania, po ktorom server zaznamenal 20 výsledkov. Klient pri chybe related používa existujúci fallback vyhľadávania a nemaže už pripravenú frontu. Ak B už je vo fronte, `next()` nečaká na túto sieť. Tieto nekorelované logy neurčujú príčinu najnovšieho opisu B + PAUSED.
+
+Ďalší postup na výslovný pokyn vlastníka smeruje k prevzatiu iba historického časovania prechodu z `3e2a7655`; nejde o prepis MediaSession, tichého audia, fronty ani prvého štartu. Predošlý doplnok čakal na následný `ENDED`, a preto nevrátil odstránenú vlastnosť prejsť bez tohto callbacku. Podrobnosti ďalšieho kandidáta sa evidujú oddelene; tento záznam zostáva záznamom neúspešného V2 pokusu.
 
 ## Poverenie a hranica tvrdení
 
@@ -59,7 +69,7 @@ Root s iPhone UA stále vracia nezmenený `public/stabilna/index.html` (SHA-256 
 
 Druhý agent nezávisle potvrdil presný živý deploy a prečítal všetkých 17 app logov od 20:22:44 do približne 20:25:19 CET (`hasMore=false`). Oba existujúce štartové `music_smoke_test` skončili `pass:true`, HTTP 200 a 20 výsledkami. **V logu však o 20:24:34 CET bol `youtubei_related_failed` s upstream HTTP 403 z YouTube `/youtubei/v1/player`.** Nezmenený server v tejto chybovej vetve vracia `502 related_unavailable`; úspešný smoke vyhľadávania preto nedokazuje dostupnosť odporúčaní. Vo vybranom intervale nie je zaznamenaný pád servera. Táto upstream chyba neurčuje príčinu prechodu v aute a týmto doplnkom sa neopravuje. Stav sa neoznačuje ako „bez všetkých aplikačných chýb“.
 
-Aktuálne rozlíšenie: **nasadenie a HTTP identita overené; simulácia OFF/ON 127/127 PASS; prirodzené prechody, zvukový autostart a minimalizované prehrávanie v reálnej Tesle neoverené.**
+Rozlíšenie v čase nasadenia: **nasadenie a HTTP identita overené; simulácia OFF/ON 127/127 PASS; hardvér ešte bez výsledku.** Následný výsledok vlastníka vyššie je **FAIL pre požadovaný prechod** a má prednosť pred týmto historickým stavom. Zvukový autostart a samostatný výsledok dvoch minimalizovaných prechodov neboli hlásením potvrdené.
 
 ## Vypnutie a návratový bod
 

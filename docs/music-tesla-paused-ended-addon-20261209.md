@@ -1,5 +1,7 @@
 # Tesla Music: izolovaný doplnok pre koncové PAUSED → ENDED
 
+**Následná fyzická skúška vlastníka po nasadení V2: FAIL.** V Tesle sa zobrazí názov ďalšej skladby, potom stav „Pozastavené“, bez pokračovania. Nasledujúci text zaznamenáva návrh a technické kontroly neúspešného kandidáta; nie je potvrdením opravy. Presné hlásenie je v [produkčnom zázname](music-tesla-production-trial-20261209.md).
+
 ## Novší stav: povolená skúška na pôvodnom origin
 
 Vlastník následne nariadil produkčné nasadenie, lebo v Tesle nevie otvoriť inú adresu. Predchádzajúci zákaz nasadenia pred car testom bol týmto konkrétnym pokynom zmenený na autorizovanú produkčnú skúšku. **Od 9. 12. 2026 20:23:12 CET je na pôvodnej produkcii commit `11c230d27816080b01158d25e065634a47e3c464`, deploy `dep-dccql15g1s2s73fgsq60`. Fyzický úspech tým potvrdený nie je.** Aktuálny [produkčný záznam](music-tesla-production-trial-20261209.md) má prednosť pred historickým stavom nižšie. Default v2 zapína doplnok bez parametra iba pri Tesla UA; explicitné `teslaEndFix=0` ho vypne aj v Tesle. V2 má 127/127 automatických testov PASS; nižšie zachované výsledky 121/121 a vypnutie odstránením parametra opisujú starší V1 test.

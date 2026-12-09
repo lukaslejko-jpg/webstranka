@@ -1,5 +1,9 @@
 # Tesla Music: regresia prechodu skladieb · 9. 12. 2026
 
+## Následná fyzická skúška V2: neúspech
+
+Vlastník po produkčnom pokuse oznámil, že skladba nepokračuje, a naposledy spresnil: **„Naskočí názov ďalšej skladby“**, potom ostane „Pozastavené“. Kandidát `11c230d` teda nie je opravou overenou v Tesle. [Aktualizovaný záznam pokusu](music-tesla-production-trial-20261209.md) rozlišuje úspešné nasadenie a simulácie od neúspešnej skúšky v aute. Používateľ ďalej výslovne žiada prevziať iba starú časť prechodu/pozadia a zachovať ostatné nastavenia.
+
 ## Novší výslovný pokyn vlastníka: pôvodná produkčná adresa
 
 Po pripravení oddeleného testu vlastník výslovne požiadal nasadiť doplnok na produkciu, pretože v Tesle nevie otvoriť inú adresu. Toto novšie poverenie povoľuje **skúšobné nasadenie pred fyzickým testom**, nemení však stav dôkazov na „overené v aute“. Od **9. 12. 2026 20:23:12 CET** je na pôvodnej produkcii `11c230d27816080b01158d25e065634a47e3c464`, deploy `dep-dccql15g1s2s73fgsq60`. Aktuálne nasadenie, default pre Teslu, vypnutie a návratový bod sú v [produkčnom zázname](music-tesla-production-trial-20261209.md). Nasledujúce závery o nenasadení opisujú skoršie fázy vyšetrovania.
