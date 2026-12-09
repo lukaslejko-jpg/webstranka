@@ -27,3 +27,9 @@ Pôvodný prehrávač zostáva samostatne obnoviteľný a bez zmien. Východisko
 - Pri probléme vypnúť alebo vrátiť iba doplnok. Pôvodný prehrávač sa kvôli chybe doplnku neprepisuje.
 - Starší kandidát `1def14bc` mení `public/tesla-app.js` priamo a nespĺňa toto rozhodnutie. Nezlúčiť ho a nenasadiť v tej podobe; je len záznamom diagnostiky a testov, nie schválenou opravou.
 - Pred nasadením: čisté porovnanie s východiskom, oddelený test s doplnkom zapnutým aj vypnutým, reálne overenie prechodu a prvého načítania v Tesle. Bez potvrdenia sa produkcia nemení.
+
+## Porovnanie na reálnej Tesle · 9. decembra 2026
+
+Vlastník pri porovnávacej skúške na samostatnej adrese `/hisense-legacy.html` uviedol, že sa hudba tiež zastavila. Na hlavnej adrese už predtým hlásil zastavenie po dohraní v pozadí. Pôvodný aj aktuálny prehrávač teda vykazujú rovnaký problém v tomto scenári. Pozorovanie vyvracia návrat na pôvodný prehrávač ako potvrdenú opravu; neurčuje príčinu ani nevylučuje rozdiely medzi implementáciami. Nie je to dôkaz o stave udalosti `ENDED` z vozidla.
+
+Výsledok: nenasadzovať rollback ani kandidáta určeného iba na prechod po návrate k viditeľnému prehrávaču ako opravu prehrávania na pozadí. Pravidlá pre vložený prehrávač YouTube nepovoľujú funkciu skrytého prehrávania. Render v čase kontroly naďalej uvádzal živý produkčný commit `fb8d07623c5d72ed5a4a99dafcbae6f57441d2c9` s vypnutým automatickým nasadzovaním. Tento zápis nemení aplikáciu ani produkciu.
