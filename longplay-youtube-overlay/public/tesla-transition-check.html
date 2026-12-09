@@ -14,13 +14,13 @@
 </head>
 <body>
   <h1>Tesla Music: jeden porovnávací test</h1>
-  <p>Toto je oddelená testovacia adresa. Produkčná aplikácia zostáva bez zmeny. Obe tlačidlá otvoria ten istý prehrávač; líšia sa iba zapnutím doplnku pre automatický prechod.</p>
+  <p>Obe tlačidlá na tejto adrese otvoria ten istý prehrávač a tú istú nasadenú verziu; líšia sa iba zapnutím doplnku pre automatický prechod. Vlastník povolil skúšku aj na pôvodnej produkčnej adrese.</p>
   <p class="note"><strong>Skúšaj v zaparkovanej Tesle.</strong> Kandidát zatiaľ nie je potvrdenou opravou v aute. Doplnok vie spracovať potvrdené dohratie po koncovej pauze. Ak signál dohratia vôbec nepríde, nevynucuje ďalšiu skladbu.</p>
 
   <h2>1. Doplnok vypnutý — porovnanie</h2>
   <p><a class="run" href="/?teslaEndFix=0">Otvoriť prehrávač — VYPNUTÉ</a></p>
   <ol>
-    <li>Vyhľadaj hudbu s aspoň tromi skladbami a spusti jednu. Na tejto novej adrese sa tým uloží posledná skladba.</li>
+    <li>Vyhľadaj hudbu s aspoň tromi skladbami a spusti jednu. Ak na tejto adrese ešte nemáš uloženú poslednú skladbu, týmto sa uloží.</li>
     <li>Obnov stránku. Zaznamenaj, či sa posledná skladba automaticky spustí a či sa vzhľad alebo prvé načítanie líšia od pôvodného prehrávača.</li>
     <li>Keď hrá, minimalizuj prehliadač. Bez stlačenia Ďalšia a bez návratu na obrazovku počúvaj, či po dohraní A začne B a po nej C. Ak zostane ticho, vráť sa až po skončení skúšky a zapíš text pod prehrávačom.</li>
   </ol>
@@ -32,6 +32,6 @@
 
   <h2>Čo poslať späť</h2>
   <p>Pre každý režim stačí: <strong>štart poslednej skladby áno/nie; A → B áno/nie; B → C áno/nie; prípadný text pod prehrávačom; či sa pokračovanie spustilo až po návrate.</strong></p>
-  <p>Vypnutie je okamžité otvorením tlačidla VYPNUTÉ. Voľba sa neukladá. <a href="/">Otvorenie testovacej aplikácie bez parametra</a> tiež ponechá doplnok vypnutý.</p>
+  <p>Vypnutie je okamžité otvorením tlačidla VYPNUTÉ. Voľba sa neukladá. <a href="/">Bežné otvorenie aplikácie bez parametra</a> zapne doplnok iba v prehliadači identifikovanom ako Tesla; v ostatných prehliadačoch zostáva vypnutý.</p>
 </body>
 </html>

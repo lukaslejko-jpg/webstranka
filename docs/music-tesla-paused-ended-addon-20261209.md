@@ -1,5 +1,9 @@
 # Tesla Music: izolovaný doplnok pre koncové PAUSED → ENDED
 
+## Novší stav: povolená skúška na pôvodnom origin
+
+Vlastník následne nariadil produkčné nasadenie, lebo v Tesle nevie otvoriť inú adresu. Predchádzajúci zákaz nasadenia pred car testom bol týmto konkrétnym pokynom zmenený na autorizovanú produkčnú skúšku. **Fyzický úspech tým potvrdený nie je.** Aktuálny [produkčný záznam](music-tesla-production-trial-20261209.md) má prednosť pred historickým stavom nižšie. Default v2 zapína doplnok bez parametra iba pri Tesla UA; explicitné `teslaEndFix=0` ho vypne aj v Tesle.
+
 ## Stav
 
 Kandidát je pripravený na vetve `fix/music-tesla-paused-ended-addon-20261209` nad auditným `c710f35a`, ktorého runtime je totožný s produkčným `fb8d07623c5d72ed5a4a99dafcbae6f57441d2c9`. Technické porovnanie prešlo **94/94 automatickými testmi a ďalšími 27/27 existujúcimi testmi so zapnutým doplnkom** (spolu 121 úspešných vykonaní). **Nasadený je iba oddelený test. Oprava nie je overená na Tesle a produkcia zostáva bez zmeny.**

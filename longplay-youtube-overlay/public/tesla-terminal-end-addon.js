@@ -1,7 +1,8 @@
 /* Optional policy for PAUSED -> confirmed ENDED; no playback ownership. */
 (()=>{
   'use strict';
-  if(new URLSearchParams(location.search).get('teslaEndFix')!=='1')return;
+  const flag=new URLSearchParams(location.search).get('teslaEndFix');
+  if(flag!=='1'&&(flag!==null||!/Tesla/i.test(navigator.userAgent||'')))return;
   let terminalPause=null;
   const valid=s=>s&&Number.isSafeInteger(s.epoch)&&s.epoch>0&&
     /^[A-Za-z0-9_-]{11}$/.test(s.id)&&s.active===true&&s.ended!==true&&

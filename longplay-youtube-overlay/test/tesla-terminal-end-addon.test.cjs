@@ -23,8 +23,8 @@ const boundary=qa.indexOf("test('baseline markup");assert.ok(boundary>0);
 const harnessSource=qa.slice(0,boundary);
 const tracks=['a','b','c'].map((c,i)=>({id:c.repeat(11),title:['Prvá skladba','Druhá skladba','Tretia skladba'][i],artist:'QA Artist',duration:100,art:''}));
 
-function fixture({enabled=false,code=source,install=true,storage={}}={}){
-  const search=enabled?'/?teslaEndFix=1':'/';
+function fixture({enabled=false,code=source,install=true,storage={},query,userAgent=''}={}){
+  const search=query===undefined?(enabled?'/?teslaEndFix=1':'/'):'/'+query;
   const combined=(install?addon+'\n':'')+code;
   const compiled=harnessSource
     .replace(/^const js = .+;$/m,()=> 'const js = '+JSON.stringify(combined)+';')
@@ -33,6 +33,7 @@ function fixture({enabled=false,code=source,install=true,storage={}}={}){
     .replace("const stateUrl = new URL(remote ? '/?remote=1&s=fixture-session' : '/',ORIGIN);",()=>
       "const stateUrl = new URL(remote ? '/?remote=1&s=fixture-session' : "+JSON.stringify(search)+",ORIGIN);")
     .replace('location:stateUrl, navigator:',"Math:Object.assign(Object.create(Math),{random:()=>0}),location:stateUrl, navigator:")
+    .replace('navigator:{mediaSession}',()=> 'navigator:{mediaSession,userAgent:'+JSON.stringify(userAgent)+'}')
     .replace('async timers(){await runTimers(timeouts);}',
       'async timers(delay){await runTimers(timeouts,v=>delay===undefined||v.n===delay);}')
     .replace('return {$,lookup,doc,win,calls,events,',
@@ -57,25 +58,42 @@ function trace(h){return JSON.parse(JSON.stringify({loads:h.player().loads,seeks
   mediaActions:[...h.mediaActions.keys()],intervals:[...h.intervals.values()].map(x=>x.n),
   timeouts:[...h.timeouts.values()].map(x=>x.n)}))}
 
-test('default loader is a no-op; enabled loader fetches only the async addon',()=>{
-  const block=html.match(/<script>(if\(new URLSearchParams\(location.search\).get\('teslaEndFix'\)[\s\S]*?)<\/script>/)?.[0];
-  assert.ok(block);assert.equal(html.replace(block,'').replace('terminal-end-addon-20261209-1','stable-tv-d5a48f530ccc'),originalHTML,'markup stays byte-identical apart from addon loader and cache version');
-  for(const [search,count] of [['',0],['?teslaEndFix=0',0],['?teslaEndFix=1',1]]){
+const deviceCases=[
+  ['Tesla','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36 Tesla/2026.44',true],
+  ['Tesla lowercase','Mozilla/5.0 tesla/2026.44',true],
+  ['desktop','Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36',false],
+  ['iPhone','Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',false],
+  ['Hisense','Mozilla/5.0 (Linux; U; Hisense TV) AppleWebKit/537.36 Safari/537.36 VIDAA/6.0',false],
+  ['unknown','',false]
+]; // Synthetic classification fixtures, not a capture of the owner's car UA.
+
+test('default loader enables only Tesla UA; explicit flags override without waiting for the addon',()=>{
+  const block=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(([tag])=>tag.includes('/tesla-terminal-end-addon.js'))?.[0];
+  assert.ok(block);assert.equal(html.replace(block,'').replace('terminal-end-addon-20261209-2','stable-tv-d5a48f530ccc'),originalHTML,'markup stays byte-identical apart from addon loader and cache version');
+  for(const [name,userAgent,byDefault] of deviceCases)for(const [search,enabled] of [['',byDefault],['?teslaEndFix=0',false],['?teslaEndFix=1',true],['?teslaEndFix=invalid',false]]){
     const calls=[];
     const doc={createElement(type){calls.push(['create',type]);return {}},head:{appendChild(node){calls.push(['append',node])}}};
-    vm.runInNewContext(block.slice(8,-9),{URLSearchParams,location:{search},document:doc});
-    assert.equal(calls.filter(x=>x[0]==='append').length,count);
-    if(count){assert.equal(calls[1][1].src,'/tesla-terminal-end-addon.js?v=20261209-1');assert.equal(calls[1][1].async,true)}
+    vm.runInNewContext(block.slice(8,-9),{URLSearchParams,location:{search},navigator:{userAgent},document:doc});
+    assert.equal(calls.filter(x=>x[0]==='append').length,Number(enabled),name+search);
+    if(enabled){assert.equal(calls[1][1].src,'/tesla-terminal-end-addon.js?v=20261209-2');assert.equal(calls[1][1].async,true)}
+  }
+});
+
+for(const [name,userAgent,byDefault] of deviceCases)test(name+' default and explicit flags agree in the addon and full player adapter',async()=>{
+  for(const [query,enabled] of [['',byDefault],['?teslaEndFix=0',false],['?teslaEndFix=1',true],['?teslaEndFix=invalid',false]]){
+    const h=await started({query,userAgent});
+    assert.equal(!!h.win.TeslaTerminalEndAddon,enabled);
+    terminalPause(h);ended(h);assert.equal(h.player().loads.length,enabled?2:1,query||'no parameter');
   }
 });
 
 test('OFF produces the same player, storage, timer and request trace as live',async()=>{
-  const a=await started({code:original}),b=await started();
-  for(const h of [a,b]){
+  const a=await started({code:original}),others=[await started(),await started({query:'?teslaEndFix=0',userAgent:deviceCases[0][1]})];
+  for(const h of [a,...others]){
     terminalPause(h);ended(h);await h.click(h.$('next'));h.player().emit(h.state.PLAYING);
     await h.click(h.$('prev'));h.player().emit(h.state.PLAYING);await h.playbackTick();
   }
-  assert.deepEqual(trace(b),trace(a));assert.equal(b.win.TeslaTerminalEndAddon,undefined);
+  for(const b of others){assert.deepEqual(trace(b),trace(a));assert.equal(b.win.TeslaTerminalEndAddon,undefined)}
 });
 
 test('ON preserves normal END, Next/Previous, seeks and explicit pause/resume traces',async()=>{
@@ -180,9 +198,10 @@ test('new track and identity changes cannot reuse an old terminal pause',async()
 
 for(const phase of ['before-pause','before-end'])test('missing player identity '+phase+' prevents terminal-END recovery',async()=>{
   const h=await started({enabled:true}),p=h.player();
+  const videoUrl=p.getVideoUrl,videoData=p.getVideoData;
   if(phase==='before-end')terminalPause(h);
   p.getVideoUrl=()=>'';p.getVideoData=()=>({});
-  if(phase==='before-pause')terminalPause(h);
+  if(phase==='before-pause'){terminalPause(h);p.getVideoUrl=videoUrl;p.getVideoData=videoData}
   ended(h);assert.equal(p.loads.length,1);
 });
 
@@ -215,9 +234,9 @@ test('visibility alone triggers no transition; a delivered confirmed END uses th
 test('first load with saved last track and queue is identical OFF/ON/live',async()=>{
   const [a,b]=tracks;
   const storage={'teslaYT:last':JSON.stringify(a),'teslaYT:session':JSON.stringify({version:2,view:'search',query:'fixture search',searchQuery:'fixture search',items:[a,b],queue:[a,b],current:a,idx:0,shuffle:false})};
-  const all=[fixture({code:original,storage}),fixture({storage}),fixture({enabled:true,storage})];
+  const all=[fixture({code:original,storage}),fixture({storage}),fixture({enabled:true,storage}),fixture({storage,userAgent:deviceCases[0][1]})];
   for(const h of all){await h.boot();assert.deepEqual(h.player().loads,[a.id]);h.player().emit(h.state.PLAYING);ended(h);await settle();await settle()}
-  assert.deepEqual(trace(all[1]),trace(all[0]));assert.deepEqual(trace(all[2]),trace(all[0]));
+  for(const h of all.slice(1))assert.deepEqual(trace(h),trace(all[0]));
 });
 
 const deployed=['734beb4863742524c850a1be82b9f02e9a0ffeff','2c66980c895e4b1eacb31dad2bf94fa08f5385f1','83d9d37ab6ad84f193feeda07e51526744450e02','ef52c9ba83df11a00e697798f29fcca61b63c8b7','ede61fc2dec3ad3fe3cee95fc2a45caf4019eb24','fda9aace163cd214a20bb80d2cc3ea201b708412','d220147bb5457771ac3ec96cbe3c89ca71129d85','6d8c6f0ffa6dcb9bde854ca3a3223e44b00f0e97','c02589c7b4810e58e41c222b19e3abd681be9b09','5cb659019c169cc48871506eb007e93c22b42493','98901b3265a0527808a94e48a995c791327fe34f','5a1b7b5042392e4953374fa75d4cbe5a679587f7','0e9c2a460e3fd364eb1750f729493f6c9a02128f','84aaaabe36a8f24ee09da7162339b0d7c1bf126f','35f0042301cea896023c9f3db682e27a39a75f99','249bca0054171845300fa9fbb860665a406eed14',live];

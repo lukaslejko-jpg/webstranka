@@ -448,7 +448,8 @@ function restoreLastTrack() {
 }
 // Optional scalar-only policy adapter. The existing player keeps all transport control.
 function terminalEndAddon(action,actualState) {
-  if(params.get('teslaEndFix')!=='1')return false;
+  const flag=params.get('teslaEndFix');
+  if(flag!=='1'&&(flag!==null||!/Tesla/i.test(navigator.userAgent||'')))return false;
   try{
     const addon=window.TeslaTerminalEndAddon;
     if(!addon||typeof addon[action]!=='function')return false;

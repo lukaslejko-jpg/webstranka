@@ -1,5 +1,9 @@
 # Tesla Music: regresia prechodu skladieb · 9. 12. 2026
 
+## Novší výslovný pokyn vlastníka: pôvodná produkčná adresa
+
+Po pripravení oddeleného testu vlastník výslovne požiadal nasadiť doplnok na produkciu, pretože v Tesle nevie otvoriť inú adresu. Toto novšie poverenie povoľuje **skúšobné nasadenie pred fyzickým testom**, nemení však stav dôkazov na „overené v aute“. Aktuálne nasadenie, default pre Teslu, vypnutie a návratový bod sú v [produkčnom zázname](music-tesla-production-trial-20261209.md). Nasledujúce závery o nenasedení opisujú skoršie fázy vyšetrovania.
+
 ## Doplnenie po novom hlásení vlastníka
 
 Vlastník následne potvrdil, že skladba dohrá a zastaví sa **aj pri otvorenom, viditeľnom prehrávači**, pod ním je **„Pozastavené“** a ručná **Ďalšia ihneď spustí inú skladbu**. Požiadal skontrolovať iba posledný týždeň a vybrať iba časť ovplyvňujúcu automatický prechod. To zužuje vyšetrovanie na spracovanie konca; nejde o súhlas s plošným návratom starej verzie.
