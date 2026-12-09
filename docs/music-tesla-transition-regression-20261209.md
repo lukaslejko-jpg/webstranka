@@ -18,3 +18,12 @@ Iba pri návrate k viditeľnému prehrávaču (získanie fokusu alebo zobrazenie
 Simulácia aktuálneho kódu potvrdila, že samotná výmena `loadVideoById` za `loadPlaylist` nestačí. Pri natívnom prechode z A na B sa stav B odmietne, lebo `matchesCurrentVideo` ešte očakáva A. Existujúci `start()` aktualizuje internú skladbu, ale zároveň nahradí playlist načítaním jedného videa. Pre viditeľný natívny playlist treba najprv synchronizovať potvrdenú identitu skladby, frontu, históriu a ovládanie bez druhého načítania.
 
 [Pravidlá YouTube API, III.I.9](https://developers.google.com/youtube/terms/developer-policies) nepovoľujú funkciu prehrávajúcu z vloženého prehrávača v skrytej karte alebo mimo zobrazenej obrazovky. Preto nenavrhujeme časovač, tichý zvuk ani iný obchvat. Podporované možnosti pre jazdu sú natívna hudobná aplikácia vo vozidle, ak je dostupná a už aktivovaná, alebo hudba z telefónu cez Bluetooth z aplikácie, ktorá sama podporuje prehrávanie na pozadí. [Tesla: Media](https://www.tesla.com/ownersmanual/modely/en_eu/GUID-7A85FB6B-9DF6-4C55-A2F9-793207E48E9D.html). Toto nie je nasadenie ani reálny test vo vozidle.
+
+## Rozhodnutie vlastníka: doplnky iba nad pôvodným prehrávačom
+
+Pôvodný prehrávač zostáva samostatne obnoviteľný a bez zmien. Východisko pre tento incident je snapshot `3e2a7655`; pravidlo nemenného upstream jadra zostáva v [CORE_LOCK.md](../longplay-youtube-overlay/CORE_LOCK.md). Nová funkcia patrí do samostatného, vypínateľného doplnku nad jadrom, ktorý používa existujúce rozhrania a nepreberá vlastníctvo prehrávania. Pri vypnutí doplnku musí zostať pôvodné správanie.
+
+- Bez zásahu do prvého načítania, spustenia poslednej skladby, fronty, Next/Previous, pozadia, vyhľadávania, vzhľadu, iPhone/TV vetiev alebo API.
+- Pri probléme vypnúť alebo vrátiť iba doplnok. Pôvodný prehrávač sa kvôli chybe doplnku neprepisuje.
+- Starší kandidát `1def14bc` mení `public/tesla-app.js` priamo a nespĺňa toto rozhodnutie. Nezlúčiť ho a nenasadiť v tej podobe; je len záznamom diagnostiky a testov, nie schválenou opravou.
+- Pred nasadením: čisté porovnanie s východiskom, oddelený test s doplnkom zapnutým aj vypnutým, reálne overenie prechodu a prvého načítania v Tesle. Bez potvrdenia sa produkcia nemení.
