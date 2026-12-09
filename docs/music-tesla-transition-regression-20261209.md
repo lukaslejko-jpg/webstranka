@@ -1,6 +1,16 @@
-# Tesla Music: audit regresie prechodu skladieb · 9. 12. 2026
+# Tesla Music: regresia prechodu skladieb · 9. 12. 2026
 
-## Stav a rozsah rozhodnutia
+## Doplnenie po novom hlásení vlastníka
+
+Vlastník následne potvrdil, že skladba dohrá a zastaví sa **aj pri otvorenom, viditeľnom prehrávači**, pod ním je **„Pozastavené“** a ručná **Ďalšia ihneď spustí inú skladbu**. Požiadal skontrolovať iba posledný týždeň a vybrať iba časť ovplyvňujúcu automatický prechod. To zužuje vyšetrovanie na spracovanie konca; nejde o súhlas s plošným návratom starej verzie.
+
+Na základe tohto nového príznaku sa pripravuje samostatný vypínateľný doplnok pre jediný reprodukovaný prípad: **koncové `PAUSED` → následné skutočné `ENDED`**, ktoré súčasná aplikácia odmietne po vynulovaní `wantPlayback`. Stav doplnku, rozsah prepojenia, OFF/ON a testovací protokol sú v [samostatnom zázname doplnku](music-tesla-paused-ended-addon-20261209.md).
+
+**Nejde o dôkaz, že fyzická Tesla doručila práve túto postupnosť. Ak prichádza iba `PAUSED`, chýba `ENDED` alebo je vykonávanie stránky pozastavené, tento úzky doplnok nepokračovanie nevyrieši. Produkcia sa nemení bez skutočnej akceptácie v aute.**
+
+Nasledujúce časti 1–7 zachovávajú výsledok prvého auditu z 18:20 CET. Ich záver „doplnok neexistuje“ opisuje túto prvú fázu; aktuálny stav je v zázname vyššie. Rozlíšenie simulácie, historickej skúsenosti a fyzického testu zostáva platné.
+
+## Pôvodný audit: stav a rozsah rozhodnutia o 18:20 CET
 
 **Regresia aplikačnej logiky je potvrdená. Podporovaná oprava prehrávania v minimalizovanej Tesle ako samostatný vypínateľný doplnok nebola nájdená. Oprava nie je potvrdená na Tesle a nič z tohto auditu sa nenasadzuje.**
 

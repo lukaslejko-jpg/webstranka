@@ -194,6 +194,7 @@ function watchStall(){
 }
 function cancelStateCheck(){if(stateCheck){clearTimeout(stateCheck.timer);stateCheck=null}}
 function pausePlayback() {
+  terminalEndAddon('reset');
   clearCode5Timer();
   const mustPause=wantPlayback||playingEpoch===playbackEpoch;
   wantPlayback=false;pendingAdvance=null;pausePending=ready&&mustPause;clearStall();cancelStateCheck();
@@ -262,6 +263,7 @@ function playPlayback() {
   try{player.playVideo();watchStall()}catch{playbackFailure('Prehrávanie sa nepodarilo spustiť. Skús znova.')}
 }
 function playbackFailure(message) {
+  terminalEndAddon('reset');
   clearCode5Timer();
   pendingStart=null;wantPlayback=false;pausePending=false;pendingAdvance=null;clearStall();cancelStateCheck();
   try{keepAlive.pause()}catch{}
@@ -387,6 +389,7 @@ function seekTrack(value, relative=false) {
   // Stay inside the current item; an explicit seek must not become Next.
   const target=Math.max(0,Math.min(Math.max(0,t.duration-0.25),relative?base+value:value));
   try {
+    terminalEndAddon('reset');
     player.seekTo(target,true);
     pendingSeek={epoch:playbackEpoch,target,at:Date.now()};
     drawTimeline({...t,position:target});teslaPanelBridge(true,{...t,position:target});
@@ -443,6 +446,21 @@ function restoreLastTrack() {
   activeQueue=uniqueTracks([...(queue.some(x=>x.id===track.id)?[]:[track]),...queue]);
   start(track,true);
 }
+// Optional scalar-only policy adapter. The existing player keeps all transport control.
+function terminalEndAddon(action,actualState) {
+  if(params.get('teslaEndFix')!=='1')return false;
+  try{
+    const addon=window.TeslaTerminalEndAddon;
+    if(!addon||typeof addon[action]!=='function')return false;
+    if(action==='reset'){addon.reset();return false}
+    const timeline=readCurrentTimeline();
+    return addon[action]({epoch:playbackEpoch,id:current?.id||'',actualState,
+      active:ready&&playingEpoch===playbackEpoch&&appliedEpoch===playbackEpoch&&playerTrackId()===current?.id,
+      ended:endedEpoch===playbackEpoch,wanted:wantPlayback,pausePending,
+      blocked:!!(pendingSeek||sliderPreview||html5Recovery),
+      position:timeline?.position,duration:timeline?.duration})===true;
+  }catch{return false}
+}
 function onPlayerState(e, confirming=false) {
   if(!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo())return;
   const states=YT.PlayerState;
@@ -463,6 +481,7 @@ function onPlayerState(e, confirming=false) {
   cancelStateCheck();
   if(e.data===states.PLAYING){
     if(pausePending||(html5Recovery?.timer&&!videoAlreadyRecovered(html5Recovery)))return;
+    terminalEndAddon('reset');
     clearCode5Timer();html5Recovery=null;clearStall();
     const first=playingEpoch!==playbackEpoch;
     playingEpoch=playbackEpoch;
@@ -472,6 +491,7 @@ function onPlayerState(e, confirming=false) {
   } else if(e.data===states.PAUSED){
     if(html5Recovery?.timer&&!pausePending)return;
     if(pausePending||playingEpoch===playbackEpoch){
+      terminalEndAddon('paused',actual);
       pausePending=false;wantPlayback=false;pendingAdvance=null;clearStall();
       try{keepAlive.pause()}catch{}
       refreshPlayButton(false);$('status').textContent='Pozastavené';
@@ -483,7 +503,8 @@ function onPlayerState(e, confirming=false) {
     const seek=pendingSeek;
     const timeline=seek?readCurrentTimeline():null;
     if(seek?.epoch===playbackEpoch&&timeline&&seek.target<timeline.duration-3&&Date.now()-seek.at<2200)return;
-    if(!wantPlayback||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch)return;
+    const confirmedTerminalEnd=terminalEndAddon('ended',actual);
+    if((!wantPlayback&&!confirmedTerminalEnd)||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch)return;
     endedEpoch=playbackEpoch;clearStall();
     $('status').textContent='Hľadám ďalšiu skladbu…';next();
   }

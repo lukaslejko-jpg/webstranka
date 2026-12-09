@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Tesla Music — skúška prechodu</title>
+  <style>
+    body{font:18px/1.6 system-ui,sans-serif;background:#101114;color:#eee;margin:0;padding:28px;max-width:880px}
+    h1{font-size:30px;line-height:1.2}h2{font-size:23px;margin-top:30px}
+    a{color:#9dc8ff}a.run{display:inline-block;padding:14px 22px;background:#2859a7;color:white;text-decoration:none;border-radius:10px;font-weight:650}
+    li{margin:12px 0}.note{border-left:4px solid #8e9ba8;padding-left:18px}code{font-size:.9em}
+  </style>
+</head>
+<body>
+  <h1>Tesla Music: jeden porovnávací test</h1>
+  <p>Toto je oddelená testovacia adresa. Produkčná aplikácia zostáva bez zmeny. Obe tlačidlá otvoria ten istý prehrávač; líšia sa iba zapnutím doplnku pre automatický prechod.</p>
+  <p class="note"><strong>Skúšaj v zaparkovanej Tesle.</strong> Kandidát zatiaľ nie je potvrdenou opravou v aute. Doplnok vie spracovať potvrdené dohratie po koncovej pauze. Ak signál dohratia vôbec nepríde, nevynucuje ďalšiu skladbu.</p>
+
+  <h2>1. Doplnok vypnutý — porovnanie</h2>
+  <p><a class="run" href="/?teslaEndFix=0">Otvoriť prehrávač — VYPNUTÉ</a></p>
+  <ol>
+    <li>Vyhľadaj hudbu s aspoň tromi skladbami a spusti jednu. Na tejto novej adrese sa tým uloží posledná skladba.</li>
+    <li>Obnov stránku. Zaznamenaj, či sa posledná skladba automaticky spustí a či sa vzhľad alebo prvé načítanie líšia od pôvodného prehrávača.</li>
+    <li>Keď hrá, minimalizuj prehliadač. Bez stlačenia Ďalšia a bez návratu na obrazovku počúvaj, či po dohraní A začne B a po nej C. Ak zostane ticho, vráť sa až po skončení skúšky a zapíš text pod prehrávačom.</li>
+  </ol>
+
+  <h2>2. Doplnok zapnutý — rovnaká skúška</h2>
+  <p><a class="run" href="/?teslaEndFix=1">Otvoriť prehrávač — ZAPNUTÉ</a></p>
+  <p>Vráť sa na túto stránku a otvor zapnutú verziu. Použi tú istú vyhľadanú hudbu a rovnakú prvú skladbu. Zopakuj obnovu stránky aj minimalizáciu podľa krokov vyššie.</p>
+  <p><strong>Úspech znamená dva počuté prirodzené prechody A → B → C počas minimalizácie, bez zásahu, a zachovaný automatický štart poslednej skladby.</strong> Ak sa hudba rozbehne až po otvorení prehliadača, skúška pozadia neprešla.</p>
+
+  <h2>Čo poslať späť</h2>
+  <p>Pre každý režim stačí: <strong>štart poslednej skladby áno/nie; A → B áno/nie; B → C áno/nie; prípadný text pod prehrávačom; či sa pokračovanie spustilo až po návrate.</strong></p>
+  <p>Vypnutie je okamžité otvorením tlačidla VYPNUTÉ. Voľba sa neukladá. <a href="/">Otvorenie testovacej aplikácie bez parametra</a> tiež ponechá doplnok vypnutý.</p>
+</body>
+</html>
