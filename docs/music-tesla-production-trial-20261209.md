@@ -1,5 +1,7 @@
 # Tesla Music — produkčná skúška na výslovný pokyn vlastníka
 
+**Tento dokument zaznamenáva neúspešný V2 pokus.** Od 9. 12. 2026 20:54:48 CET ho na výslovný pokyn vlastníka nahradil [úzky prenos pôvodného časovania](music-tesla-legacy-handoff-20261209.md), commit `88a67b6`. Nový kandidát zatiaľ nemá výsledok skúšky v aute.
+
 **Fyzická skúška vlastníka po nasadení: FAIL.** Kandidát nezabezpečil požadovaný prechod v Tesle. Bol skutočne nasadený na pôvodnej adrese od 9. 12. 2026 20:23:12 CET; Render potvrdil `live` pre commit [`11c230d27816080b01158d25e065634a47e3c464`](https://github.com/lukaslejko-jpg/webstranka/commit/11c230d27816080b01158d25e065634a47e3c464). HTTP kontrola nasadených súborov prešla o 20:25:18 CET. Technicky úspešné nasadenie ani 127 simulovaných kontrol neznamenali úspech opravy v aute.
 
 ## Nový výsledok z Tesly a oprava opisu

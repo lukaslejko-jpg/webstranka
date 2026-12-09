@@ -1,5 +1,9 @@
 # Tesla Music: regresia prechodu skladieb · 9. 12. 2026
 
+## Aktuálny produkčný pokus: návrat pôvodného časovania
+
+Na ďalší výslovný pokyn vlastníka bol namiesto neúčinného V2 prenesený iba historický handoff z `3e2a7655` (posledných menej než 0,8 s + 80 ms), s ochranou ručnej pauzy, seeku a dvojitého prechodu. Produkcia je od **20:54:48 CET** na `88a67b61990e3b321aa4786bbe8ac2d139e249dc`, deploy `dep-dccr3sflot8c73a0dfm0`. **Je to skúška pôvodného časovania, nie potvrdená oprava B PAUSED alebo pozadia; môže skrátiť záver A.** [Aktuálny rozsah, výsledky, presný deployment a vypnutie](music-tesla-legacy-handoff-20261209.md). Nasledujúce časti zachovávajú históriu dôkazov.
+
 ## Následná fyzická skúška V2: neúspech
 
 Vlastník po produkčnom pokuse oznámil, že skladba nepokračuje, a naposledy spresnil: **„Naskočí názov ďalšej skladby“**, potom ostane „Pozastavené“. Kandidát `11c230d` teda nie je opravou overenou v Tesle. [Aktualizovaný záznam pokusu](music-tesla-production-trial-20261209.md) rozlišuje úspešné nasadenie a simulácie od neúspešnej skúšky v aute. Používateľ ďalej výslovne žiada prevziať iba starú časť prechodu/pozadia a zachovať ostatné nastavenia.

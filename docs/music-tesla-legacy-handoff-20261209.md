@@ -2,7 +2,7 @@
 
 ## Stav a dôvod
 
-**Pripravený kandidát, 129/129 automatických kontrol PASS; úspech na Tesle nie je potvrdený.** V2 `11c230d` vlastník po nasadení označil za neúspešný. Jeho posledné spresnenie je, že **naskočí názov ďalšej skladby B**, potom „Pozastavené“ a hudba nepokračuje. [Záznam neúspešného pokusu](music-tesla-production-trial-20261209.md) zostáva zachovaný.
+**Skúšobne nasadené na pôvodnej adrese od 9. 12. 2026 20:54:48 CET, commit `88a67b61990e3b321aa4786bbe8ac2d139e249dc`. 129/129 automatických kontrol PASS; výsledok nového kandidáta v Tesle zatiaľ chýba.** V2 `11c230d` vlastník po nasadení označil za neúspešný. Jeho posledné spresnenie je, že **naskočí názov ďalšej skladby B**, potom „Pozastavené“ a hudba nepokračuje. [Záznam neúspešného pokusu](music-tesla-production-trial-20261209.md) zostáva zachovaný.
 
 Vlastník následne výslovne žiadal prevziať iba staré nastavenia súvisiace s pozadím a prechodmi, ostatné ponechať. Pokyn použiť pôvodnú produkčnú adresu na skúšku stále platí, pretože inú adresu v Tesle nevie otvoriť. Toto nie je súhlas s plošným rollbackom, s druhým prehrávačom ani so zmenou prvého načítania či mobilnej/TV vetvy.
 
@@ -79,6 +79,33 @@ node --test longplay-youtube-overlay/qa-regression.cjs longplay-youtube-overlay/
 
 ## Nasadenie a zostávajúci test
 
-Presný preview commit/deploy a prípadný následný produkčný deploy sa doplnia až po skutočnom stave live a HTTP kontrole. V tejto fáze je produkcia stále na neúspešnom V2; príprava kandidáta neznamená, že je už nasadený.
+Zdrojový commit v oboch prostrediach je [`88a67b61990e3b321aa4786bbe8ac2d139e249dc`](https://github.com/lukaslejko-jpg/webstranka/commit/88a67b61990e3b321aa4786bbe8ac2d139e249dc). [PR #6](https://github.com/lukaslejko-jpg/webstranka/pull/6) zachytáva tento prenos. Produkčná vetva bola po preview fast-forwardnutá z `11c230d` na tento commit, bez force push a bez zmeny konfigurácie služby. GitHub označil PR za merged. Auto-deploy na oboch službách zostáva OFF; vyvolaný bol jeden nový preview a jeden produkčný deploy. MCP nevystavuje promotion build artefaktu, preto ide o nový produkčný build totožných runtime zdrojov.
+
+| Prostredie | URL | Deployment | Live od, CET |
+|---|---|---|---|
+| Oddelený preview | <https://music-tesla-transition-test-20261209.onrender.com/> | `dep-dccr22t6e07s73fjvgig` | 9. 12. 2026 20:51:13 |
+| Pôvodná produkcia | <https://music-tesla-bottom8.onrender.com/> | `dep-dccr3sflot8c73a0dfm0` | 9. 12. 2026 20:54:48 |
+
+Preview je služba `srv-dccqe9rl550s739r00i0`; produkcia [`srv-dbia7fvlk1mc73fnlf1g`](https://dashboard.render.com/web/srv-dbia7fvlk1mc73fnlf1g), workspace `tea-dbhips8ae00c73dsq0m0`. Produkčný `finishedAt` je presne `2026-12-09T19:54:48.838901Z`. Nasledujúci dokumentačný commit iba zaznamenáva výsledky a nevyvoláva ďalšie nasadenie.
+
+### HTTP a vizuálne kontroly
+
+Na preview o **20:51:46 CET** a na produkcii o **20:55:30 CET** prešlo po deväť HTTP kontrol: health, root so syntetickým Tesla UA bez parametra aj s OFF/ON, hlavný JS, addon JS, root so syntetickým iPhone UA, mobilný JS a sprievodca testom. Všetky mali HTTP 200; osem súborových odpovedí v každom prostredí sa bajtovo zhodovalo so zdrojom. Health vrátil `ok:true`. [Preview záznam](evidence/music-tesla-legacy-preview-http-20261209.json) a [produkčný záznam](evidence/music-tesla-legacy-production-http-20261209.json) obsahujú presné hashe, cesty a syntetické UA. Nie sú záznamom komunikácie fyzickej Tesly.
+
+Cloud Chrome na preview približne **20:52–20:54 CET**: OFF mal nula addon script tagov, ON jeden s verziou `20261209-3`; oba mali nový main `legacy-handoff-20261209-3`. Rozloženie a ovládanie zostali rovnaké. V oboch režimoch sa bez opätovného výberu obnovil názov uloženej skladby **Náhody 2**. Video však ostalo na **0:00**, s viditeľným hlásením **„Automatické prehrávanie je blokované. Stlač Prehrať.“** Ani jeden pokus cez bežné Prehrať v OFF zvuk nepotvrdil. V ON nové vyhľadanie Kali vrátilo 25 výsledkov; konzolový výpis obsahoval chyby rozšírenia prehliadača, nie novú chybu aplikácie. **Týmto nie je overené zvukové spustenie, automatický prechod ani pozadie.** Zachovanie obnovy názvu sa nezamieňa so zvukovým autostartom.
+
+### Nezávislá kontrola produkcie
+
+Druhý agent znovu potvrdil presný live commit/deploy. Kompletný dostupný interval app logov **20:54:25–20:55:44 CET** obsahoval 20 záznamov (`hasMore=false`). Server naštartoval; oba štartové testy vyhľadávania mali `pass:true`, HTTP 200 a 25/20 výsledkov. Trvali však 21,692 s/20,998 s a boli sprevádzané dvoma `reference_search_unavailable upstream_timeout`; následne prišli fallback výsledky. V tomto intervale nebol nový related 403 ani pád. Neznamená to odstránenie historickej chyby odporúčaní: related endpoint nemusel byť volaný a jeho kód sa nemenil. Tieto logy nie sú testom playbacku.
+
+### Vypnutie a návrat
+
+[Vypnúť doplnok na pôvodnej adrese](https://music-tesla-bottom8.onrender.com/?teslaEndFix=0) a obnoviť stránku. Voľba sa neukladá. Pri OFF porovnávacie testy potvrdili správanie `fb8d0762`; vypnutie nevracia V2 PAUSED → END policy.
+
+Pred týmto deployom bola produkcia na `11c230d` / `dep-dccql15g1s2s73fgsq60`, ktorého fyzická skúška bola neúspešná. Tento bod sa neoznačuje za funkčný GOLDEN stav. Pôvodný návratový identifikačný bod pred oboma doplnkami je `fb8d0762` / `dep-dcc0nrfavr4c73erdrh0`. Pri potrebe globálneho vypnutia možno vytvoriť forward commit odstraňujúci iba addon integráciu a jeden deploy; nejde o plošný návrat októbrovej aplikácie. Render artifact rollback závisí od zachovania artefaktu a prístupu Dashboard/API, aktuálny MCP samostatný rollback nevystavuje.
+
+### Jediný zostávajúci scenár v aute
+
+Na [pôvodnej adrese](https://music-tesla-bottom8.onrender.com/) v zaparkovanej Tesle obnoviť stránku, zaznamenať pôvodný štart poslednej skladby a nechať A → B → C bez Ďalšia počas minimalizácie. Zaznamenať aj prípadný skrátený koniec; ak sa pokračovanie spustí až po návrate na obrazovku, skúška pozadia je neúspešná. **Zatiaľ nemáme výsledok nového kandidáta z auta.**
 
 Pôvodné kritérium dvoch prirodzených prechodov v zaparkovanej minimalizovanej Tesle nie je nahradené zeleným buildom ani simuláciou. Pri skúške historického časovania treba navyše odlíšiť skorý handoff od úplného dohratia. Bez tejto skúšky sa kandidát neoznačí za obnovené prehrávanie na pozadí ani za nový GOLDEN stav.

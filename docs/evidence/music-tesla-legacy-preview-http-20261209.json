@@ -1,0 +1,75 @@
+{
+  "checked_at_utc": "2026-12-09T19:51:46.838250+00:00",
+  "origin": "https://music-tesla-transition-test-20261209.onrender.com",
+  "deployment": "dep-dccr22t6e07s73fjvgig",
+  "commit": "88a67b61990e3b321aa4786bbe8ac2d139e249dc",
+  "checks": [
+    {
+      "path": "/health",
+      "ua": "Mozilla/5.0 TeslaBrowser",
+      "status": 200,
+      "sha256": "63928a18bd30890f814058a7c294eca2c2b6df6b558d2ad00c48bb52c8df4ed5",
+      "health": {
+        "ok": true,
+        "core": "Hiepler/LongPlay@c98c0353",
+        "overlay": "youtube"
+      }
+    },
+    {
+      "path": "/",
+      "ua": "Mozilla/5.0 TeslaBrowser",
+      "status": 200,
+      "sha256": "48849a12abbe9c837da7b167780a44ef32c3a9c7f10dcc921fd3f8f7718c125c",
+      "match": true
+    },
+    {
+      "path": "/?teslaEndFix=0",
+      "ua": "Mozilla/5.0 TeslaBrowser",
+      "status": 200,
+      "sha256": "48849a12abbe9c837da7b167780a44ef32c3a9c7f10dcc921fd3f8f7718c125c",
+      "match": true
+    },
+    {
+      "path": "/?teslaEndFix=1",
+      "ua": "Mozilla/5.0 TeslaBrowser",
+      "status": 200,
+      "sha256": "48849a12abbe9c837da7b167780a44ef32c3a9c7f10dcc921fd3f8f7718c125c",
+      "match": true
+    },
+    {
+      "path": "/tesla-app.js?v=legacy-handoff-20261209-3",
+      "ua": null,
+      "status": 200,
+      "sha256": "f99de04540cda1d039f48f809d42110ac55d0227fc81a929ef4b995bfbec4d7d",
+      "match": true
+    },
+    {
+      "path": "/tesla-terminal-end-addon.js?v=20261209-3",
+      "ua": null,
+      "status": 200,
+      "sha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+      "match": true
+    },
+    {
+      "path": "/",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+      "status": 200,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "match": true
+    },
+    {
+      "path": "/stabilna/tesla-app.js",
+      "ua": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148",
+      "status": 200,
+      "sha256": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+      "match": true
+    },
+    {
+      "path": "/tesla-transition-check.html",
+      "ua": "Mozilla/5.0 TeslaBrowser",
+      "status": 200,
+      "sha256": "03f43d5887729cc36488a661fcc18ada22721e4364aafa88a31628bcf0b41a72",
+      "match": true
+    }
+  ]
+}
