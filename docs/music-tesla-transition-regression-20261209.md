@@ -12,3 +12,9 @@ Iba pri návrate k viditeľnému prehrávaču (získanie fokusu alebo zobrazenie
 ## Overenie a nasadenie
 
 `node --check public/tesla-app.js` a `node --test test/tesla-ended-fallback.test.cjs` z adresára `longplay-youtube-overlay`: 16 automatických testov. Nie je to fyzický test Tesly. Pred produkciou platí oddelené preview a reálny test podľa APP_CHANGE_SAFETY_RULES.md a TESLA_MUSIC_PRODUCTION_RULES.md, vrátane prvého načítania, prechodov bez rádia/preblikania, dvakrát Next, Previous, pokračovania na pozadí a regresie iPhonu. Na trvalý plynulý prechod bez závislosti od klientského časovača treba samostatne overiť natívny playlist a podporované správanie zariadenia. Produkcia týmto zápisom nemení verziu.
+
+## Pokračovanie na pozadí: samostatné technické overenie
+
+Simulácia aktuálneho kódu potvrdila, že samotná výmena `loadVideoById` za `loadPlaylist` nestačí. Pri natívnom prechode z A na B sa stav B odmietne, lebo `matchesCurrentVideo` ešte očakáva A. Existujúci `start()` aktualizuje internú skladbu, ale zároveň nahradí playlist načítaním jedného videa. Pre viditeľný natívny playlist treba najprv synchronizovať potvrdenú identitu skladby, frontu, históriu a ovládanie bez druhého načítania.
+
+[Pravidlá YouTube API, III.I.9](https://developers.google.com/youtube/terms/developer-policies) nepovoľujú funkciu prehrávajúcu z vloženého prehrávača v skrytej karte alebo mimo zobrazenej obrazovky. Preto nenavrhujeme časovač, tichý zvuk ani iný obchvat. Podporované možnosti pre jazdu sú natívna hudobná aplikácia vo vozidle, ak je dostupná a už aktivovaná, alebo hudba z telefónu cez Bluetooth z aplikácie, ktorá sama podporuje prehrávanie na pozadí. [Tesla: Media](https://www.tesla.com/ownersmanual/modely/en_eu/GUID-7A85FB6B-9DF6-4C55-A2F9-793207E48E9D.html). Toto nie je nasadenie ani reálny test vo vozidle.
