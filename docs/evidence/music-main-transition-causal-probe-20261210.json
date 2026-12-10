@@ -1,0 +1,454 @@
+{
+  "limitations": "All callback/action inputs are explicit fixture inputs. This tests app consequences only; it does not prove a real device sends these inputs, autoplay succeeds, or background playback works.",
+  "reports": [
+    {
+      "name": "3e2a7655",
+      "scenario": "A ENDED; B loaded; PAUSED B before accepted PLAYING",
+      "afterLoad": {
+        "current": "bbbbbbbbbbb",
+        "epoch": null,
+        "playing": null,
+        "applied": null,
+        "wanted": null,
+        "pausePending": null,
+        "title": "Druhá skladba",
+        "status": "3 výsledkov",
+        "player": 0,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "afterPaused": {
+        "current": "bbbbbbbbbbb",
+        "epoch": null,
+        "playing": null,
+        "applied": null,
+        "wanted": null,
+        "pausePending": null,
+        "title": "Druhá skladba",
+        "status": "3 výsledkov",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "transitionEvents": [
+        [
+          "helper-play"
+        ],
+        [
+          "helper-play"
+        ],
+        [
+          "load",
+          "bbbbbbbbbbb"
+        ],
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "metadata",
+          "Druhá skladba"
+        ]
+      ]
+    },
+    {
+      "name": "3e2a7655",
+      "scenario": "A ENDED; B loaded; PLAYING B then PAUSED B",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": null,
+        "playing": null,
+        "applied": null,
+        "wanted": null,
+        "pausePending": null,
+        "title": "Druhá skladba",
+        "status": "3 výsledkov",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      }
+    },
+    {
+      "name": "3e2a7655",
+      "scenario": "A ENDED; B loaded; explicit external MediaSession pause action",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": null,
+        "playing": null,
+        "applied": null,
+        "wanted": null,
+        "pausePending": null,
+        "title": "Druhá skladba",
+        "status": "3 výsledkov",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 1,
+        "helperPauses": 0
+      }
+    },
+    {
+      "name": "84a95241",
+      "scenario": "A ENDED; B loaded; PAUSED B before accepted PLAYING",
+      "afterLoad": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 0,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "afterPaused": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "transitionEvents": [
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "load",
+          "bbbbbbbbbbb"
+        ]
+      ]
+    },
+    {
+      "name": "84a95241",
+      "scenario": "A ENDED; B loaded; PLAYING B then PAUSED B",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 2,
+        "applied": 2,
+        "wanted": false,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Pozastavené",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 1
+      }
+    },
+    {
+      "name": "84a95241",
+      "scenario": "A ENDED; B loaded; explicit external MediaSession pause action",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": false,
+        "pausePending": true,
+        "title": "Druhá skladba",
+        "status": "Pozastavené",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 1,
+        "helperPauses": 1
+      }
+    },
+    {
+      "name": "84a95241",
+      "scenario": "A ENDED; B loaded; stale callback with A identity",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      }
+    },
+    {
+      "name": "fb8d0762",
+      "scenario": "A ENDED; B loaded; PAUSED B before accepted PLAYING",
+      "afterLoad": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 0,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "afterPaused": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "transitionEvents": [
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "load",
+          "bbbbbbbbbbb"
+        ]
+      ]
+    },
+    {
+      "name": "fb8d0762",
+      "scenario": "A ENDED; B loaded; PLAYING B then PAUSED B",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 2,
+        "applied": 2,
+        "wanted": false,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Pozastavené",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 1
+      }
+    },
+    {
+      "name": "fb8d0762",
+      "scenario": "A ENDED; B loaded; explicit external MediaSession pause action",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": false,
+        "pausePending": true,
+        "title": "Druhá skladba",
+        "status": "Pozastavené",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 1,
+        "helperPauses": 1
+      }
+    },
+    {
+      "name": "fb8d0762",
+      "scenario": "A ENDED; B loaded; stale callback with A identity",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      }
+    },
+    {
+      "name": "92d676df",
+      "scenario": "A ENDED; B loaded; PAUSED B before accepted PLAYING",
+      "afterLoad": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 0,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "afterPaused": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      },
+      "transitionEvents": [
+        [
+          "metadata",
+          "Druhá skladba"
+        ],
+        [
+          "load",
+          "bbbbbbbbbbb"
+        ]
+      ]
+    },
+    {
+      "name": "92d676df",
+      "scenario": "A ENDED; B loaded; PLAYING B then PAUSED B",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 2,
+        "applied": 2,
+        "wanted": false,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Pozastavené",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 1
+      }
+    },
+    {
+      "name": "92d676df",
+      "scenario": "A ENDED; B loaded; explicit external MediaSession pause action",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": false,
+        "pausePending": true,
+        "title": "Druhá skladba",
+        "status": "Pozastavené",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 1,
+        "helperPauses": 1
+      }
+    },
+    {
+      "name": "92d676df",
+      "scenario": "A ENDED; B loaded; stale callback with A identity",
+      "state": {
+        "current": "bbbbbbbbbbb",
+        "epoch": 2,
+        "playing": 1,
+        "applied": 2,
+        "wanted": true,
+        "pausePending": false,
+        "title": "Druhá skladba",
+        "status": "Načítavam skladbu…",
+        "player": 2,
+        "loads": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb"
+        ],
+        "pauseCommands": 0,
+        "helperPauses": 0
+      }
+    }
+  ]
+}

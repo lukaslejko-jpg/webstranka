@@ -18,8 +18,9 @@ const eventFields = Object.freeze({
   q: integer(1, 4095),
   k: oneOf(['boot', 'sample', 'state-in', 'state-accept', 'state-reject',
     'load-request', 'cue-request', 'autoplay-blocked', 'yt-error', 'app-pause',
-    'media-pause', 'pause-call', 'failure', 'handoff-arm', 'handoff-fire', 'handoff-cancel']),
-  b: oneOf(['main-diag-20261210-1', 'diag-20261210-1']),
+    'media-pause', 'pause-call', 'failure', 'handoff-arm', 'handoff-fire', 'handoff-cancel',
+    'app-play', 'visibility']),
+  b: oneOf(['main-diag-20261210-1', 'diag-20261210-1', 'mobile-diag-20261210-1']),
   r: oneOf(['none', 'no-current', 'unapplied', 'identity', 'state-mismatch',
     'pause-pending', 'recovery', 'seek', 'intent', 'duplicate', 'unplayed',
     'reset', 'playing', 'ended', 'stale', 'policy', 'load-error']),
@@ -33,6 +34,9 @@ const eventFields = Object.freeze({
   u: oneOf(['tesla', 'apple', 'tv', 'desktop', 'other']),
   j: boolean, f: oneOf(['default', 'on', 'off', 'invalid']),
   m: boolean, n: boolean, h: boolean, c: boolean,
+  mm: boolean,
+  ql: integer(0, 2000), cl: integer(0, 2000), nl: integer(0, 2000),
+  ci: integer(-1, 1999), ni: integer(-1, 1999), pm: boolean,
   ec: integer(0, 1000)
 });
 

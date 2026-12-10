@@ -2,6 +2,8 @@
 
 ## Stav
 
+**Následné zadanie vlastníka: jediná adresa je `https://music-tesla-bottom8.onrender.com/`, bez používateľských parametrov alebo ďalších prehrávačov. Pôvodný návrh testu `?mobile=1` je stiahnutý. Pokračovanie a skutočný stav nasadenia sa zaznamenávajú v [zázname na rovnakej adrese](music-same-url-transition-observation-20261210.md). Nasledujúci audit opisuje stav pred týmto pokračovaním.**
+
 **Neopravené. Vlastník hlási zlyhanie pozadia aj automatického pokračovania na iPhone, ktorý otvoril priamo v Safari na pôvodnej adrese. Tesla má už predtým potvrdený fyzický FAIL. Tento audit nemení produkciu a nevytvára nový „golden“ stav.**
 
 Produkcia zostáva na [`92d676df551ba9d4a13a7443fe3e0874b7493460`](https://github.com/lukaslejko-jpg/webstranka/commit/92d676df551ba9d4a13a7443fe3e0874b7493460), Render `dep-dcd5prtbedkc73e50ul0`, live od **10. 12. 2026 09:04:31 CET**. Auto-deploy je vypnutý. Tento commit pridal pasívnu diagnostiku hlavnej vetvy; nie je opravou potvrdenou v aute. [Predchádzajúci záznam](music-tesla-client-evidence-20261210.md).
@@ -72,10 +74,10 @@ Tieto pravidlá a platformové limity sa nesmú vydávať za dôkaz, že presne 
 
 Rozsah kontroly tohto dokumentačného kroku: reproduktor bootstrapu, šesť normalizačných prípadov providera, syntax samostatnej QA stránky, parsovanie JSON dôkazov a kontrola prázdneho runtime diffu. Predošlých 169 simulovaných kontrol sa neprezentuje ako nový fyzický test ani ako dôkaz opravy. Žiadny nový playback addon nemá podložený prínos, preto sa nové OFF/ON nasadenie nevykonalo.
 
-## Jediný konkrétny nasledujúci test bez novej verzie
+## Jediná používateľská adresa
 
-**Odkaz pre iPhone v Safari:** <https://music-tesla-bottom8.onrender.com/?mobile=1>
+**Odkaz pre Tesla aj Safari:** <https://music-tesla-bottom8.onrender.com/>
 
-Je to pôvodná produkčná doména a už existujúci mobilný režim. Účelom je jednoznačne vybrať mobilnú vetvu aj v prípade desktopovej UA; nie je to nová oprava. Pred ručným zásahom zaznamenať, či sa posledná skladba pri načítaní sama rozhrala. Potom použiť existujúcu frontu aspoň troch skladieb, spustiť A, nechať Safari v pozadí a bez Ďalšia/Prehrať overiť dva prirodzené prechody A → B → C. Ak skladba zastane, nepovažovať pokračovanie až po návrate do Safari za úspech pozadia. Výsledok musí oznámiť vlastník; serverové doručenie stránky ho nenahrádza.
+Vlastník výslovne odmietol ďalšiu adresu aj parameter `mobile=1`. Tento parameter bol iba internou diagnostickou pomôckou; nie je ďalším pokynom vlastníkovi ani opravou. Výber prehrávača musí na pôvodnom root URL zostať automatický. Konkrétny nasledujúci test a jeho podmienky sú v [aktuálnom zázname](music-same-url-transition-observation-20261210.md).
 
 Ani prípadný iPhone PASS nenahradí pôvodnú Tesla akceptáciu: dva prirodzené prechody v zaparkovanej Tesle s minimalizovaným prehliadačom a zachované prvé načítanie. **Táto akceptácia zostáva nesplnená.**

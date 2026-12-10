@@ -1,0 +1,39 @@
+{
+  "checkedAtUTC": "2026-12-10T12:02:49.470888+00:00",
+  "kind": "synthetic tests; not hardware playback",
+  "baseline": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+  "command": [
+    "node",
+    "--test",
+    "--test-reporter=spec",
+    "longplay-youtube-overlay/test/bottom8-background.test.cjs",
+    "longplay-youtube-overlay/test/mobile-transition-diagnostic.test.cjs",
+    "longplay-youtube-overlay/test/mobile-transition-parity.test.cjs",
+    "longplay-youtube-overlay/test/tesla-existing-qa-addon-on.test.cjs",
+    "longplay-youtube-overlay/test/tesla-terminal-end-addon.test.cjs",
+    "longplay-youtube-overlay/test/tesla-transition-diagnostic-server.test.mjs",
+    "longplay-youtube-overlay/test/tesla-transition-diagnostics.test.cjs",
+    "longplay-youtube-overlay/test/tesla-transition-history.test.cjs"
+  ],
+  "exitCode": 0,
+  "summary": [
+    "ℹ tests 196",
+    "ℹ suites 0",
+    "ℹ pass 196",
+    "ℹ fail 0",
+    "ℹ cancelled 0",
+    "ℹ skipped 0",
+    "ℹ todo 0",
+    "ℹ duration_ms 866.145967"
+  ],
+  "testFileSha256": {
+    "longplay-youtube-overlay/test/bottom8-background.test.cjs": "38318085a40538178373c4c299ab4de127b3c79fac067680185890e7960abfa1",
+    "longplay-youtube-overlay/test/mobile-transition-diagnostic.test.cjs": "7ff4b4b581891cd81beb9cfd5bada6457d49eed97cf493c0db92aee0fc0a2bcb",
+    "longplay-youtube-overlay/test/mobile-transition-parity.test.cjs": "fce528ba44b5ab7195d3543669361f64bac5cdb287cdd5859d6bc31f3fc6ecd7",
+    "longplay-youtube-overlay/test/tesla-existing-qa-addon-on.test.cjs": "8904ccb963438da193d915fd95e10ec3f1b3bce0390f6ff760a385aaaf77eabf",
+    "longplay-youtube-overlay/test/tesla-terminal-end-addon.test.cjs": "d0bbecf6aa4fabdb999a07b133f00dae50fba9be4942171de6573795d7b1d8b0",
+    "longplay-youtube-overlay/test/tesla-transition-diagnostic-server.test.mjs": "ce2831accc76cc85f01cf13fcba759ff5e4fb26016f39f61bca7c65e7ae7e226",
+    "longplay-youtube-overlay/test/tesla-transition-diagnostics.test.cjs": "d8255022d6b23b9d01e79e146882d9d21efc11aacaf505516eb510aa5ef0462e",
+    "longplay-youtube-overlay/test/tesla-transition-history.test.cjs": "2acd78d201ee16d8d096f2472bd397ae2d9f5cdc320e1a18bd3a9aa2ad64772e"
+  }
+}

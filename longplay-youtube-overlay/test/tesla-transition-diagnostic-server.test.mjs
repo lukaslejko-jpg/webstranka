@@ -77,6 +77,35 @@ test('one through six events and the final client-window millisecond are accepte
   assert.equal(h.logs.length, 6);
 });
 
+test('mobile boot and playlist scalars are accepted without track identifiers or raw UA', () => {
+  const h = fixture();
+  const data = batch({e: [
+    event({k: 'boot', b: 'mobile-diag-20261210-1', mm: true, u: 'apple'}),
+    event({q: 2, k: 'sample', x: 1, ql: 3, cl: 3, ci: 1, nl: 3, ni: 1,
+      pm: true, i: 'match', s: 2, p: 0, d: 197000, v: 'hidden'}),
+    event({q: 3, k: 'autoplay-blocked', x: 1}),
+    event({q: 4, k: 'app-play'}),
+    event({q: 5, k: 'visibility', v: 'visible'})
+  ]});
+  h.invoke(data);
+  assert.equal(h.logs.length, 1);
+  assert.deepEqual(JSON.parse(h.logs[0][1]), {source: 'client_report', receivedAt: START, ...data});
+  assert.doesNotMatch(JSON.stringify(h.logs), /videoId|title|rawUA|session|cookie/);
+});
+
+test('mobile counts and flags reject invalid values without changing the route response', () => {
+  const h = fixture();
+  for (const fields of [
+    {mm: 1}, {pm: 'true'}, {ql: -1}, {ql: 2001}, {cl: 1.5}, {cl: null},
+    {nl: '3'}, {nl: 2001}, {ci: -2}, {ci: 2000}, {ni: -2}, {ni: 0.1},
+    {playlist: ['aaaaaaaaaaa']}, {currentId: 'aaaaaaaaaaa'}, {nativeIds: []},
+    {k: 'sample', b: 'mobile-diag-20261210-1'}
+  ]) h.invoke(batch({e: [event(fields)]}));
+  assert.equal(h.logs.length, 0);
+  h.invoke(batch({e: [event({mm: false, ql: 2000, cl: 0, ci: -1, nl: 2000, ni: 1999, pm: false})]}));
+  assert.equal(h.logs.length, 1);
+});
+
 test('invalid schema, extra fields, arbitrary strings and out-of-range values are silently rejected', () => {
   const invalid = [
     null, [], {}, {...batch(), v: 2}, {...batch(), p: 'not-a-diagnostic-nonce'},
@@ -192,6 +221,41 @@ const baseline = execFileSync('git', ['show', '0947cf0d95b67ddd3d0d82eb44cbebe56
 const current = fs.readFileSync(path.join(appRoot, 'server.js'), 'utf8');
 const importLine = "import {createTeslaTransitionDiagnosticMiddleware} from './tesla-transition-diagnostic-server.js';\n";
 const registration = "app.get('/api/simple-remote', createTeslaTransitionDiagnosticMiddleware());\n";
+
+test('actual mobile collector batches pass the server contract without private input fields', () => {
+  const mobile = fs.readFileSync(path.join(appRoot, 'public/stabilna/tesla-app.js'), 'utf8');
+  const end = mobile.indexOf('/* MOBILE_TRANSITION_DIAGNOSTICS_END */');
+  assert.ok(end > 0);
+  let elapsed = 0;
+  class Clock extends Date { static now() { return START + elapsed; } }
+  const scope = {window: {}, location: {search: ''}, URLSearchParams, Date: Clock,
+    crypto: {getRandomValues(array) { array.fill(17); return array; }},
+    performance: {now() { return elapsed; }}};
+  vm.runInNewContext(mobile.slice(0, end), scope);
+  const client = scope.window.MobileTransitionDiagnostics;
+  assert.equal(client.active, true);
+  client.record('boot', {b: 'mobile-diag-20261210-1', mm: true, u: 'apple'});
+  client.record('load-request', {x: 1, mm: true, ql: 3, cl: 3, ci: 0});
+  client.record('state-in', {x: 1, s: 2, y: 2, p: 0, d: 197000,
+    nl: 3, ni: 1, pm: true, i: 'match', v: 'hidden',
+    videoId: 'private-video', title: 'private-title', rawUA: 'private-UA'});
+  client.record('autoplay-blocked', {x: 1, s: 2});
+  const h = fixture();
+  let sent = 0;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const encoded = client.batch();
+    if (encoded) {
+      assert.ok(encoded.length <= 2000);
+      h.invoke(decodeURIComponent(encoded));
+      sent++;
+    }
+    elapsed += 10000;
+  }
+  assert.equal(h.logs.length, sent, 'every actual client batch is accepted');
+  const events = h.logs.flatMap(item => JSON.parse(item[1]).e);
+  assert.deepEqual(events.map(item => item.k), ['boot', 'load-request', 'state-in', 'autoplay-blocked']);
+  assert.doesNotMatch(JSON.stringify(h.logs), /private-|videoId|title|rawUA/);
+});
 
 test('server change is exactly an import and registration before the unchanged existing GET route', () => {
   assert.ok(current.startsWith(importLine));

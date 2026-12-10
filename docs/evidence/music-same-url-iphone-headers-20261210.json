@@ -1,0 +1,22 @@
+{
+  "checkedAtUTC": "2026-12-10T11:48:26.874088+00:00",
+  "source": "synthetic iPhone UA HTTP, not physical owner Safari",
+  "url": "https://music-tesla-bottom8.onrender.com/",
+  "finalUrl": "https://music-tesla-bottom8.onrender.com/",
+  "status": 200,
+  "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+  "headers": {
+    "Date": "Thu, 10 Dec 2026 11:48:26 GMT",
+    "Content-Type": "text/html; charset=utf-8",
+    "Cache-Control": "private, no-cache",
+    "ETag": "W/\"40ce-1a25efb24d8\"",
+    "Vary": "User-Agent,Accept-Encoding",
+    "Permissions-Policy": null,
+    "Feature-Policy": null,
+    "Referrer-Policy": null,
+    "Content-Security-Policy": null,
+    "Content-Security-Policy-Report-Only": null,
+    "X-Frame-Options": null
+  },
+  "containsMobileAsset": true
+}
