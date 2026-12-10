@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "prestart": "node --test qa-regression.cjs test/tesla-media-pause-handoff.test.cjs"
   },
   "dependencies": {
     "express": "^5.1.0",
