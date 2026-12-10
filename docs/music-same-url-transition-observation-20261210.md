@@ -1,12 +1,12 @@
 # Tesla Music: dôkaz priebehu na jedinej pôvodnej adrese
 
-## Stav k príprave 10. 12. 2026
+## Stav 10. 12. 2026 po nasadení pozorovania
 
-**Prehrávanie zostáva NEOPRAVENÉ podľa fyzických hlásení vlastníka. Tento krok pripravuje pasívny mobilný záznam; nemení prehrávacie príkazy a nesmie byť označený za opravu.** Pôvodná produkčná adresa zostáva jediným vstupom: <https://music-tesla-bottom8.onrender.com/>. Používateľovi sa neposiela alternatívny host, cesta alebo parameter. Interný preview slúži iba vývoju.
+**Prehrávanie zostáva NEOPRAVENÉ podľa fyzických hlásení vlastníka. Od 13:07:42 CET je na produkcii pasívny mobilný záznam `7f9f9da`; nemení prehrávacie príkazy a nesmie byť označený za opravu.** Pôvodná produkčná adresa zostáva jediným vstupom: <https://music-tesla-bottom8.onrender.com/>. Používateľovi sa neposiela alternatívny host, cesta alebo parameter. Interný preview slúži iba vývoju.
 
 Pred týmto krokom je Render produkcia na `92d676df551ba9d4a13a7443fe3e0874b7493460`, deployment `dep-dcd5prtbedkc73e50ul0`. Nezávislý agent overil tento stav 10. 12. o 12:46 CET, automatické nasadzovanie je vypnuté. V kompletnom intervale 11:22:00–11:46:16 UTC nebol nový `tesla_transition_diagnostic` záznam (`hasMore: false`). Mobilná vetva collector vôbec nemala, preto absencia záznamu nevyvracia chybu. [HTTP kontrola presného root URL](evidence/music-same-url-iphone-headers-20261210.json) o 12:48 CET potvrdila mobilné HTML bez presmerovania pre syntetickú iPhone UA.
 
-Vlastník počas riešenia výslovne povolil skúšku na pôvodnej produkčnej adrese. Toto oprávnenie nepredstavuje fyzický PASS a nemení požiadavku pravdivého stavu. Pred každým nasadením sa musí overiť konkrétny commit a porovnanie OFF/ON. Kým nie je nižšie zapísaný hotový deployment, ide o prípravu.
+Vlastník počas riešenia výslovne povolil skúšku na pôvodnej produkčnej adrese. Toto oprávnenie nepredstavuje fyzický PASS a nemení požiadavku pravdivého stavu. Pred nasadením prešlo porovnanie OFF/ON a kontrola konkrétneho commitu na internom preview.
 
 ## Čo presne doložili traja agenti
 
@@ -50,6 +50,8 @@ Root overil, že jediný runtime diff proti `92d676df` tvorí mobilný HTML mark
 
 Cloud Chrome bol v tomto pokračovaní skontrolovaný cez app Play aj viditeľné YouTube Play. Podmienené čakanie na ovládanie „Pozastaviť“ vypršalo, čas zostal 0:00. Nebola zobrazená konkrétna blokácia ani chyba. Tento výsledok nepreukazuje príčinu na iPhone/Tesle a neposkytuje fyzický PASS.
 
+Po nasadení collectora na preview sa [skutočný záznam z cloud Chrome](evidence/music-same-url-preview-client-20261210.json) dostal do Render logu: mobilný marker, 45 položiek v očakávanom aj natívnom zozname, `pm=true` a `onAutoplayBlocked` pri prvom automatickom štarte. Po jedinom následnom app Play zostalo viditeľné Prehrať a pozícia nula; bez potvrdeného PLAYING. Toto dokazuje fungovanie záznamu a prijatie zoznamu v tomto internom prehliadači, **nie dôvod chyby vlastníkovho zariadenia ani opravu**. Tieto záznamy patria výlučne internému preview.
+
 ## Jediný konkrétny používateľský test po potvrdení deploymentu
 
 Otvoriť/obnoviť **<https://music-tesla-bottom8.onrender.com/>**. Zaznamenať, či prvé načítanie samo spustilo poslednú skladbu. V zaparkovanej Tesle použiť existujúcu frontu aspoň troch skladieb, prípadne raz spustiť A a potom minimalizovať prehliadač. Nechať dva prirodzené konce A → B → C bez Ďalšia alebo Prehrať. Pri zastavení nechať stav bez zásahu; v odpovedi uviesť zariadenie a približný čas, aby sa oddelil správny anonymný priebeh.
@@ -58,4 +60,15 @@ Tento jediný odkaz funguje aj pre iPhone v Safari; pre iPhone sa nevytvára ďa
 
 ## Skutočne nasadené
 
-Zatiaľ v tomto kroku nič. Produkcia je pri príprave na `92d676df`. Táto sekcia sa zmení až podľa výsledku Render a HTTP kontroly konkrétneho deploymentu.
+| Prostredie | Commit | Render deployment | Dokončenie CET |
+|---|---|---|---|
+| Interný preview | `7f9f9dab5e998d79b0f16cb7a6a7c8e8a56ecc85` | `dep-dcd9a6nb9u1s7390frtg` | 10. 12. 2026 13:04:10 |
+| Pôvodná produkcia | `7f9f9dab5e998d79b0f16cb7a6a7c8e8a56ecc85` | `dep-dcd9bqgu01pc738r0ep0` | 10. 12. 2026 13:07:42 |
+
+Preview [HTTP porovnanie](evidence/music-same-url-preview-http-20261210.json) aj [produkčné HTTP porovnanie](evidence/music-same-url-production-http-20261210.json): v každom osem odpovedí so zhodou bajtov. Skontrolovaný je presný root pre syntetické Tesla/iPhone/Hisense UA, mobilný a hlavný JS, Tesla addon a oba Hisense súbory. Produkčný stav `live` a presný commit nezávisle potvrdil agent o 13:08:15 CET aj root o 13:08:17 CET. AutoDeploy zostáva vypnutý. HTTP kontroly nie sú fyzické prehrávanie.
+
+Produkčná vetva bola posunutá fast-forward z `92d676d` na presný preview commit, nie plošne vrátená na staršiu verziu. [Commit](https://github.com/lukaslejko-jpg/webstranka/commit/7f9f9dab5e998d79b0f16cb7a6a7c8e8a56ecc85), [PR 8](https://github.com/lukaslejko-jpg/webstranka/pull/8), [Render služba](https://dashboard.render.com/web/srv-dbia7fvlk1mc73fnlf1g).
+
+**Pripravené a nasadené: záznam chýbajúceho priebehu. Fyzicky overené úspešné prehrávanie v Tesle/iPhone: nie. Nová oprava prehrávania: nie.** Po nasadení sa musí získať čerstvý priebeh z pôvodnej stránky vlastníka; stará otvorená karta nemusí načítať nový skript a skoršia 15-minútová diagnostika už môže byť expirovaná.
+
+Po potvrdení deploymentu dostal vlastník jediný test na pôvodnom root URL: obnovenie, prvý autostart, prirodzené A → B → C na pozadí a zariadenie/čas pri zastavení. Pri zápise tohto výsledku ešte nový fyzický priebeh nebol potvrdený. Dokumentačné doplnenie po nasadení sa samostatne nenasadzuje; oba Render runtime zostávajú na `7f9f9da`.

@@ -1,0 +1,253 @@
+{
+  "checkedAtUTC": "2026-12-10T12:06:21Z",
+  "source": "Root-controlled cloud Chrome on internal preview, forced existing mobile mode; not physical Tesla/iPhone",
+  "url": "https://music-tesla-transition-test-20261209.onrender.com/?mobile=1",
+  "commit": "7f9f9dab5e998d79b0f16cb7a6a7c8e8a56ecc85",
+  "deployId": "dep-dcd9a6nb9u1s739r00i0",
+  "hasMore": false,
+  "logs": [
+    {
+      "timestamp": "2026-12-10T12:05:21.938252924Z",
+      "source": "client_report",
+      "receivedAt": 1796904321935,
+      "v": 1,
+      "p": "581e46df24fc42c421a11ab4",
+      "e": [
+        {
+          "t": 1,
+          "q": 1,
+          "k": "boot",
+          "b": "mobile-diag-20261210-1",
+          "x": 0,
+          "v": "visible",
+          "u": "desktop",
+          "mm": true,
+          "ql": 0,
+          "cl": 0,
+          "ci": -1
+        },
+        {
+          "t": 555,
+          "q": 2,
+          "k": "load-request",
+          "x": 1,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "ci": 0
+        },
+        {
+          "t": 902,
+          "q": 3,
+          "k": "sample",
+          "x": 1,
+          "s": 5,
+          "i": "missing",
+          "p": 0,
+          "d": 0,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "nl": 45,
+          "ci": 0,
+          "ni": 0,
+          "pm": true
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-10T12:05:32.72854646Z",
+      "source": "client_report",
+      "receivedAt": 1796904332728,
+      "v": 1,
+      "p": "581e46df24fc42c421a11ab4",
+      "e": [
+        {
+          "t": 995,
+          "q": 4,
+          "k": "state-in",
+          "x": 1,
+          "s": -1,
+          "y": -1,
+          "i": "match",
+          "p": 0,
+          "d": 197000,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "nl": 45,
+          "ci": 0,
+          "ni": 0,
+          "pm": true
+        },
+        {
+          "t": 995,
+          "q": 5,
+          "k": "state-accept",
+          "x": 1,
+          "y": -1,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "ci": 0
+        },
+        {
+          "t": 1021,
+          "q": 6,
+          "k": "state-in",
+          "x": 1,
+          "s": 3,
+          "y": 3,
+          "i": "match",
+          "p": 0,
+          "d": 197000,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "nl": 45,
+          "ci": 0,
+          "ni": 0,
+          "pm": true
+        },
+        {
+          "t": 1021,
+          "q": 7,
+          "k": "state-accept",
+          "x": 1,
+          "y": 3,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "ci": 0
+        },
+        {
+          "t": 1118,
+          "q": 8,
+          "k": "state-in",
+          "x": 1,
+          "s": -1,
+          "y": -1,
+          "i": "match",
+          "p": 0,
+          "d": 197000,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "nl": 45,
+          "ci": 0,
+          "ni": 0,
+          "pm": true
+        },
+        {
+          "t": 1118,
+          "q": 9,
+          "k": "state-accept",
+          "x": 1,
+          "y": -1,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "ci": 0
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-10T12:05:43.531493941Z",
+      "source": "client_report",
+      "receivedAt": 1796904343531,
+      "v": 1,
+      "p": "581e46df24fc42c421a11ab4",
+      "e": [
+        {
+          "t": 1118,
+          "q": 10,
+          "k": "autoplay-blocked",
+          "x": 1,
+          "s": -1,
+          "i": "match",
+          "p": 0,
+          "d": 197000,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "nl": 45,
+          "ci": 0,
+          "ni": 0,
+          "pm": true
+        },
+        {
+          "t": 6152,
+          "q": 11,
+          "k": "sample",
+          "x": 1,
+          "s": -1,
+          "i": "match",
+          "p": 0,
+          "d": 197000,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "nl": 45,
+          "ci": 0,
+          "ni": 0,
+          "pm": true
+        }
+      ]
+    },
+    {
+      "timestamp": "2026-12-10T12:05:57.026816669Z",
+      "source": "client_report",
+      "receivedAt": 1796904357026,
+      "v": 1,
+      "p": "581e46df24fc42c421a11ab4",
+      "e": [
+        {
+          "t": 35419,
+          "q": 12,
+          "k": "app-play",
+          "x": 1,
+          "s": -1,
+          "i": "match",
+          "p": 0,
+          "d": 197000,
+          "v": "visible",
+          "mm": true,
+          "ql": 45,
+          "cl": 45,
+          "nl": 45,
+          "ci": 0,
+          "ni": 0,
+          "pm": true
+        }
+      ]
+    }
+  ],
+  "visibleResult": {
+    "asset": "/stabilna/tesla-app.js?v=mobile-diag-20261210-1",
+    "restoredTitlePresent": true,
+    "startupResultBeforeClick": "blocked",
+    "startupResultAfterClick": "cancelled",
+    "afterClickStatus": "Player pripravený",
+    "playControl": "Prehrať",
+    "seek": "0",
+    "playingControlObserved": false,
+    "mediaElement": {
+      "currentTime": 0,
+      "paused": true,
+      "readyState": 0,
+      "errorCode": null,
+      "hasSource": true
+    }
+  },
+  "conclusion": "Client-to-server transport observed. Native playlist accepted all 45 entries with pm=true; initial onAutoplayBlocked recorded. No audible playback or transition success established; no inference to owner device."
+}

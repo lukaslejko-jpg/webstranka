@@ -1,0 +1,105 @@
+{
+  "checkedAtUTC": "2026-12-10T12:04:56.224902+00:00",
+  "source": "synthetic HTTP checks, not physical playback",
+  "expectedCommit": "7f9f9dab5e998d79b0f16cb7a6a7c8e8a56ecc85",
+  "base": "https://music-tesla-transition-test-20261209.onrender.com",
+  "checks": [
+    {
+      "name": "root_tesla",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/",
+      "syntheticUA": "tesla",
+      "status": 200,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expectedSha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "vary": "User-Agent,Accept-Encoding"
+    },
+    {
+      "name": "root_iphone",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/",
+      "syntheticUA": "iphone",
+      "status": 200,
+      "sha256": "db8a440a6f7c8ad4541c0ad009f2735321847cf4c83f8752dafecc3208db3ecc",
+      "expectedSha256": "db8a440a6f7c8ad4541c0ad009f2735321847cf4c83f8752dafecc3208db3ecc",
+      "match": true,
+      "cacheControl": "private, no-cache",
+      "vary": "User-Agent,Accept-Encoding"
+    },
+    {
+      "name": "root_hisense",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/",
+      "syntheticUA": "tv",
+      "status": 200,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expectedSha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "vary": "User-Agent,Accept-Encoding"
+    },
+    {
+      "name": "main_js",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/tesla-app.js",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/tesla-app.js",
+      "syntheticUA": "desktop",
+      "status": 200,
+      "sha256": "9941a5e3d353c7c2246f6711941d204d69abb5464bcee802b8e8c37e53ad877b",
+      "expectedSha256": "9941a5e3d353c7c2246f6711941d204d69abb5464bcee802b8e8c37e53ad877b",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "vary": "Accept-Encoding"
+    },
+    {
+      "name": "mobile_js",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/stabilna/tesla-app.js?v=mobile-diag-20261210-1",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/stabilna/tesla-app.js?v=mobile-diag-20261210-1",
+      "syntheticUA": "iphone",
+      "status": 200,
+      "sha256": "e98b645b9f5d02d8f45a458815d3f8ac66d3253cea9ce41c62635d154de77f56",
+      "expectedSha256": "e98b645b9f5d02d8f45a458815d3f8ac66d3253cea9ce41c62635d154de77f56",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "vary": "Accept-Encoding"
+    },
+    {
+      "name": "tesla_addon",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/tesla-terminal-end-addon.js",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/tesla-terminal-end-addon.js",
+      "syntheticUA": "tesla",
+      "status": 200,
+      "sha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+      "expectedSha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "vary": "Accept-Encoding"
+    },
+    {
+      "name": "hisense_test",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/hisense-test.html",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/hisense-test.html",
+      "syntheticUA": "tv",
+      "status": 200,
+      "sha256": "408ac6ec1c61d9e30d51fe2ed38acee8f673a4afc701cf907400f6eacca3a969",
+      "expectedSha256": "408ac6ec1c61d9e30d51fe2ed38acee8f673a4afc701cf907400f6eacca3a969",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "vary": "Accept-Encoding"
+    },
+    {
+      "name": "hisense_legacy",
+      "url": "https://music-tesla-transition-test-20261209.onrender.com/hisense-legacy.html",
+      "finalUrl": "https://music-tesla-transition-test-20261209.onrender.com/hisense-legacy.html",
+      "syntheticUA": "tv",
+      "status": 200,
+      "sha256": "9fbff2cc797ee994b65375d843db3ad85d459748749c1d1824eef0323930e29b",
+      "expectedSha256": "9fbff2cc797ee994b65375d843db3ad85d459748749c1d1824eef0323930e29b",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "vary": "Accept-Encoding"
+    }
+  ],
+  "allMatch": true
+}

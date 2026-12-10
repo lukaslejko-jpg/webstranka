@@ -1,0 +1,39 @@
+{
+  "checkedAtUTC": "2026-12-10T12:10:33.880287741Z",
+  "runtimeCommit": "7f9f9dab5e998d79b0f16cb7a6a7c8e8a56ecc85",
+  "runtimeTree": "334f79fea96cd12f0b484d847c6e888f55169ce0",
+  "previousProductionCommit": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+  "workspaceId": "tea-dbhips8ae00c73dsq0m0",
+  "preview": {
+    "serviceId": "srv-dccqe9rl550s739r00i0",
+    "url": "https://music-tesla-transition-test-20261209.onrender.com/",
+    "deployId": "dep-dcd9a6nb9u1s7390frtg",
+    "status": "live",
+    "finishedAtUTC": "2026-12-10T12:04:10.48276Z",
+    "autoDeploy": "no"
+  },
+  "production": {
+    "serviceId": "srv-dbia7fvlk1mc73fnlf1g",
+    "url": "https://music-tesla-bottom8.onrender.com/",
+    "deployId": "dep-dcd9bqgu01pc738r0ep0",
+    "status": "live",
+    "finishedAtUTC": "2026-12-10T12:07:42.510732Z",
+    "autoDeploy": "no",
+    "autoDeployTrigger": "off",
+    "independentCheckedAtUTC": "2026-12-10T12:08:15Z",
+    "rootCheckedAtUTC": "2026-12-10T12:08:17Z"
+  },
+  "productionDiagnosticLogs": {
+    "fromUTC": "2026-12-10T12:07:42Z",
+    "toUTC": "2026-12-10T12:10:33.880287741Z",
+    "count": 0,
+    "hasMore": false,
+    "meaning": "No fresh client report in this interval; does not disprove the owner failure or establish which page/device is open."
+  },
+  "physicalPlayback": {
+    "tesla": "not verified; earlier owner trials failed",
+    "iphone": "not verified; owner reported failure",
+    "backgroundFix": false
+  },
+  "note": "Deployment only adds passive mobile observation; no playback command changes. Documentation-only follow-up is not deployed."
+}
