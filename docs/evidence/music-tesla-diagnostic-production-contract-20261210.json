@@ -1,0 +1,183 @@
+{
+  "phase": "complete",
+  "checkedAtUTC": "2026-12-10T08:06:22.154768+00:00",
+  "origin": "https://music-tesla-bottom8.onrender.com",
+  "expectedCommit": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+  "statics": [
+    {
+      "name": "iphone-root",
+      "path": "/",
+      "status": 200,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expected_sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "match": true,
+      "mobileUnchangedFrom88": true,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:05:57 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT"
+      }
+    },
+    {
+      "name": "mobile-override",
+      "path": "/?mobile=1",
+      "status": 200,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expected_sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "match": true,
+      "mobileUnchangedFrom88": true,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:05:57 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT"
+      }
+    },
+    {
+      "name": "mobile-script",
+      "path": "/stabilna/tesla-app.js",
+      "status": 200,
+      "sha256": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+      "expected_sha256": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+      "match": true,
+      "mobileUnchangedFrom88": true,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:05:57 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"9a74-1a25efb24d8\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT"
+      }
+    }
+  ],
+  "health": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "core": "Hiepler/LongPlay@c98c0353",
+      "overlay": "youtube"
+    },
+    "cache": null
+  },
+  "syntheticMarker": {
+    "nonce": "dec10d1a0000000000000002",
+    "createdBy": "deployment_evidence agent HTTP contract test; not a car or browser playback report",
+    "validEventSeq": 1,
+    "invalidEventSeq": 2,
+    "validRequestsSent": 1,
+    "invalidRequestsSent": 1
+  },
+  "remote": [
+    {
+      "name": "off",
+      "status": 200,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:06:11 GMT",
+        "Cache-Control": "no-store",
+        "ETag": "W/\"4f-iS/36ar6HV6xPYydO25krfbZWb4\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": null
+      },
+      "bodySha256": "05a3d6295c894f8efc801fc73486a17e94a8fc2366ac9d581a7f18be90ea9ff0",
+      "bodySameAsOff": true,
+      "keys": [
+        "epoch",
+        "ok",
+        "seq",
+        "track"
+      ],
+      "seq": 0,
+      "trackNull": true,
+      "ok": true
+    },
+    {
+      "name": "synthetic-valid",
+      "status": 200,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:06:17 GMT",
+        "Cache-Control": "no-store",
+        "ETag": "W/\"4f-iS/36ar6HV6xPYydO25krfbZWb4\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": null
+      },
+      "bodySha256": "05a3d6295c894f8efc801fc73486a17e94a8fc2366ac9d581a7f18be90ea9ff0",
+      "bodySameAsOff": true,
+      "keys": [
+        "epoch",
+        "ok",
+        "seq",
+        "track"
+      ],
+      "seq": 0,
+      "trackNull": true,
+      "ok": true
+    },
+    {
+      "name": "synthetic-invalid",
+      "status": 200,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:06:22 GMT",
+        "Cache-Control": "no-store",
+        "ETag": "W/\"4f-iS/36ar6HV6xPYydO25krfbZWb4\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": null
+      },
+      "bodySha256": "05a3d6295c894f8efc801fc73486a17e94a8fc2366ac9d581a7f18be90ea9ff0",
+      "bodySameAsOff": true,
+      "keys": [
+        "epoch",
+        "ok",
+        "seq",
+        "track"
+      ],
+      "seq": 0,
+      "trackNull": true,
+      "ok": true
+    }
+  ],
+  "deployment": {
+    "source": "Independently retrieved get_deploy response before HTTP checks",
+    "serviceId": "srv-dbia7fvlk1mc73fnlf1g",
+    "id": "dep-dcd5prtbedkc73e50ul0",
+    "status": "live",
+    "commit": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+    "finishedAt": "2026-12-10T08:04:31.051875Z"
+  },
+  "logVerification": {
+    "fromUTC": "2026-12-10T08:04:00Z",
+    "throughUTC": "2026-12-10T08:06:40.457375637Z",
+    "hasMore": false,
+    "syntheticValidRows": 1,
+    "syntheticInvalidSeq2Rows": 0,
+    "syntheticReports": [
+      {
+        "timestamp": "2026-12-10T08:06:17.265945995Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889977265,
+          "v": 1,
+          "p": "dec10d1a0000000000000002",
+          "e": [
+            {
+              "t": 0,
+              "q": 1,
+              "k": "sample"
+            }
+          ]
+        }
+      }
+    ],
+    "otherDiagnosticPageCount": 0
+  },
+  "limits": [
+    "Desktop index/main/addon HTTP checks were performed separately by root; this independent file contains mobile routing, health, remote contract and synthetic log checks only.",
+    "HTTP user agents were synthetic; these are not requests from the owner's Tesla.",
+    "Only the fixed agent-created synthetic nonce is used as contract evidence, never as playback or car evidence.",
+    "No owner-car diagnostic page was present in the complete queried log window; later events may arrive.",
+    "No physical playback or transition test was performed. Earlier owner-reported physical FAIL remains unresolved.",
+    "No deploy, remote POST/control, search or new YouTube request was initiated by deployment_evidence."
+  ]
+}

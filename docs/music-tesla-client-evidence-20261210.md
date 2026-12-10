@@ -1,5 +1,9 @@
 # Tesla Music: neúspešná skúška V3 a záznam udalostí z klienta
 
+## Aktuálny stav po nasadení diagnostiky
+
+**Od 10. 12. 2026 09:04:31 CET je na pôvodnej produkcii dočasná diagnostika, commit `92d676df551ba9d4a13a7443fe3e0874b7493460`. Prehrávacia logika sa týmto krokom nemení a problém nie je označený za opravený.** [PR #7](https://github.com/lukaslejko-jpg/webstranka/pull/7). Doručenie správnych súborov bolo potvrdené o 09:05:09 CET. Samotný záznam z používateľovej Tesly zatiaľ chýba.
+
 ## Stav 10. 12. 2026 ráno
 
 **V2 aj V3 majú podľa vlastníka fyzický FAIL v Tesle. Prehrávanie nie je označené za opravené.** Po dohraní A sa zobrazí názov ďalšej skladby B, no prehrávač zostane na „Pozastavené“ a B nezačne hrať. Vlastník predtým potvrdil aj zastavenie pri otvorenom prehrávači a funkčné ručné Ďalšia. Jeho posledné spresnenie názvu B nahrádza skoršiu odpoveď, že zostal názov A.
@@ -84,6 +88,25 @@ Reprodukcia:
 node --test longplay-youtube-overlay/qa-regression.cjs longplay-youtube-overlay/test/bottom8-background.test.cjs longplay-youtube-overlay/test/tesla-transition-history.test.cjs longplay-youtube-overlay/test/tesla-terminal-end-addon.test.cjs longplay-youtube-overlay/test/tesla-existing-qa-addon-on.test.cjs longplay-youtube-overlay/test/tesla-transition-diagnostics.test.cjs longplay-youtube-overlay/test/tesla-transition-diagnostic-server.test.mjs
 ```
 
-Nasleduje oddelený preview a kontrola skutočného HTTP/log kontraktu; až po nej autorizované diagnostické nasadenie na pôvodnej adrese. Presné deploymenty sa doplnia po vykonaní. Do tej doby na produkcii zostáva V3 `88a67b6`.
+### Skutočné nasadenie
 
-Po potvrdenom diagnostickom nasadení stačí v zaparkovanej Tesle obnoviť pôvodnú adresu a **jedenkrát nechať A dohrať pri otvorenom prehrávači**, bez Ďalšia a bez opätovného Prehrať. Po zastavení nechá stránku ešte 30 sekúnd otvorenú, aby existujúci poll odoslal obmedzené batche, a oznámi výsledok; stopy sa načítajú z Renderu. Tento diagnostický pokus nenahrádza pôvodné akceptačné kritérium. Oprava musí neskôr zvládnuť dva prirodzené prechody A → B → C pri minimalizácii a zachovaný pôvodný štart poslednej skladby. Pokračovanie až po návrate na obrazovku nie je úspech pozadia.
+V oboch prostrediach je rovnaký zdrojový commit [`92d676df551ba9d4a13a7443fe3e0874b7493460`](https://github.com/lukaslejko-jpg/webstranka/commit/92d676df551ba9d4a13a7443fe3e0874b7493460). Auto-deploy zostáva OFF. Po overení preview sa produkčná vetva posunula z `88a67b6` na `92d676d` bez force push a bez zmeny konfigurácie služby. Vyvolaný bol jeden preview a jeden produkčný deploy.
+
+| Prostredie | URL | Deployment | Live od, CET |
+|---|---|---|---|
+| Oddelený preview | <https://music-tesla-transition-test-20261209.onrender.com/> | `dep-dcd5n8q9lscs73e5auv0` | 10. 12. 2026 08:58:57 |
+| Pôvodná produkcia | <https://music-tesla-bottom8.onrender.com/> | `dep-dcd5prtbedkc73e50ul0` | 10. 12. 2026 09:04:31 |
+
+Produkčný presný Render `finishedAt` je `2026-12-10T08:04:31.051875Z`. Root samostatne overil live commit a o 09:05:09 CET tri hlavné HTTP súbory: všetky HTTP 200 a presná zhoda uvedených hashov. [Produkčný HTTP záznam](evidence/music-tesla-diagnostic-production-http-20261210.json). Produkcia naďalej obsahuje V3 handoff; nový commit pridáva pozorovania, nie ďalší prehrávací pokus.
+
+Na preview prešlo deväť HTTP kontrol: health a osem statických odpovedí, vrátane main root default/OFF/ON, hlavného JS, addonu, iPhone root/mobile a mobilného JS. Všetky boli 200 a súbory sa zhodovali so zdrojom. Pôvodný remote GET bez `td`, s platným syntetickým `td` aj s neplatným `td` mal identické bajty odpovede, ETag a `no-store`. Jediný platný syntetický report bol v Renderi potvrdený; neplatný ďalší report sa v úplnom kontrolovanom intervale neobjavil. Toto je test transportu, nie auta. [Úplný preview HTTP/remote/log záznam](evidence/music-tesla-diagnostic-preview-20261210.json).
+
+Cloud Chrome na preview približne 08:59–09:00 CET obnovil pri OFF aj ON rovnaký uložený názov, 45 kariet, rovnaké ovládanie a seek 0. Oba načítali hlavný JS `diagnostic-20261210-1` a nezmenený addon `20261209-3`. V oboch ostalo hlásenie „Automatické prehrávanie je blokované. Stlač Prehrať.“; nezamieňa sa to za zachovaný zvukový autostart. V ON prišli oba build markery, načítanie, `autoplay-blocked` a `failure` do Renderu. [Konkrétny cloudový záznam](evidence/music-tesla-diagnostic-cloud-preview-20261210.json) je výslovne označený ako root-controlled desktop, nie Tesla. Z neho sa nevyvodzuje príčina auta.
+
+Produkčný druhý agent nezávisle potvrdil iPhone root/mobile smerovanie, mobilný JS a health. Remote OFF/valid/invalid odpovede sa opäť presne zhodovali. Jeho jediný syntetický report bol zalogovaný o 09:06:17 CET, neplatný ďalší report nie. [Produkčný kontrakt a log dôkaz](evidence/music-tesla-diagnostic-production-contract-20261210.json). Root navyše skontroloval úplný interval diagnostických logov od deploymentu do **09:07:05 CET**: obsahoval iba tento vopred označený syntetický nonce, žiadnu novú stopu priraditeľnú používateľovej Tesle. Preto zostáva stav **nasadená diagnostika, príčina B + PAUSED v aute zatiaľ nezachytená, prehrávanie neopravené**.
+
+Prípadné ďalšie dokumentačné commity zaznamenávajú výsledky bez zmeny runtime a bez ďalšieho deployu.
+
+### Jediný diagnostický krok pre vlastníka
+
+Po potvrdenom diagnostickom nasadení bol vlastník požiadaný v zaparkovanej Tesle obnoviť pôvodnú adresu a **jedenkrát nechať A dohrať pri otvorenom prehrávači**, bez Ďalšia a bez opätovného Prehrať. Po zastavení nechá stránku ešte 30 sekúnd otvorenú, aby existujúci poll odoslal obmedzené batche, a oznámi výsledok; stopy sa načítajú z Renderu. Tento diagnostický pokus nenahrádza pôvodné akceptačné kritérium. Oprava musí neskôr zvládnuť dva prirodzené prechody A → B → C pri minimalizácii a zachovaný pôvodný štart poslednej skladby. Pokračovanie až po návrate na obrazovku nie je úspech pozadia.

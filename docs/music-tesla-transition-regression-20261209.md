@@ -1,5 +1,9 @@
 # Tesla Music: regresia prechodu skladieb · 9. 12. 2026
 
+## Diagnostika od 10. 12. 2026 09:04:31 CET
+
+Na pôvodnej adrese je commit `92d676df551ba9d4a13a7443fe3e0874b7493460` s dočasným pasívnym záznamom udalostí. **Neobsahuje ďalšiu zmenu prehrávania a nie je deklarovaný ako oprava.** 169/169 automatických kontrol PASS, preview/produkčný deploy a HTTP identita sú potvrdené; presná stopa z auta zatiaľ chýba. [Rozsah, dôkazy, vypnutie a jediný diagnostický krok](music-tesla-client-evidence-20261210.md).
+
 ## Aktualizácia 10. 12. 2026: V3 tiež neprešiel skúškou v Tesle
 
 Vlastník z auta hlási rovnaký výsledok: po A sa zobrazí názov B, stav „Pozastavené“ a hudba nepokračuje. **V2 aj V3 majú fyzický FAIL.** Ranné overenie Renderu a súborov potvrdilo nasadený `88a67b6`; nezachytilo však skutočný kód a udalosti otvorenej stránky v aute. [Aktuálny dôkazový záznam](music-tesla-client-evidence-20261210.md) oddeľuje potvrdenú historickú regresiu, úspešný deployment a neúspešné fyzické skúšky. Ďalšia playback zmena sa neprezentuje ako oprava bez tejto stopy.

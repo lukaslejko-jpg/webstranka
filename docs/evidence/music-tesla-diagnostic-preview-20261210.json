@@ -1,0 +1,1579 @@
+{
+  "checkedAtUTC": "2026-12-10T08:02:48.539066+00:00",
+  "origin": "https://music-tesla-transition-test-20261209.onrender.com",
+  "expectedCommit": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+  "statics": [
+    {
+      "name": "root-default",
+      "path": "/",
+      "status": 200,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expected_sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "match": true,
+      "mobileUnchangedFrom88": null,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:31 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"3bf1-1a25ef60840\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    },
+    {
+      "name": "root-off",
+      "path": "/?teslaDiag=0&teslaEndFix=1",
+      "status": 200,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expected_sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "match": true,
+      "mobileUnchangedFrom88": null,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:31 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"3bf1-1a25ef60840\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    },
+    {
+      "name": "root-on",
+      "path": "/?teslaDiag=1&teslaEndFix=1",
+      "status": 200,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expected_sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "match": true,
+      "mobileUnchangedFrom88": null,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:31 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"3bf1-1a25ef60840\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    },
+    {
+      "name": "main",
+      "path": "/tesla-app.js?v=diagnostic-20261210-1",
+      "status": 200,
+      "sha256": "9941a5e3d353c7c2246f6711941d204d69abb5464bcee802b8e8c37e53ad877b",
+      "expected_sha256": "9941a5e3d353c7c2246f6711941d204d69abb5464bcee802b8e8c37e53ad877b",
+      "match": true,
+      "mobileUnchangedFrom88": null,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:31 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"cea5-1a25ef60840\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    },
+    {
+      "name": "addon",
+      "path": "/tesla-terminal-end-addon.js?v=20261209-3",
+      "status": 200,
+      "sha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+      "expected_sha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+      "match": true,
+      "mobileUnchangedFrom88": null,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:31 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"735-1a25ef60840\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    },
+    {
+      "name": "iphone-root",
+      "path": "/",
+      "status": 200,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expected_sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "match": true,
+      "mobileUnchangedFrom88": true,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:31 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25ef60840\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    },
+    {
+      "name": "mobile-override",
+      "path": "/?mobile=1",
+      "status": 200,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expected_sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "match": true,
+      "mobileUnchangedFrom88": true,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:31 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25ef60840\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    },
+    {
+      "name": "mobile-script",
+      "path": "/stabilna/tesla-app.js",
+      "status": 200,
+      "sha256": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+      "expected_sha256": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+      "match": true,
+      "mobileUnchangedFrom88": true,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:32 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"9a74-1a25ef60840\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 07:58:32 GMT"
+      }
+    }
+  ],
+  "health": {
+    "status": 200,
+    "body": {
+      "ok": true,
+      "core": "Hiepler/LongPlay@c98c0353",
+      "overlay": "youtube"
+    },
+    "cache": null
+  },
+  "syntheticMarker": {
+    "nonce": "dec10d1a0000000000000001",
+    "createdBy": "deployment_evidence agent HTTP contract test; not a car or browser playback report",
+    "validEventSeq": 1,
+    "invalidEventSeq": 2,
+    "validRequestsSent": 1,
+    "invalidRequestsSent": 1
+  },
+  "remote": [
+    {
+      "name": "off",
+      "status": 200,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:40 GMT",
+        "Cache-Control": "no-store",
+        "ETag": "W/\"4f-We2y7w8NkQDMwv1y0147V6fbCAU\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": null
+      },
+      "bodySha256": "39b979fc760e3d2c06f69f6e4015efbdf1691eacd320ad4197c9c90f098ad595",
+      "bodySameAsOff": true,
+      "keys": [
+        "epoch",
+        "ok",
+        "seq",
+        "track"
+      ],
+      "seq": 0,
+      "trackNull": true,
+      "ok": true
+    },
+    {
+      "name": "synthetic-valid",
+      "status": 200,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:44 GMT",
+        "Cache-Control": "no-store",
+        "ETag": "W/\"4f-We2y7w8NkQDMwv1y0147V6fbCAU\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": null
+      },
+      "bodySha256": "39b979fc760e3d2c06f69f6e4015efbdf1691eacd320ad4197c9c90f098ad595",
+      "bodySameAsOff": true,
+      "keys": [
+        "epoch",
+        "ok",
+        "seq",
+        "track"
+      ],
+      "seq": 0,
+      "trackNull": true,
+      "ok": true
+    },
+    {
+      "name": "synthetic-invalid",
+      "status": 200,
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 08:02:48 GMT",
+        "Cache-Control": "no-store",
+        "ETag": "W/\"4f-We2y7w8NkQDMwv1y0147V6fbCAU\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": null
+      },
+      "bodySha256": "39b979fc760e3d2c06f69f6e4015efbdf1691eacd320ad4197c9c90f098ad595",
+      "bodySameAsOff": true,
+      "keys": [
+        "epoch",
+        "ok",
+        "seq",
+        "track"
+      ],
+      "seq": 0,
+      "trackNull": true,
+      "ok": true
+    }
+  ],
+  "deployment": {
+    "serviceId": "srv-dccqe9rl550s739r00i0",
+    "id": "dep-dcd5n8q9lscs73e5auv0",
+    "status": "live",
+    "commit": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+    "finishedAt": "2026-12-10T07:58:57.219112Z",
+    "autoDeploy": "off"
+  },
+  "logVerification": {
+    "fromUTC": "2026-12-10T07:59:00Z",
+    "throughUTC": "2026-12-10T08:03:51.04876457Z",
+    "hasMore": false,
+    "syntheticValidRows": 1,
+    "syntheticInvalidSeq2Rows": 0,
+    "syntheticReports": [
+      {
+        "timestamp": "2026-12-10T08:02:44.486155838Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889764485,
+          "v": 1,
+          "p": "dec10d1a0000000000000001",
+          "e": [
+            {
+              "t": 0,
+              "q": 1,
+              "k": "sample"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "cloudBrowserEvidence": {
+    "source": "UI observations reported by root; listed server client_report records independently retrieved by deployment_evidence",
+    "diagnosticNonce": "a4a45dc7db019d4cf1f5380f",
+    "kind": "Cloud Chrome; not the owner's Tesla",
+    "rootObservation": {
+      "offURL": "/?teslaDiag=0&teslaEndFix=1",
+      "onURL": "/?teslaDiag=1&teslaEndFix=1",
+      "sameSavedTrackTitle": true,
+      "same45CardsAndControls": true,
+      "seekZero": true,
+      "autoplayBlockedVisible": true,
+      "noPlayClick": true,
+      "noAutoplayBypassAttempt": true
+    },
+    "reports": [
+      {
+        "timestamp": "2026-12-10T07:59:45.344024552Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889585336,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 1,
+              "q": 1,
+              "k": "boot",
+              "b": "diag-20261210-1",
+              "u": "desktop",
+              "j": false,
+              "f": "on",
+              "m": false,
+              "n": true
+            },
+            {
+              "t": 2,
+              "q": 2,
+              "k": "boot",
+              "b": "main-diag-20261210-1",
+              "x": 0,
+              "a": 0,
+              "g": 0,
+              "z": 0,
+              "i": "missing",
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": false,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 349,
+              "q": 3,
+              "k": "load-request",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": 5,
+              "i": "missing",
+              "w": true,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 492,
+              "q": 4,
+              "k": "state-in",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "y": -1,
+              "i": "match",
+              "p": 0,
+              "d": 0,
+              "w": true,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 502,
+              "q": 5,
+              "k": "state-in",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": 3,
+              "y": 3,
+              "i": "match",
+              "p": 0,
+              "d": 0,
+              "w": true,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 502,
+              "q": 6,
+              "k": "state-accept",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": 3,
+              "y": 3,
+              "i": "match",
+              "p": 0,
+              "d": 0,
+              "w": true,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T07:59:56.998085433Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889596997,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 602,
+              "q": 7,
+              "k": "state-in",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "y": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": true,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 602,
+              "q": 8,
+              "k": "autoplay-blocked",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": true,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 602,
+              "q": 9,
+              "k": "failure",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": true,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 697,
+              "q": 10,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 5948,
+              "q": 11,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:00:07.002579117Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889607002,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 11197,
+              "q": 12,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 16447,
+              "q": 13,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 21697,
+              "q": 14,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:00:18.744350889Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889618744,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 26947,
+              "q": 15,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 32198,
+              "q": 16,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:00:30.378549874Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889630378,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 37448,
+              "q": 17,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 42698,
+              "q": 18,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:00:41.998985677Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889641998,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 47947,
+              "q": 19,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 53197,
+              "q": 20,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:00:53.648788286Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889653648,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 58447,
+              "q": 21,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 63697,
+              "q": 22,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 68947,
+              "q": 23,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:01:05.290610666Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889665290,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 74198,
+              "q": 24,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 79448,
+              "q": 25,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:01:16.945352355Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889676945,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 84698,
+              "q": 26,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 89948,
+              "q": 27,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:01:28.584551586Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889688584,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 95198,
+              "q": 28,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 100447,
+              "q": 29,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:01:40.215421293Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889700215,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 105698,
+              "q": 30,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 110947,
+              "q": 31,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 116198,
+              "q": 32,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:01:51.864377637Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889711864,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 121447,
+              "q": 33,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 126698,
+              "q": 34,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:02:03.520269789Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889723519,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 131947,
+              "q": 35,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 137197,
+              "q": 36,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:02:15.150217839Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889735149,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 142447,
+              "q": 37,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 147697,
+              "q": 38,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:02:26.790341972Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889746789,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 152948,
+              "q": 39,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 158198,
+              "q": 40,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:02:38.434879021Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889758434,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 163447,
+              "q": 41,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 168697,
+              "q": 42,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 173947,
+              "q": 43,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:02:50.074410272Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889770074,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 179197,
+              "q": 44,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 184447,
+              "q": 45,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:03:01.707777363Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889781707,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 189697,
+              "q": 46,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 194947,
+              "q": 47,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:03:13.338621755Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889793338,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 200197,
+              "q": 48,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 205447,
+              "q": 49,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:03:24.969464048Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889804969,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 210697,
+              "q": 50,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 215948,
+              "q": 51,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      },
+      {
+        "timestamp": "2026-12-10T08:03:36.609207945Z",
+        "data": {
+          "source": "client_report",
+          "receivedAt": 1796889816608,
+          "v": 1,
+          "p": "a4a45dc7db019d4cf1f5380f",
+          "e": [
+            {
+              "t": 221198,
+              "q": 52,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 226447,
+              "q": 53,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            },
+            {
+              "t": 231698,
+              "q": 54,
+              "k": "sample",
+              "x": 1,
+              "a": 1,
+              "g": 0,
+              "z": 0,
+              "s": -1,
+              "i": "match",
+              "p": 0,
+              "d": 197000,
+              "w": false,
+              "o": false,
+              "v": "visible",
+              "m": true,
+              "n": true,
+              "h": false,
+              "c": false
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "limits": [
+    "HTTP clients used synthetic UA strings; no claim that these were requests from the owner's car.",
+    "The single synthetic valid sample proves schema/log transport only, not client instrumentation or playback.",
+    "Cloud browser reports separately demonstrate the browser-to-server path and an autoplay-blocked event. They are not Tesla evidence.",
+    "No physical Tesla playback or transitions were tested here; the earlier physical FAIL is not overturned.",
+    "All checks used GET only. No deploy, remote POST/control, search or new YouTube request was initiated by deployment_evidence."
+  ]
+}

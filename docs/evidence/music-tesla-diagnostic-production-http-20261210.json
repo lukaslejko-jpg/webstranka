@@ -1,0 +1,36 @@
+{
+  "checkedAtUTC": "2026-12-10T08:05:09.913828+00:00",
+  "source": "Root HTTP verification with synthetic Tesla user agent, not the owner vehicle",
+  "commit": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+  "deploy": "dep-dcd5prtbedkc73e50ul0",
+  "origin": "https://music-tesla-bottom8.onrender.com",
+  "checks": [
+    {
+      "path": "/",
+      "status": 200,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expected": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "date": "Thu, 10 Dec 2026 08:05:09 GMT"
+    },
+    {
+      "path": "/tesla-app.js?v=diagnostic-20261210-1",
+      "status": 200,
+      "sha256": "9941a5e3d353c7c2246f6711941d204d69abb5464bcee802b8e8c37e53ad877b",
+      "expected": "9941a5e3d353c7c2246f6711941d204d69abb5464bcee802b8e8c37e53ad877b",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "date": "Thu, 10 Dec 2026 08:05:09 GMT"
+    },
+    {
+      "path": "/tesla-terminal-end-addon.js?v=20261209-3",
+      "status": 200,
+      "sha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+      "expected": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+      "match": true,
+      "cacheControl": "public, max-age=0",
+      "date": "Thu, 10 Dec 2026 08:05:09 GMT"
+    }
+  ]
+}
