@@ -88,7 +88,57 @@
 });$('rst').textContent=a.length+' výsledkov'}catch(e){$('rst').textContent='Chyba vyhľadávania'}}$('rf').onsubmit=e=>{e.preventDefault();rs()};return}function silentWavUrl(){const rate=8000,n=rate,b=new ArrayBuffer(44+n),v=new DataView(b),w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};w(0,'RIFF');v.setUint32(4,36+n,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate,true);v.setUint16(32,1,true);v.setUint16(34,8,true);w(36,'data');v.setUint32(40,n,true);for(let i=0;i<n;i++)v.setUint8(44+i,128);return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}const keepAlive=new Audio(silentWavUrl());keepAlive.loop=true;keepAlive.volume=0;const hold=()=>Promise.resolve(keepAlive.play()).catch(()=>{});document.addEventListener('pointerdown',hold,{once:true,capture:true});document.addEventListener('touchstart',hold,{once:true,capture:true});let player,ready=false,items=[],queue=[],idx=-1,current=null,shuffle=true,repeat=false,view='home';
 let activeQueue=[], playbackEpoch=0, appliedEpoch=0, playingEpoch=0, endedEpoch=0, pendingStart=null, wantPlayback=false, pausePending=false;
 let bootTimer=0, bootPoll=0, stallTimer=0, stateCheck=null, queueExpansion=null, pendingAdvance=null;
-let mediaTrack=null, mediaState='', mediaPositionAt=0;const STORE={likes:'teslaYT:likes',recent:'teslaYT:recent',last:'teslaYT:last'};const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));let likes=load(STORE.likes),recent=load(STORE.recent),filter='music';const fmt=n=>{n=Math.max(0,Math.round(Number(n)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));const map=x=>({id:x.youtubeId||String(x.id||'').replace(/^youtube:/,''),title:x.title||'',artist:x.artist||'YouTube',duration:Number(x.duration||0),art:x.artwork||''});function render(){ $('grid').innerHTML=items.map((x,i)=>'<div class="card" data-i="'+i+'"><div class="thumbWrap"><img class="thumb" src="'+esc(x.art)+'"><span class="dur">'+fmt(x.duration)+'</span><button class="fav '+(likes.some(l=>l.id===x.id)?'on':'')+'" data-like="'+i+'" aria-label="Obľúbené">'+(likes.some(l=>l.id===x.id)?'♥':'♡')+'</button></div><div class="ct">'+esc(x.title)+'</div><div class="ca">'+esc(x.artist)+'</div></div>').join('');document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-like]'))return;start(items[+c.dataset.i])});document.querySelectorAll('[data-like]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=items[+b.dataset.like],on=likes.some(l=>l.id===x.id);likes=on?likes.filter(l=>l.id!==x.id):[x,...likes];save(STORE.likes,likes);if(view==='likes')items=[...likes];render()});drawQueue()}function drawQueue(){$('queue').innerHTML=(current?activeQueue:queue).map((x,i)=>'<div class="qi '+(i===idx?'on':'')+'">'+esc(x.title)+'</div>').join('')}let searchPage=0,searchQuery='',searchLoading=null,searchHasMore=false,relatedLoading=false,searchGeneration=0,searchItems=[],searchAbort=null,searchSupplementStarted=false;const playedIds=new Set(recent.slice(0,60).map(x=>x.id));
+let mediaTrack=null, mediaState='', mediaPositionAt=0;
+// Single embedded YouTube playlist owns automatic transitions. The app owns
+// metadata, queue selection, seek and deliberate Next/Previous. No new player.
+let nativePlaylist=null;
+function nativePlaylistEligible() {
+  const ua=navigator.userAgent||'';
+  return params.get('teslaNativePlaylist')!=='0'&&
+    !/iPhone|iPad|iPod|Macintosh.*Mobile\//i.test(ua)&&
+    !/Hisense|VIDAA|HbbTV|Tizen|WebOS|Smart.?TV/i.test(ua);
+}
+function nativePlaylistIds(track) {
+  if(!nativePlaylistEligible()||repeat||!activeQueue.length)return [];
+  const remaining=activeQueue.filter(item=>item.id!==track.id&&!playedIds.has(item.id));
+  const available=remaining.length?remaining:activeQueue.filter(item=>item.id!==track.id);
+  if(shuffle)for(let i=available.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));[available[i],available[j]]=[available[j],available[i]];
+  }
+  return [track.id,...available.map(item=>item.id)].slice(0,140);
+}
+function syncNativePlaylistTrack() {
+  if(!nativePlaylist||!ready||!wantPlayback||pausePending)return false;
+  let index,id,list;
+  try{
+    index=player.getPlaylistIndex();
+    list=player.getPlaylist();
+    id=player.getVideoData()?.video_id;
+  }catch{return false}
+  const native=nativePlaylist;
+  if(!Number.isInteger(index)||index<0||index>=native.ids.length||
+     !Array.isArray(list)||list.length!==native.ids.length||
+     list.some((v,i)=>v!==native.ids[i])||native.ids[index]!==id)return false;
+  if(id===current?.id){native.index=index;return false}
+  const track=activeQueue.find(v=>v.id===id);
+  if(!track)return false;
+  native.index=index;
+  // A native YouTube transition must not invoke loadVideoById on B.
+  const epoch=++playbackEpoch;
+  appliedEpoch=epoch;playingEpoch=0;pendingStart=null;pendingAdvance=null;
+  pendingSeek=null;sliderPreview=false;seekSettled=false;lastVerifiedTimeline=null;
+  html5Recovery=null;clearStall();cancelStateCheck();clearCode5Timer();
+  autoMediaHandoff={epoch,until:Date.now()+220,used:false};
+  current=track;idx=activeQueue.findIndex(v=>v.id===id);
+  recent=[track,...recent.filter(v=>v.id!==id)].slice(0,60);
+  playedIds.add(id);save(STORE.recent,recent);
+  localStorage.setItem(STORE.last,JSON.stringify(track));
+  $('now').textContent=track.title;$('artist').textContent=track.artist;
+  $('seek').value=0;$('elapsed').textContent='0:00';$('remaining').textContent='-0:00';
+  mediaTrack=null;refreshPlayButton(true);drawQueue();persistSession();
+  $('status').textContent='Načítavam skladbu…';
+  return true;
+}const STORE={likes:'teslaYT:likes',recent:'teslaYT:recent',last:'teslaYT:last'};const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));let likes=load(STORE.likes),recent=load(STORE.recent),filter='music';const fmt=n=>{n=Math.max(0,Math.round(Number(n)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));const map=x=>({id:x.youtubeId||String(x.id||'').replace(/^youtube:/,''),title:x.title||'',artist:x.artist||'YouTube',duration:Number(x.duration||0),art:x.artwork||''});function render(){ $('grid').innerHTML=items.map((x,i)=>'<div class="card" data-i="'+i+'"><div class="thumbWrap"><img class="thumb" src="'+esc(x.art)+'"><span class="dur">'+fmt(x.duration)+'</span><button class="fav '+(likes.some(l=>l.id===x.id)?'on':'')+'" data-like="'+i+'" aria-label="Obľúbené">'+(likes.some(l=>l.id===x.id)?'♥':'♡')+'</button></div><div class="ct">'+esc(x.title)+'</div><div class="ca">'+esc(x.artist)+'</div></div>').join('');document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-like]'))return;start(items[+c.dataset.i])});document.querySelectorAll('[data-like]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=items[+b.dataset.like],on=likes.some(l=>l.id===x.id);likes=on?likes.filter(l=>l.id!==x.id):[x,...likes];save(STORE.likes,likes);if(view==='likes')items=[...likes];render()});drawQueue()}function drawQueue(){$('queue').innerHTML=(current?activeQueue:queue).map((x,i)=>'<div class="qi '+(i===idx?'on':'')+'">'+esc(x.title)+'</div>').join('')}let searchPage=0,searchQuery='',searchLoading=null,searchHasMore=false,relatedLoading=false,searchGeneration=0,searchItems=[],searchAbort=null,searchSupplementStarted=false;const playedIds=new Set(recent.slice(0,60).map(x=>x.id));
 const SESSION_KEY='teslaYT:session';const safeLoadSession=()=>{try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}};function persistSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({version:2,view,filter,query:$('q').value,searchQuery,items:items.slice(0,110),queue:(current?activeQueue:queue).slice(0,140),idx,current:current||null,shuffle,repeat}))}catch{}}function restoreSession(){const old=safeLoadSession();if(!old)return false;const valid=x=>x&&/^[A-Za-z0-9_-]{11}$/.test(String(x.id||''));view=['home','search','likes','recent'].includes(old.view)?old.view:'search';filter=['music','similar','artist'].includes(old.filter)?old.filter:'music';$('q').value=String(old.query||old.searchQuery||'');searchQuery=String(old.searchQuery||'');items=(Array.isArray(old.items)?old.items:[]).filter(valid).slice(0,110);queue=(Array.isArray(old.queue)?old.queue:[]).filter(valid).slice(0,140);if(!queue.length)queue=[...items];idx=Math.max(0,Math.min(queue.length-1,Number(old.idx)||0));shuffle=old.shuffle!==false;repeat=!!old.repeat;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));$('heading').textContent=view==='search'?'Vyhľadané · '+searchQuery:view==='recent'?'Naposledy prehrané':view==='likes'?'Obľúbené':'Pre teba';render();return true}
 
 const showSearchStatus=message=>{const el=$('searchFeedback');if(el)el.textContent=message};
@@ -351,7 +401,23 @@ function applyStart(intent) {
   $('status').textContent=wantPlayback?'Načítavam skladbu…':'Skladba je pripravená';
   try {
     const request={videoId:intent.track.id,startSeconds:0};
-    if(wantPlayback){transitionDiagnostic('load-request');player.loadVideoById(request);watchStall()}
+    const ids=nativePlaylistIds(intent.track);
+    nativePlaylist=null;
+    if(wantPlayback&&ids.length>1&&typeof player.loadPlaylist==='function'&&
+       typeof player.getPlaylist==='function'&&typeof player.getPlaylistIndex==='function'){
+      // Official YouTube IFrame playlist keeps playing B internally when the
+      // host page is not scheduled. No JS next()/loadVideoById for each song.
+      try {
+        player.loadPlaylist(ids,0,0);
+        if(typeof player.setLoop==='function')player.setLoop(false);
+        nativePlaylist={ids,index:0};
+      }catch {
+        // Unsupported iframe version: use the original single-video owner.
+        nativePlaylist=null;player.loadVideoById(request);
+      }
+      transitionDiagnostic('load-request');
+      watchStall();
+    }else if(wantPlayback){transitionDiagnostic('load-request');player.loadVideoById(request);watchStall()}
     else {transitionDiagnostic('cue-request');player.cueVideoById(request)}
   } catch(e) {
     appliedEpoch=0;
@@ -392,6 +458,7 @@ function start(t, keepQueue=false) {
   pendingAdvance=null;clearStall();cancelStateCheck();
   clearCode5Timer();
   const epoch=++playbackEpoch;
+  nativePlaylist=null;
   autoMediaHandoff=automaticEnd?{epoch,until:Date.now()+220,used:false}:null;
   pendingSeek=null;sliderPreview=false;seekSettled=false;lastVerifiedTimeline=null;html5Recovery=null;
   current=t;idx=activeQueue.findIndex(x=>x.id===t.id);
@@ -591,6 +658,7 @@ function transitionDiagnosticQuery(){
 // Optional historical handoff: one 80ms timeout, all transport remains with this owner.
 let legacyHandoff=null;
 function terminalEndAddon(action) {
+  if(nativePlaylist&&action==='tick')return false;
   const flag=params.get('teslaEndFix');
   if(flag!=='1'&&(flag!==null||!/Tesla/i.test(navigator.userAgent||'')))return false;
   if(action==='reset'||action==='seek'){
@@ -631,6 +699,9 @@ function terminalEndAddon(action) {
 }
 function onPlayerState(e, confirming=false) {
   transitionDiagnostic('state-in',{y:e?.data});
+  if(e?.data===YT.PlayerState.PLAYING||e?.data===YT.PlayerState.BUFFERING||
+     e?.data===YT.PlayerState.UNSTARTED||e?.data===YT.PlayerState.CUED)
+    syncNativePlaylistTrack();
   if(!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo()){
     transitionDiagnostic('state-reject',{y:e?.data,r:!current?'no-current':appliedEpoch!==playbackEpoch?'unapplied':'identity'});return;
   }
@@ -683,7 +754,24 @@ function onPlayerState(e, confirming=false) {
     if(!wantPlayback||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch){transitionDiagnostic('state-reject',{y:e.data,s:actual,r:!wantPlayback?'intent':playingEpoch!==playbackEpoch?'unplayed':'duplicate'});return}
     transitionDiagnostic('state-accept',{y:e.data,s:actual,r:'ended'});
     endedEpoch=playbackEpoch;clearStall();
-    $('status').textContent='Hľadám ďalšiu skladbu…';next();
+    // With a native playlist the YouTube iframe owns A → B. Avoid replacing
+    // the iframe with a new loadVideoById while it advances internally.
+    const native=nativePlaylist;
+    let actualNative=false;
+    if(native&&native.ids.indexOf(current.id)>=0&&
+       native.ids.indexOf(current.id)<native.ids.length-1){
+      try{
+        const list=player.getPlaylist();
+        actualNative=Array.isArray(list)&&list.length===native.ids.length&&
+          list.every((id,i)=>id===native.ids[i]);
+      }catch{}
+    }
+    if(actualNative){
+      $('status').textContent='Načítavam ďalšiu skladbu…';
+      autoMediaHandoff={epoch:playbackEpoch,until:Date.now()+220,used:false};
+    }else {
+      $('status').textContent='Hľadám ďalšiu skladbu…';next();
+    }
   }
   media();
 }
