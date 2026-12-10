@@ -107,6 +107,10 @@ Produkčný druhý agent nezávisle potvrdil iPhone root/mobile smerovanie, mobi
 
 Prípadné ďalšie dokumentačné commity zaznamenávajú výsledky bez zmeny runtime a bez ďalšieho deployu.
 
+### Neskorší nepriradený záznam načítania
+
+O **09:09:01 CET** prišiel jeden nový klientsky batch s oboma build markermi. Uvádza `u:desktop`, `j:false`, `f:default`, `m:false`, `n:false`: pre tento klient sa nezhodoval Tesla UA token a historický prehrávací addon nebol povolený. Kompletná kontrola do **09:11:45 CET** neobsahovala ďalšiu udalosť tejto stránky, iba dva boot záznamy. Vlastník zatiaľ nepotvrdil priradenie k svojmu autu; môže ísť aj o iný desktop klient alebo náhľad stránky. **Nie je to potvrdenie UA Tesly, príčiny zastavenia ani prehrávania.** Na základe tohto nepriradeného vstupu sa prehrávacia konfigurácia nemení.
+
 ### Jediný diagnostický krok pre vlastníka
 
 Po potvrdenom diagnostickom nasadení bol vlastník požiadaný v zaparkovanej Tesle obnoviť pôvodnú adresu a **jedenkrát nechať A dohrať pri otvorenom prehrávači**, bez Ďalšia a bez opätovného Prehrať. Po zastavení nechá stránku ešte 30 sekúnd otvorenú, aby existujúci poll odoslal obmedzené batche, a oznámi výsledok; stopy sa načítajú z Renderu. Tento diagnostický pokus nenahrádza pôvodné akceptačné kritérium. Oprava musí neskôr zvládnuť dva prirodzené prechody A → B → C pri minimalizácii a zachovaný pôvodný štart poslednej skladby. Pokračovanie až po návrate na obrazovku nie je úspech pozadia.
