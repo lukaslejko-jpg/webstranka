@@ -1,5 +1,9 @@
 # Tesla Music: regresia prechodu skladieb · 9. 12. 2026
 
+## Aktualizácia 10. 12. 2026: V3 tiež neprešiel skúškou v Tesle
+
+Vlastník z auta hlási rovnaký výsledok: po A sa zobrazí názov B, stav „Pozastavené“ a hudba nepokračuje. **V2 aj V3 majú fyzický FAIL.** Ranné overenie Renderu a súborov potvrdilo nasadený `88a67b6`; nezachytilo však skutočný kód a udalosti otvorenej stránky v aute. [Aktuálny dôkazový záznam](music-tesla-client-evidence-20261210.md) oddeľuje potvrdenú historickú regresiu, úspešný deployment a neúspešné fyzické skúšky. Ďalšia playback zmena sa neprezentuje ako oprava bez tejto stopy.
+
 ## Aktuálny produkčný pokus: návrat pôvodného časovania
 
 Na ďalší výslovný pokyn vlastníka bol namiesto neúčinného V2 prenesený iba historický handoff z `3e2a7655` (posledných menej než 0,8 s + 80 ms), s ochranou ručnej pauzy, seeku a dvojitého prechodu. Produkcia je od **20:54:48 CET** na `88a67b61990e3b321aa4786bbe8ac2d139e249dc`, deploy `dep-dccr3sflot8c73a0dfm0`. **Je to skúška pôvodného časovania, nie potvrdená oprava B PAUSED alebo pozadia; môže skrátiť záver A.** [Aktuálny rozsah, výsledky, presný deployment a vypnutie](music-tesla-legacy-handoff-20261209.md). Nasledujúce časti zachovávajú históriu dôkazov.

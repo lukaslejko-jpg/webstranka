@@ -2,7 +2,7 @@
 
 ## Stav a dôvod
 
-**Skúšobne nasadené na pôvodnej adrese od 9. 12. 2026 20:54:48 CET, commit `88a67b61990e3b321aa4786bbe8ac2d139e249dc`. 129/129 automatických kontrol PASS; výsledok nového kandidáta v Tesle zatiaľ chýba.** V2 `11c230d` vlastník po nasadení označil za neúspešný. Jeho posledné spresnenie je, že **naskočí názov ďalšej skladby B**, potom „Pozastavené“ a hudba nepokračuje. [Záznam neúspešného pokusu](music-tesla-production-trial-20261209.md) zostáva zachovaný.
+**Fyzická skúška V3 v Tesle 10. 12. 2026: FAIL.** Vlastník znova hlási názov ďalšej skladby B, „Pozastavené“ a žiadne pokračovanie. Skúšobné nasadenie na pôvodnej adrese od 9. 12. 2026 20:54:48 CET, commit `88a67b61990e3b321aa4786bbe8ac2d139e249dc`, bolo ráno nezávisle potvrdené v Renderi aj porovnaním HTTP súborov. **129/129 automatických kontrol PASS nevyriešilo fyzické prehrávanie.** [Ranné overenie a ďalší zber konkrétnych dôkazov](music-tesla-client-evidence-20261210.md). V2 `11c230d` vlastník po nasadení označil za neúspešný. Jeho posledné spresnenie je, že **naskočí názov ďalšej skladby B**, potom „Pozastavené“ a hudba nepokračuje. [Záznam neúspešného pokusu](music-tesla-production-trial-20261209.md) zostáva zachovaný.
 
 Vlastník následne výslovne žiadal prevziať iba staré nastavenia súvisiace s pozadím a prechodmi, ostatné ponechať. Pokyn použiť pôvodnú produkčnú adresu na skúšku stále platí, pretože inú adresu v Tesle nevie otvoriť. Toto nie je súhlas s plošným rollbackom, s druhým prehrávačom ani so zmenou prvého načítania či mobilnej/TV vetvy.
 
@@ -104,8 +104,8 @@ Druhý agent znovu potvrdil presný live commit/deploy. Kompletný dostupný int
 
 Pred týmto deployom bola produkcia na `11c230d` / `dep-dccql15g1s2s73fgsq60`, ktorého fyzická skúška bola neúspešná. Tento bod sa neoznačuje za funkčný GOLDEN stav. Pôvodný návratový identifikačný bod pred oboma doplnkami je `fb8d0762` / `dep-dcc0nrfavr4c73erdrh0`. Pri potrebe globálneho vypnutia možno vytvoriť forward commit odstraňujúci iba addon integráciu a jeden deploy; nejde o plošný návrat októbrovej aplikácie. Render artifact rollback závisí od zachovania artefaktu a prístupu Dashboard/API, aktuálny MCP samostatný rollback nevystavuje.
 
-### Jediný zostávajúci scenár v aute
+### Výsledok následnej skúšky v aute
 
-Na [pôvodnej adrese](https://music-tesla-bottom8.onrender.com/) v zaparkovanej Tesle obnoviť stránku, zaznamenať pôvodný štart poslednej skladby a nechať A → B → C bez Ďalšia počas minimalizácie. Zaznamenať aj prípadný skrátený koniec; ak sa pokračovanie spustí až po návrate na obrazovku, skúška pozadia je neúspešná. **Zatiaľ nemáme výsledok nového kandidáta z auta.**
+Na [pôvodnej adrese](https://music-tesla-bottom8.onrender.com/) v zaparkovanej Tesle obnoviť stránku, zaznamenať pôvodný štart poslednej skladby a nechať A → B → C bez Ďalšia počas minimalizácie. Zaznamenať aj prípadný skrátený koniec; ak sa pokračovanie spustí až po návrate na obrazovku, skúška pozadia je neúspešná. **Aktualizácia 10. 12.: vlastník oznámil opakované zastavenie pri B + „Pozastavené“. Skúška je FAIL.** Presná stopa udalostí ani úspešné dva prirodzené prechody nie sú doložené.
 
 Pôvodné kritérium dvoch prirodzených prechodov v zaparkovanej minimalizovanej Tesle nie je nahradené zeleným buildom ani simuláciou. Pri skúške historického časovania treba navyše odlíšiť skorý handoff od úplného dohratia. Bez tejto skúšky sa kandidát neoznačí za obnovené prehrávanie na pozadí ani za nový GOLDEN stav.

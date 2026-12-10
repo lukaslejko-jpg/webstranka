@@ -74,7 +74,7 @@ async function dispatch(h){h.advance(80);await h.timers(80)}
 
 test('loader defaults only Tesla ON, honors explicit flags, and leaves all other markup intact',()=>{
   const block=[...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].find(([tag])=>tag.includes('/tesla-terminal-end-addon.js'))?.[0];
-  assert.ok(block);assert.equal(html.replace(block,'').replace('legacy-handoff-20261209-3','stable-tv-d5a48f530ccc'),originalHTML);
+  assert.ok(block);assert.equal(html.replace(block,'').replace('diagnostic-20261210-1','stable-tv-d5a48f530ccc'),originalHTML);
   for(const [name,userAgent,byDefault] of deviceCases)for(const [search,enabled] of [['',byDefault],['?teslaEndFix=0',false],['?teslaEndFix=1',true],['?teslaEndFix=invalid',false]]){
     const calls=[],doc={createElement(type){calls.push(['create',type]);return {}},head:{appendChild(node){calls.push(['append',node])}}};
     vm.runInNewContext(block.slice(8,-9),{URLSearchParams,location:{search},navigator:{userAgent},document:doc});

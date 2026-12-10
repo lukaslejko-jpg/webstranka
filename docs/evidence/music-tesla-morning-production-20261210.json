@@ -1,0 +1,163 @@
+{
+  "checkedAtUTC": "2026-12-10T07:33:22Z",
+  "checkedAtCET": "2026-12-10T08:33:22+01:00",
+  "source": "Read-only Render connector and public HTTP GET checks by deployment_evidence agent",
+  "origin": "https://music-tesla-bottom8.onrender.com",
+  "serviceId": "srv-dbia7fvlk1mc73fnlf1g",
+  "expectedCommit": "88a67b61990e3b321aa4786bbe8ac2d139e249dc",
+  "autoDeploy": "off",
+  "deploys": [
+    {
+      "id": "dep-dccr3sflot8c73a0dfm0",
+      "status": "live",
+      "commit": "88a67b61990e3b321aa4786bbe8ac2d139e249dc",
+      "createdAt": "2026-12-09T19:54:25.286272Z",
+      "finishedAt": "2026-12-09T19:54:48.838901Z",
+      "updatedAt": "2026-12-10T07:15:23.64629Z",
+      "trigger": "api"
+    },
+    {
+      "id": "dep-dccql15g1s2s73fgsq60",
+      "status": "deactivated",
+      "commit": "11c230d27816080b01158d25e065634a47e3c464",
+      "createdAt": "2026-12-09T19:22:44.839806Z",
+      "finishedAt": "2026-12-09T19:23:12.310816Z",
+      "updatedAt": "2026-12-09T19:54:48.838116Z",
+      "trigger": "api"
+    },
+    {
+      "id": "dep-dcc0nrfavr4c73erdrh0",
+      "status": "deactivated",
+      "commit": "fb8d07623c5d72ed5a4a99dafcbae6f57441d2c9",
+      "createdAt": "2026-12-08T13:53:49.142512Z",
+      "finishedAt": "2026-12-08T13:54:12.025466Z",
+      "updatedAt": "2026-12-09T19:23:12.309781Z",
+      "trigger": "api"
+    }
+  ],
+  "http": {
+    "client": "Synthetic Tesla diagnostic user agent; not the owner's car",
+    "responses": [
+      {
+        "path": "/",
+        "status": 200,
+        "bytes": 15349,
+        "sha256": "48849a12abbe9c837da7b167780a44ef32c3a9c7f10dcc921fd3f8f7718c125c",
+        "expected_sha256": "48849a12abbe9c837da7b167780a44ef32c3a9c7f10dcc921fd3f8f7718c125c",
+        "match": true,
+        "headers": {
+          "Date": "Thu, 10 Dec 2026 07:33:27 GMT",
+          "Cache-Control": "public, max-age=0",
+          "ETag": "W/\"3bf5-1a25c5f28f0\"",
+          "Vary": "User-Agent,Accept-Encoding",
+          "Last-Modified": "Wed, 09 Dec 2026 19:54:30 GMT",
+          "Age": null,
+          "Content-Type": "text/html; charset=utf-8"
+        }
+      },
+      {
+        "path": "/tesla-app.js?v=legacy-handoff-20261209-3",
+        "status": 200,
+        "bytes": 43797,
+        "sha256": "f99de04540cda1d039f48f809d42110ac55d0227fc81a929ef4b995bfbec4d7d",
+        "expected_sha256": "f99de04540cda1d039f48f809d42110ac55d0227fc81a929ef4b995bfbec4d7d",
+        "match": true,
+        "headers": {
+          "Date": "Thu, 10 Dec 2026 07:33:28 GMT",
+          "Cache-Control": "public, max-age=0",
+          "ETag": "W/\"ab15-1a25c5f28f0\"",
+          "Vary": "Accept-Encoding",
+          "Last-Modified": "Wed, 09 Dec 2026 19:54:30 GMT",
+          "Age": null,
+          "Content-Type": "text/javascript; charset=utf-8"
+        }
+      },
+      {
+        "path": "/tesla-terminal-end-addon.js?v=20261209-3",
+        "status": 200,
+        "bytes": 1845,
+        "sha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+        "expected_sha256": "8f8347c379858828a58134872d918aa7e79fbfb3e771309dca2bf034ea50fc8a",
+        "match": true,
+        "headers": {
+          "Date": "Thu, 10 Dec 2026 07:33:27 GMT",
+          "Cache-Control": "public, max-age=0",
+          "ETag": "W/\"735-1a25c5f28f0\"",
+          "Vary": "Accept-Encoding",
+          "Last-Modified": "Wed, 09 Dec 2026 19:54:30 GMT",
+          "Age": null,
+          "Content-Type": "text/javascript; charset=utf-8"
+        }
+      }
+    ]
+  },
+  "logs": {
+    "startTimeUTC": "2026-12-10T06:30:00Z",
+    "appEndTimeUTC": "2026-12-10T07:33:57.150572689Z",
+    "appCount": 15,
+    "appHasMore": false,
+    "requestEndTimeUTC": "2026-12-10T07:33:56.832736961Z",
+    "requestCount": 0,
+    "requestHasMore": false,
+    "processStartedAtUTC": "2026-12-10T07:15:31.520133873Z",
+    "referenceSearchTimeoutsUTC": [
+      "2026-12-10T07:15:48.920481435Z",
+      "2026-12-10T07:15:55.018918061Z",
+      "2026-12-10T07:16:42.624740986Z"
+    ],
+    "providerFailuresUTC": [
+      "2026-12-10T07:16:17.326747832Z",
+      "2026-12-10T07:16:17.333259982Z"
+    ],
+    "searchResponses": [
+      {
+        "timestamp": "2026-12-10T07:16:24.124489301Z",
+        "data": {
+          "page": 0,
+          "count": 25,
+          "elapsedMs": 35204
+        }
+      },
+      {
+        "timestamp": "2026-12-10T07:16:24.125891062Z",
+        "data": {
+          "page": 0,
+          "count": 25,
+          "elapsedMs": 29107
+        }
+      },
+      {
+        "timestamp": "2026-12-10T07:16:43.324551749Z",
+        "data": {
+          "page": 0,
+          "count": 20,
+          "elapsedMs": 700
+        }
+      }
+    ],
+    "smokeTests": [
+      {
+        "timestamp": "2026-12-10T07:16:24.219150085Z",
+        "status": 200,
+        "count": 25,
+        "elapsedMs": 49298,
+        "pass": true
+      },
+      {
+        "timestamp": "2026-12-10T07:16:43.326762657Z",
+        "status": 200,
+        "count": 20,
+        "elapsedMs": 19107,
+        "pass": true
+      }
+    ],
+    "related403Count": 0
+  },
+  "limits": [
+    "Server deployment and supplied files are confirmed; delivery, execution, actual URL, user agent and feature activation in the owner's Tesla are not recorded.",
+    "Request log query returned no records. No client player events are available in these app logs.",
+    "The owner's physical test is reported FAIL: next main title appears, status remains paused, playback does not continue.",
+    "Search smoke tests do not test playback or automatic transitions. Absence of related 403 in this window does not prove that earlier issue is resolved.",
+    "No deployment, production mutation or new YouTube request was performed during this check."
+  ]
+}

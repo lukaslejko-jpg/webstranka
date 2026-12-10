@@ -1,3 +1,74 @@
+/* TESLA_TRANSITION_DIAGNOSTICS_START
+ * Temporary passive diagnostics. No player, timer, storage, UI, or network owner.
+ * Data leaves only through batch() appended by the existing remote poll.
+ */
+(()=>{'use strict';try{
+  const params=new URLSearchParams(location.search),flag=params.get('teslaDiag');
+  const expires=Date.UTC(2026,11,11,0,0,0),born=Date.now();
+  if((flag!==null&&flag!=='1')||params.get('remote')==='1'||born>=expires)return;
+  const random=new Uint8Array(12);
+  if(typeof globalThis.crypto?.getRandomValues!=='function')return;
+  globalThis.crypto.getRandomValues(random);
+  const pageId=Array.from(random,n=>n.toString(16).padStart(2,'0')).join('');
+  const clock=typeof globalThis.performance?.now==='function'?()=>globalThis.performance.now():()=>Date.now();
+  const start=clock();
+  let disabled=false,sequence=0,lastSample=-5000,lastBatch=-10000,boots=[],buffer=[],characters=0;
+  const kinds=new Set(['boot','sample','state-in','state-accept','state-reject','load-request','cue-request','autoplay-blocked','yt-error','app-pause','media-pause','pause-call','failure','handoff-arm','handoff-fire','handoff-cancel']);
+  const enums={b:['main-diag-20261210-1','diag-20261210-1'],r:['none','no-current','unapplied','identity','state-mismatch','pause-pending','recovery','seek','intent','duplicate','unplayed','reset','playing','ended','stale','policy','load-error'],i:['match','missing','other'],v:['visible','hidden','prerender','unknown'],u:['tesla','apple','tv','desktop','other'],f:['default','on','off','invalid']};
+  const booleans=['w','o','j','m','n','h','c'],epochs=['x','a','g','z'],states=['s','y'];
+  function age(){return Math.round(clock()-start)}
+  function active(){
+    const elapsed=age(),wallAge=Date.now()-born;
+    if(disabled||!Number.isFinite(elapsed)||elapsed<0||elapsed>900000||!Number.isFinite(wallAge)||wallAge<0||wallAge>900000||Date.now()>=expires){
+      disabled=true;boots=[];buffer=[];characters=0;return false;
+    }
+    return true;
+  }
+  function record(kind,snapshot={}){try{
+    if(!active()||!kinds.has(kind)||sequence>=4095)return;
+    const event={t:age(),q:++sequence,k:kind};
+    for(const [key,allowed] of Object.entries(enums)){
+      if(key==='b'&&kind!=='boot')continue;
+      if(allowed.includes(snapshot[key]))event[key]=snapshot[key];
+    }
+    for(const key of booleans)if(typeof snapshot[key]==='boolean')event[key]=snapshot[key];
+    for(const key of epochs)if(Number.isSafeInteger(snapshot[key])&&snapshot[key]>=0&&snapshot[key]<=1000000)event[key]=snapshot[key];
+    for(const key of states)if([-1,0,1,2,3,5].includes(snapshot[key]))event[key]=snapshot[key];
+    for(const key of ['p','d'])if(Number.isSafeInteger(snapshot[key])&&snapshot[key]>=0&&snapshot[key]<=86400000)event[key]=snapshot[key];
+    if(kind==='yt-error'&&Number.isSafeInteger(snapshot.ec)&&snapshot.ec>=0&&snapshot.ec<=1000)event.ec=snapshot.ec;
+    const text=JSON.stringify(event);
+    if(text.length>600)return;
+    // ASCII-only bounded payload: <=3072 characters and <=24 records in memory.
+    // This leaves headroom beneath the 16KB data budget for UTF-16 and batch copies.
+    if(kind==='boot'&&(!event.b||boots.some(text=>JSON.parse(text).b===event.b)))return;
+    while(buffer.length&&(buffer.length+boots.length>=24||characters+text.length>3072))characters-=buffer.shift().length;
+    if(buffer.length+boots.length>=24||characters+text.length>3072)return;
+    // Keep the two build markers until their first piggyback; they share the same budget.
+    (kind==='boot'?boots:buffer).push(text);characters+=text.length;
+  }catch{}}
+  function sample(snapshot){try{
+    if(!active()||age()-lastSample<5000)return;
+    lastSample=age();record('sample',snapshot);
+  }catch{}}
+  function batch(){try{
+    if(!active()||(!boots.length&&!buffer.length)||age()-lastBatch<10000)return '';
+    const selected=[];let encoded='';
+    for(const text of [...boots,...buffer].slice(0,6)){
+      const trial=encodeURIComponent('{"v":1,"p":"'+pageId+'","e":['+[...selected,text].join(',')+']}');
+      if(trial.length>2000)break;
+      selected.push(text);encoded=trial;
+    }
+    if(!selected.length){characters-=(boots.length?boots:buffer).shift().length;return ''}
+    for(let i=0;i<selected.length;i++)characters-=(boots.length?boots:buffer).shift().length;
+    lastBatch=age();return encoded;
+  }catch{return ''}}
+  const ua=navigator.userAgent||'',tesla=/Tesla/i.test(ua),endFlag=params.get('teslaEndFix');
+  const category=tesla?'tesla':/iPhone|iPad|iPod|Macintosh.*Mobile\//i.test(ua)?'apple':/Hisense|VIDAA|Smart.?TV|HbbTV|Tizen|WebOS/i.test(ua)?'tv':/Chrome|Firefox|Safari|Edg\//i.test(ua)?'desktop':'other';
+  window.TeslaTransitionDiagnostics=Object.freeze({get active(){try{return active()}catch{return false}},record,sample,batch});
+  record('boot',{b:'diag-20261210-1',u:category,j:tesla,f:endFlag===null?'default':endFlag==='1'?'on':endFlag==='0'?'off':'invalid',m:!!window.TeslaLegacyHandoffAddon,n:endFlag==='1'||(endFlag===null&&tesla)});
+}catch{}})();
+/* TESLA_TRANSITION_DIAGNOSTICS_END */
+
 (()=>{'use strict';const $=x=>document.getElementById(x),API='/api/youtube-search?q=';const params=new URLSearchParams(location.search);if(params.get('remote')==='1'){document.body.classList.add('remoteMode');$('desktopApp').style.display='none';$('qrBtn').style.display='none';$('qrBox').style.display='none';const box=$('remoteApp');box.style.display='block';box.className='remote';box.innerHTML='<div class="rTop"><b>Music</b><form id="rf"><input id="rq" placeholder="Hľadať skladbu alebo interpreta"><button>Hľadať</button></form></div><div id="rst">Vyhľadaj hudbu a ťukni na skladbu.</div><div id="rg" class="remoteGrid"></div>';const ses=params.get('s')||'';let sending=false;const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));async function rs(){const q=$('rq').value.trim();if(!q)return;$('rst').textContent='Hľadám…';try{let r=await fetch(API+encodeURIComponent(q)+'&limit=60&_='+Date.now(),{cache:'no-store'}),d=await r.json();if(d&&d.success&&typeof d.text==='string')d=JSON.parse(d.text);const a=(d.items||[]).slice(0,30);$('rg').innerHTML=a.map((x,i)=>'<button type="button" class="remoteCard" data-i="'+i+'"><img src="'+esc(x.artwork||'')+'"><span>'+esc(x.title||'')+'</span></button>').join('');document.querySelectorAll('.remoteCard').forEach(c=>c.onclick=async()=>{
   if(sending)return;
   const x=a[+c.dataset.i];if(!x||!ses)return;
@@ -194,6 +265,7 @@ function watchStall(){
 }
 function cancelStateCheck(){if(stateCheck){clearTimeout(stateCheck.timer);stateCheck=null}}
 function pausePlayback() {
+  transitionDiagnostic('pause-call');
   terminalEndAddon('reset');
   clearCode5Timer();
   const mustPause=wantPlayback||playingEpoch===playbackEpoch;
@@ -263,6 +335,7 @@ function playPlayback() {
   try{player.playVideo();watchStall()}catch{playbackFailure('Prehrávanie sa nepodarilo spustiť. Skús znova.')}
 }
 function playbackFailure(message) {
+  transitionDiagnostic('failure');
   terminalEndAddon('reset');
   clearCode5Timer();
   pendingStart=null;wantPlayback=false;pausePending=false;pendingAdvance=null;clearStall();cancelStateCheck();
@@ -277,8 +350,8 @@ function applyStart(intent) {
   $('status').textContent=wantPlayback?'Načítavam skladbu…':'Skladba je pripravená';
   try {
     const request={videoId:intent.track.id,startSeconds:0};
-    if(wantPlayback){player.loadVideoById(request);watchStall()}
-    else player.cueVideoById(request);
+    if(wantPlayback){transitionDiagnostic('load-request');player.loadVideoById(request);watchStall()}
+    else {transitionDiagnostic('cue-request');player.cueVideoById(request)}
   } catch(e) {
     appliedEpoch=0;
     playbackFailure('Prehrávač odmietol spustenie: '+(e?.message||'neznáma chyba'));
@@ -409,6 +482,7 @@ function tick() {
   drawTimeline(t);
   teslaPanelBridge(seekSettled,t);seekSettled=false;
   terminalEndAddon('tick');
+  transitionDiagnostic('sample',{},sample);
 }
 /* Focus refreshes Media Session only; optional historical handoff uses the existing tick. */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){teslaPanelBridge(true);if(wantPlayback&&player?.getPlayerState?.()===1)claimTeslaMedia()}});window.addEventListener('focus',()=>{if(current)teslaPanelBridge(true)});
@@ -437,7 +511,7 @@ function media(){teslaPanelBridge(true)}
 function bindMediaActions() {
   if(!('mediaSession' in navigator))return;
   const ms=navigator.mediaSession;
-  for(const [a,h] of [['play',playPlayback],['pause',pausePlayback],['nexttrack',next],['previoustrack',prev],['seekbackward',d=>seekTrack(-seekOffset(d),true)],['seekforward',d=>seekTrack(seekOffset(d),true)],['seekto',d=>seekTrack(d?.seekTime)]])
+  for(const [a,h] of [['play',playPlayback],['pause',()=>{transitionDiagnostic('media-pause');pausePlayback()}],['nexttrack',next],['previoustrack',prev],['seekbackward',d=>seekTrack(-seekOffset(d),true)],['seekforward',d=>seekTrack(seekOffset(d),true)],['seekto',d=>seekTrack(d?.seekTime)]])
     try{ms.setActionHandler(a,h)}catch{}
 }
 function restoreLastTrack() {
@@ -447,13 +521,51 @@ function restoreLastTrack() {
   activeQueue=uniqueTracks([...(queue.some(x=>x.id===track.id)?[]:[track]),...queue]);
   start(track,true);
 }
+// Diagnostic adapter reads scalars only and always fails closed before transport.
+let diagnosticSampleAt=-Infinity;
+function transitionDiagnostic(kind,extra={},sample) {
+  try{
+    if(params.get('teslaDiag')==='0')return;
+    const collector=window.TeslaTransitionDiagnostics;
+    if(collector?.active!==true)return;
+    if(kind==='sample'){
+      const now=Date.now();if(now-diagnosticSampleAt<5000)return;diagnosticSampleAt=now;
+    }
+    const id=playerTrackId();
+    const timeline=sample===undefined&&ready&&current&&appliedEpoch===playbackEpoch&&id===current.id
+      ?{position:player?.getCurrentTime?.(),duration:player?.getDuration?.()}:sample;
+    const flag=params.get('teslaEndFix'),tesla=/Tesla/i.test(navigator.userAgent||'');
+    const state=Object.prototype.hasOwnProperty.call(extra,'s')?extra.s:player?.getPlayerState?.();
+    const snapshot={x:playbackEpoch,a:appliedEpoch,g:playingEpoch,z:endedEpoch,s:state,
+      i:!id?'missing':id===current?.id?'match':'other',w:wantPlayback,o:pausePending,
+      v:document.hidden?'hidden':['visible','hidden','prerender'].includes(document.visibilityState)?document.visibilityState:'unknown',
+      m:!!window.TeslaLegacyHandoffAddon,n:flag==='1'||(flag===null&&tesla),
+      h:!!pendingSeek,c:!!html5Recovery,...extra};
+    if(timeline){snapshot.p=Math.round(timeline.position*1000);snapshot.d=Math.round(timeline.duration*1000)}
+    if(kind==='sample')collector.sample(snapshot);else collector.record(kind,snapshot);
+  }catch{}
+}
+function transitionDiagnosticQuery(){
+  try{
+    if(params.get('teslaDiag')==='0')return '';
+    const collector=window.TeslaTransitionDiagnostics;
+    if(collector?.active!==true)return '';
+    const encoded=collector.batch();
+    if(typeof encoded!=='string'||!encoded||encoded.length>2000)return '';
+    const raw=decodeURIComponent(encoded);
+    if(encodeURIComponent(raw)!==encoded)return '';
+    const data=JSON.parse(raw);
+    if(data?.v!==1||!/^[a-f0-9]{24}$/.test(data.p)||!Array.isArray(data.e)||!data.e.length||data.e.length>6)return '';
+    return '&td='+encoded;
+  }catch{return ''}
+}
 // Optional historical handoff: one 80ms timeout, all transport remains with this owner.
 let legacyHandoff=null;
 function terminalEndAddon(action) {
   const flag=params.get('teslaEndFix');
   if(flag!=='1'&&(flag!==null||!/Tesla/i.test(navigator.userAgent||'')))return false;
   if(action==='reset'||action==='seek'){
-    if(legacyHandoff)clearTimeout(legacyHandoff.timer);
+    if(legacyHandoff){transitionDiagnostic('handoff-cancel',{r:action});clearTimeout(legacyHandoff.timer)}
     legacyHandoff=null;
   }
   try{
@@ -472,13 +584,15 @@ function terminalEndAddon(action) {
     if(addon.arm(snapshot())!==true)return false;
     const request={epoch:playbackEpoch,id:current.id,timer:0};
     legacyHandoff=request;
+    transitionDiagnostic('handoff-arm');
     request.timer=setTimeout(()=>{
       if(legacyHandoff!==request)return;
       legacyHandoff=null;
       try{
-        if(request.epoch!==playbackEpoch||request.id!==current?.id||window.TeslaLegacyHandoffAddon!==addon){addon.reset?.();return}
+        if(request.epoch!==playbackEpoch||request.id!==current?.id||window.TeslaLegacyHandoffAddon!==addon){transitionDiagnostic('handoff-cancel',{r:'stale'});addon.reset?.();return}
         const fresh=snapshot();
-        if(addon.confirm(fresh)!==true)return;
+        if(addon.confirm(fresh)!==true){transitionDiagnostic('handoff-cancel',{r:'policy'});return}
+        transitionDiagnostic('handoff-fire',{r:fresh.actualState===YT.PlayerState.ENDED?'ended':'playing',s:fresh.actualState},{position:fresh.position,duration:fresh.duration});
         if(fresh.actualState===YT.PlayerState.ENDED){onPlayerState({data:YT.PlayerState.ENDED});return}
         endedEpoch=playbackEpoch;clearStall();next();
       }catch{try{addon.reset?.()}catch{}}
@@ -487,10 +601,14 @@ function terminalEndAddon(action) {
   return false;
 }
 function onPlayerState(e, confirming=false) {
-  if(!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo())return;
+  transitionDiagnostic('state-in',{y:e?.data});
+  if(!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo()){
+    transitionDiagnostic('state-reject',{y:e?.data,r:!current?'no-current':appliedEpoch!==playbackEpoch?'unapplied':'identity'});return;
+  }
   const states=YT.PlayerState;
   const actual=player?.getPlayerState?.();
   if(Number.isFinite(actual)&&actual!==e.data){
+    transitionDiagnostic('state-reject',{y:e.data,s:actual,r:'state-mismatch'});
     if(!confirming&&!stateCheck){
       const epoch=playbackEpoch;
       const check={timer:0};
@@ -505,7 +623,8 @@ function onPlayerState(e, confirming=false) {
   }
   cancelStateCheck();
   if(e.data===states.PLAYING){
-    if(pausePending||(html5Recovery?.timer&&!videoAlreadyRecovered(html5Recovery)))return;
+    if(pausePending||(html5Recovery?.timer&&!videoAlreadyRecovered(html5Recovery))){transitionDiagnostic('state-reject',{y:e.data,s:actual,r:pausePending?'pause-pending':'recovery'});return}
+    transitionDiagnostic('state-accept',{y:e.data,s:actual,r:'playing'});
     terminalEndAddon('reset');
     clearCode5Timer();html5Recovery=null;clearStall();
     const first=playingEpoch!==playbackEpoch;
@@ -514,22 +633,25 @@ function onPlayerState(e, confirming=false) {
     refreshPlayButton(true);claimTeslaMedia();$('status').textContent='Prehráva sa';
     if(first)void expandQueue();
   } else if(e.data===states.PAUSED){
-    if(html5Recovery?.timer&&!pausePending)return;
+    if(html5Recovery?.timer&&!pausePending){transitionDiagnostic('state-reject',{y:e.data,s:actual,r:'recovery'});return}
     if(pausePending||playingEpoch===playbackEpoch){
+      transitionDiagnostic('state-accept',{y:e.data,s:actual});
       terminalEndAddon('reset');
       pausePending=false;wantPlayback=false;pendingAdvance=null;clearStall();
       try{keepAlive.pause()}catch{}
       refreshPlayButton(false);$('status').textContent='Pozastavené';
-    }
+    }else transitionDiagnostic('state-reject',{y:e.data,s:actual,r:'unplayed'});
   } else if(e.data===states.BUFFERING){
-    if(wantPlayback){$('status').textContent='Načítavam skladbu…';watchStall()}
+    if(wantPlayback){transitionDiagnostic('state-accept',{y:e.data,s:actual});$('status').textContent='Načítavam skladbu…';watchStall()}
+    else transitionDiagnostic('state-reject',{y:e.data,s:actual,r:'intent'});
   } else if(e.data===states.ENDED){
     terminalEndAddon('reset');
-    if(html5Recovery?.epoch===playbackEpoch)return;
+    if(html5Recovery?.epoch===playbackEpoch){transitionDiagnostic('state-reject',{y:e.data,s:actual,r:'recovery'});return}
     const seek=pendingSeek;
     const timeline=seek?readCurrentTimeline():null;
-    if(seek?.epoch===playbackEpoch&&timeline&&seek.target<timeline.duration-3&&Date.now()-seek.at<2200)return;
-    if(!wantPlayback||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch)return;
+    if(seek?.epoch===playbackEpoch&&timeline&&seek.target<timeline.duration-3&&Date.now()-seek.at<2200){transitionDiagnostic('state-reject',{y:e.data,s:actual,r:'seek'});return}
+    if(!wantPlayback||playingEpoch!==playbackEpoch||endedEpoch===playbackEpoch){transitionDiagnostic('state-reject',{y:e.data,s:actual,r:!wantPlayback?'intent':playingEpoch!==playbackEpoch?'unplayed':'duplicate'});return}
+    transitionDiagnostic('state-accept',{y:e.data,s:actual,r:'ended'});
     endedEpoch=playbackEpoch;clearStall();
     $('status').textContent='Hľadám ďalšiu skladbu…';next();
   }
@@ -563,12 +685,14 @@ function initYT() {
       },
       onStateChange:onPlayerState,
       onAutoplayBlocked:()=>{
+        transitionDiagnostic('autoplay-blocked');
         if(current&&appliedEpoch===playbackEpoch&&wantPlayback&&matchesCurrentVideo()){
           if(html5Recovery?.mode==='auto'){html5Recovery.tried=false;html5Recovery.mode='';}
           playbackFailure('Automatické prehrávanie je blokované. Stlač Prehrať.');
         }
       },
       onError:e=>{
+        transitionDiagnostic('yt-error',{ec:e?.data});
         if(current&&appliedEpoch===playbackEpoch&&matchesCurrentVideo()){
           terminalEndAddon('reset');
           if(e.data===5){
@@ -607,6 +731,7 @@ function initYT() {
   }
 }
 window.onYouTubeIframeAPIReady=initYT;
+transitionDiagnostic('boot',{b:'main-diag-20261210-1'});
 bindMediaActions();
 armBoot();
 const remoteSession=localStorage.getItem('teslaYT:remoteSession')||('t'+Date.now().toString(36)+Math.random().toString(36).slice(2));localStorage.setItem('teslaYT:remoteSession',remoteSession);const qrUrl=location.origin+'/?remote=1&s='+encodeURIComponent(remoteSession);$('qrImg').src='https://api.qrserver.com/v1/create-qr-code/?size=320x320&data='+encodeURIComponent(qrUrl);$('qrBtn').onclick=()=>$('qrBox').classList.toggle('show');
@@ -623,7 +748,7 @@ async function pollRemote(){
   remoteRequest=controller;
   const timeout=setTimeout(()=>controller.abort(),4200);
   try{
-    const r=await fetch('/api/simple-remote?session='+encodeURIComponent(remoteSession)+'&last='+remoteSeq,
+    const r=await fetch('/api/simple-remote?session='+encodeURIComponent(remoteSession)+'&last='+remoteSeq+transitionDiagnosticQuery(),
       {cache:'no-store',signal:controller.signal});
     if(!r.ok)throw Error('remote');
     let d=await r.json();
@@ -663,7 +788,7 @@ document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'||document.hidden){if(html5Recovery?.timer)playbackFailure('Obnova je pozastavená. Stlač Prehrať.');persistSession();}
   else{remoteDelay=REMOTE_POLL_MS;scheduleRemote(0)}
 });
-const miniToggle=$('miniToggle');const upperMini=$('minimizePlayer');const toggleMini=()=>{const minimized=document.body.classList.toggle('miniPlayer');miniToggle.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';miniToggle.setAttribute('aria-label',minimized?'Rozbaliť prehrávač':'Minimalizovať prehrávač');if(upperMini){upperMini.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';upperMini.setAttribute('aria-expanded',String(!minimized))}if(!minimized)window.scrollTo({top:0,behavior:'smooth'});setTimeout(fillSearchViewport,0)};if(miniToggle)miniToggle.onclick=toggleMini;if(upperMini)upperMini.onclick=toggleMini;const main=$('main'),split=$('splitter');let resizing=false;split.onpointerdown=e=>{resizing=true;split.setPointerCapture?.(e.pointerId)};split.onpointermove=e=>{if(!resizing)return;const r=main.getBoundingClientRect(),pct=Math.max(38,Math.min(72,(e.clientX-r.left)/r.width*100));main.style.setProperty('--browse',pct+'%')};split.onpointerup=()=>resizing=false;$('swap').onclick=()=>{main.classList.toggle('playerLeft');const left=main.classList.contains('playerLeft');main.style.gridTemplateColumns=left?'1fr 7px minmax(430px,46%)':'minmax(430px,46%) 7px 1fr';const b=main.querySelector('.browse'),p=main.querySelector('.player'),sp=$('splitter');if(left){main.insertBefore(p,main.firstChild);main.insertBefore(sp,b)}else{main.insertBefore(b,main.firstChild);main.insertBefore(sp,p)}};$('wide').onclick=()=>{const wide=main.dataset.wide==='1';main.dataset.wide=wide?'0':'1';main.style.gridTemplateColumns=wide?'minmax(430px,46%) 7px 1fr':'minmax(330px,34%) 7px 1fr';$('wide').classList.toggle('active',!wide)};const qi=$('q');$('clearSearch').onclick=()=>{qi.value='';qi.focus()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;if(filter==='similar'&&current){qi.value=(current.artist||'')+' '+(current.title||'')+' similar music';search()}else if(filter==='artist'&&current){qi.value=current.artist||'';search()}});const sf=$('searchForm');sf.onsubmit=e=>{e.preventDefault();search();return false};$('go').onclick=e=>{e.preventDefault();search()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};$('next').onclick=next;$('prev').onclick=prev;$('play').onclick=()=>{if(wantPlayback)pausePlayback();else playPlayback()};$('shuffle').classList.add('active');$('shuffle').onclick=()=>{shuffle=!shuffle;$('shuffle').classList.toggle('active',shuffle)};$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('active',repeat)};$('seek').oninput=()=>{sliderPreview=true};$('seek').onblur=$('seek').onpointercancel=()=>{sliderPreview=false};$('seek').onchange=()=>{sliderPreview=false;const t=readCurrentTimeline();if(t)seekTrack(Number($('seek').value)/1000*t.duration)};const DISCOVERY_KEY='teslaYT:forYouSeen';let discoveryRequest=0;async function openForYou(){const request=++discoveryRequest;const saved=(()=>{try{return JSON.parse(localStorage.getItem(DISCOVERY_KEY)||'[]')}catch{return[]}})();const seen=new Set([...saved,...recent.slice(0,60).map(x=>x.id)]);const seed=current||recent[0]||(()=>{try{return JSON.parse(localStorage.getItem(STORE.last)||'null')}catch{return null}})();const genre=seed?(seed.artist||'')+' '+(seed.title||'').split(/[|–—-]/)[0]:(searchQuery||'popular music');const variants=[genre+' similar artists',genre+' new music '+new Date().getFullYear(),genre+' mix live',genre+' remix',genre+' similar music'];const offset=Math.floor(Date.now()/86400000)%variants.length;const queries=[...variants.slice(offset),...variants.slice(0,offset)];view='home';items=[];$('heading').textContent='Pre teba';render();showSearchStatus('Hľadám nové odporúčania…');let selected=[],ids=new Set(),fallback=[];for(let page=0;page<5&&selected.length<100;page++){const results=await Promise.allSettled(queries.map(q=>fetch(API+encodeURIComponent(q)+'&page='+page,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('search '+r.status);return r.json()})));if(request!==discoveryRequest||view!=='home')return;let added=0;const batches=results.filter(r=>r.status==='fulfilled').map(r=>(r.value.items||[]).map(map).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id)));for(let n=0;n<20;n++)for(const batch of batches){const item=batch[n];if(item&&!ids.has(item.id)){ids.add(item.id);if(seen.has(item.id))fallback.push(item);else{selected.push(item);added++}}}if(added){items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length+' odporúčaní · načítavam ďalšie…')}if(!batches.length)break}if(selected.length<100)selected.push(...fallback.slice(0,100-selected.length));if(request!==discoveryRequest||view!=='home')return;items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length?items.length+' odporúčaní · načítané':'Odporúčania teraz nie sú dostupné');if(items.length)try{localStorage.setItem(DISCOVERY_KEY,JSON.stringify([...items.map(x=>x.id),...saved].slice(0,300)))}catch{}persistSession()}
+const miniToggle=$('miniToggle');const upperMini=$('minimizePlayer');const toggleMini=()=>{const minimized=document.body.classList.toggle('miniPlayer');miniToggle.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';miniToggle.setAttribute('aria-label',minimized?'Rozbaliť prehrávač':'Minimalizovať prehrávač');if(upperMini){upperMini.textContent=minimized?'Rozbaliť ▴':'Zmenšiť ▾';upperMini.setAttribute('aria-expanded',String(!minimized))}if(!minimized)window.scrollTo({top:0,behavior:'smooth'});setTimeout(fillSearchViewport,0)};if(miniToggle)miniToggle.onclick=toggleMini;if(upperMini)upperMini.onclick=toggleMini;const main=$('main'),split=$('splitter');let resizing=false;split.onpointerdown=e=>{resizing=true;split.setPointerCapture?.(e.pointerId)};split.onpointermove=e=>{if(!resizing)return;const r=main.getBoundingClientRect(),pct=Math.max(38,Math.min(72,(e.clientX-r.left)/r.width*100));main.style.setProperty('--browse',pct+'%')};split.onpointerup=()=>resizing=false;$('swap').onclick=()=>{main.classList.toggle('playerLeft');const left=main.classList.contains('playerLeft');main.style.gridTemplateColumns=left?'1fr 7px minmax(430px,46%)':'minmax(430px,46%) 7px 1fr';const b=main.querySelector('.browse'),p=main.querySelector('.player'),sp=$('splitter');if(left){main.insertBefore(p,main.firstChild);main.insertBefore(sp,b)}else{main.insertBefore(b,main.firstChild);main.insertBefore(sp,p)}};$('wide').onclick=()=>{const wide=main.dataset.wide==='1';main.dataset.wide=wide?'0':'1';main.style.gridTemplateColumns=wide?'minmax(430px,46%) 7px 1fr':'minmax(330px,34%) 7px 1fr';$('wide').classList.toggle('active',!wide)};const qi=$('q');$('clearSearch').onclick=()=>{qi.value='';qi.focus()};document.querySelectorAll('[data-filter]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');filter=b.dataset.filter;if(filter==='similar'&&current){qi.value=(current.artist||'')+' '+(current.title||'')+' similar music';search()}else if(filter==='artist'&&current){qi.value=current.artist||'';search()}});const sf=$('searchForm');sf.onsubmit=e=>{e.preventDefault();search();return false};$('go').onclick=e=>{e.preventDefault();search()};qi.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();search()}};$('next').onclick=next;$('prev').onclick=prev;$('play').onclick=()=>{if(wantPlayback){transitionDiagnostic('app-pause');pausePlayback()}else playPlayback()};$('shuffle').classList.add('active');$('shuffle').onclick=()=>{shuffle=!shuffle;$('shuffle').classList.toggle('active',shuffle)};$('repeat').onclick=()=>{repeat=!repeat;$('repeat').classList.toggle('active',repeat)};$('seek').oninput=()=>{sliderPreview=true};$('seek').onblur=$('seek').onpointercancel=()=>{sliderPreview=false};$('seek').onchange=()=>{sliderPreview=false;const t=readCurrentTimeline();if(t)seekTrack(Number($('seek').value)/1000*t.duration)};const DISCOVERY_KEY='teslaYT:forYouSeen';let discoveryRequest=0;async function openForYou(){const request=++discoveryRequest;const saved=(()=>{try{return JSON.parse(localStorage.getItem(DISCOVERY_KEY)||'[]')}catch{return[]}})();const seen=new Set([...saved,...recent.slice(0,60).map(x=>x.id)]);const seed=current||recent[0]||(()=>{try{return JSON.parse(localStorage.getItem(STORE.last)||'null')}catch{return null}})();const genre=seed?(seed.artist||'')+' '+(seed.title||'').split(/[|–—-]/)[0]:(searchQuery||'popular music');const variants=[genre+' similar artists',genre+' new music '+new Date().getFullYear(),genre+' mix live',genre+' remix',genre+' similar music'];const offset=Math.floor(Date.now()/86400000)%variants.length;const queries=[...variants.slice(offset),...variants.slice(0,offset)];view='home';items=[];$('heading').textContent='Pre teba';render();showSearchStatus('Hľadám nové odporúčania…');let selected=[],ids=new Set(),fallback=[];for(let page=0;page<5&&selected.length<100;page++){const results=await Promise.allSettled(queries.map(q=>fetch(API+encodeURIComponent(q)+'&page='+page,{cache:'no-store'}).then(r=>{if(!r.ok)throw Error('search '+r.status);return r.json()})));if(request!==discoveryRequest||view!=='home')return;let added=0;const batches=results.filter(r=>r.status==='fulfilled').map(r=>(r.value.items||[]).map(map).filter(x=>/^[A-Za-z0-9_-]{11}$/.test(x.id)));for(let n=0;n<20;n++)for(const batch of batches){const item=batch[n];if(item&&!ids.has(item.id)){ids.add(item.id);if(seen.has(item.id))fallback.push(item);else{selected.push(item);added++}}}if(added){items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length+' odporúčaní · načítavam ďalšie…')}if(!batches.length)break}if(selected.length<100)selected.push(...fallback.slice(0,100-selected.length));if(request!==discoveryRequest||view!=='home')return;items=selected.slice(0,100);queue=[...items];render();showSearchStatus(items.length?items.length+' odporúčaní · načítané':'Odporúčania teraz nie sú dostupné');if(items.length)try{localStorage.setItem(DISCOVERY_KEY,JSON.stringify([...items.map(x=>x.id),...saved].slice(0,300)))}catch{}persistSession()}
 
 let homeDiscovery=null;
 function ensureHomeDiscovery(){
