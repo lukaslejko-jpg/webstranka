@@ -1,5 +1,7 @@
 # Tesla Music: neúspešná skúška V3 a záznam udalostí z klienta
 
+> **Aktualizácia 10. 12. 2026 napoludnie:** vlastník hlási aj nefunkčné pozadie a prechody na iPhone, otvorenom priamo v Safari na pôvodnej adrese. [Nový nezávislý audit](music-iphone-transition-regression-20261210.md) potvrdzuje doručené verzie, oddeľuje fyzický FAIL od simulácií a vyradil nepodloženú zmenu playlist API argumentov. Produkcia je stále `92d676d`; nový playback zásah sa nenasadil. Žiadny iPhone ani Tesla PASS sa nevyvodzuje z nezmenených súborov.
+
 ## Aktuálny stav po nasadení diagnostiky
 
 **Od 10. 12. 2026 09:04:31 CET je na pôvodnej produkcii dočasná diagnostika, commit `92d676df551ba9d4a13a7443fe3e0874b7493460`. Prehrávacia logika sa týmto krokom nemení a problém nie je označený za opravený.** [PR #7](https://github.com/lukaslejko-jpg/webstranka/pull/7). Doručenie správnych súborov bolo potvrdené o 09:05:09 CET. Samotný záznam z používateľovej Tesly zatiaľ chýba.

@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="sk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>QA – YouTube loadPlaylist API</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17212b; background: #f2f5f8; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 240px; padding: 18px; }
+    main { max-width: 1000px; margin: 0 auto; }
+    h1 { font-size: 1.65rem; margin: 0 0 14px; }
+    h2 { font-size: 1.2rem; margin: 0 0 12px; }
+    p { line-height: 1.5; }
+    .banner { border: 2px solid #9a5c00; border-radius: 8px; background: #fff3d4; padding: 14px; }
+    .panel { margin-top: 18px; padding: 16px; border: 1px solid #c7d2df; border-radius: 8px; background: white; }
+    label { display: block; font-weight: 650; margin-bottom: 8px; }
+    textarea { display: block; width: 100%; padding: 10px; font: 1rem ui-monospace, monospace; border: 1px solid #708198; border-radius: 4px; }
+    .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    button { font: inherit; font-weight: 650; padding: 12px 16px; min-height: 46px; cursor: pointer; border: 1px solid #234f7a; border-radius: 5px; background: #e8f1fc; color: #163d62; }
+    button:disabled { cursor: wait; opacity: .55; }
+    button:focus-visible, textarea:focus-visible, a:focus-visible { outline: 3px solid #177dcb; outline-offset: 3px; }
+    .player-wrap { position: relative; width: 100%; max-width: 760px; min-width: 200px; min-height: 270px; aspect-ratio: 16 / 9; margin: 18px auto 0; background: #101010; }
+    #player { position: absolute; inset: 0; display: block; width: 100%; height: 100%; min-width: 200px; min-height: 270px; border: 0; }
+    #status { font-weight: 650; }
+    pre { margin: 0; padding: 12px; overflow-wrap: anywhere; white-space: pre-wrap; font: .9rem/1.5 ui-monospace, monospace; background: #f0f3f7; border-radius: 4px; }
+    code { overflow-wrap: anywhere; }
+    .call { display: block; margin-top: 10px; }
+    a { color: #17528d; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>QA – tvar volania YouTube loadPlaylist</h1>
+  <div class="banner">
+    <strong>Toto je samostatná skúška API. Nie je to oprava ani test prehrávania na pozadí.</strong>
+    <p>Jeden viditeľný YouTube prehrávač porovná dva tvary volania nad rovnakými videami. Výsledok nepotvrdzuje prehrávanie v minimalizovanej Tesle ani na uzamknutom iPhone.</p>
+  </div>
+
+  <section class="panel" aria-labelledby="controls-title">
+    <h2 id="controls-title">Porovnanie volaní</h2>
+    <label for="video-ids">ID videí v rovnakom poradí (oddeľte čiarkou alebo novým riadkom)</label>
+    <textarea id="video-ids" rows="3" spellcheck="false" autocapitalize="off" autocomplete="off">M7lc1UVf-VE
+jNQXAC9IVRw
+aqz-KE-bpKQ</textarea>
+    <div class="buttons">
+      <button id="original-call" type="button" disabled>Pôvodné volanie</button>
+      <button id="documented-call" type="button" disabled>Dokumentované volanie</button>
+      <button id="refresh-state" type="button" disabled>Obnoviť stav</button>
+    </div>
+    <code class="call">Pôvodné: loadPlaylist({playlist: ids, index: 0, startSeconds: 0, suggestedQuality: 'default'})</code>
+    <code class="call">Dokumentované: loadPlaylist(ids, 0, 0)</code>
+    <p>Každé kliknutie vykoná jedno <code>loadPlaylist</code> a následne <code>setLoop(true)</code>, rovnako ako mobilná vetva aplikácie. Prehrávanie potom ovládajte iba cez viditeľné ovládanie YouTube.</p>
+    <p>Pre čisté porovnanie obnovte túto stránku pred každým variantom a ponechajte rovnaké ID. Počkajte na udalosť prehrávača alebo stlačte „Obnoviť stav“. Stránka stav pravidelne nesleduje a volania neopakuje.</p>
+    <p id="status" role="status">Načítava sa verejné YouTube iframe API. Prehrávanie sa pri otvorení stránky nespúšťa.</p>
+  </section>
+
+  <div class="player-wrap" aria-label="Viditeľný YouTube prehrávač">
+    <div id="player"></div>
+  </div>
+
+  <section class="panel" aria-labelledby="snapshot-title">
+    <h2 id="snapshot-title">Posledný odčítaný stav</h2>
+    <p>Hodnoty sú odčítané pri udalosti alebo ručne. Čas a dĺžka sú v sekundách; časové značky sú v UTC. Udalosť a aktuálna hodnota API sa môžu dočasne líšiť.</p>
+    <pre id="snapshot">Čaká sa na pripravenosť prehrávača.</pre>
+  </section>
+
+  <section class="panel" aria-labelledby="events-title">
+    <h2 id="events-title">Udalosti a volania (posledných 100)</h2>
+    <pre id="events">Zatiaľ bez udalosti.</pre>
+  </section>
+
+  <p>Referencia: <a href="https://developers.google.com/youtube/iframe_api_reference#loadPlaylist" target="_blank" rel="noopener noreferrer">verejné YouTube IFrame Player API – loadPlaylist</a>. Táto stránka nečíta ani nezapisuje údaje aplikácie.</p>
+</main>
+<script>
+(() => {
+  'use strict';
+
+  const elements = {
+    ids: document.getElementById('video-ids'),
+    original: document.getElementById('original-call'),
+    documented: document.getElementById('documented-call'),
+    refresh: document.getElementById('refresh-state'),
+    status: document.getElementById('status'),
+    snapshot: document.getElementById('snapshot'),
+    events: document.getElementById('events')
+  };
+  const states = { '-1': 'UNSTARTED', 0: 'ENDED', 1: 'PLAYING', 2: 'PAUSED', 3: 'BUFFERING', 5: 'CUED' };
+  const history = [];
+  let player = null;
+  let ready = false;
+  let requestedIDs = [];
+  let requestedCall = null;
+  let callNumber = 0;
+  let lastStateChange = null;
+  let lastError = null;
+  let autoplayBlocked = { count: 0, lastAt: null };
+  let loopRequest = null;
+
+  function read(method, transform) {
+    if (!player || typeof player[method] !== 'function') return { unavailable: method };
+    try {
+      const value = player[method]();
+      return transform ? transform(value) : (value === undefined ? null : value);
+    } catch (error) {
+      return { getterError: String(error.message || error) };
+    }
+  }
+
+  function snapshot(reason) {
+    const state = read('getPlayerState');
+    const data = {
+      atUTC: new Date().toISOString(),
+      reason,
+      callNumber,
+      requestedCall,
+      requestedIDs: requestedIDs.slice(),
+      setLoop: loopRequest,
+      getPlaylist: read('getPlaylist'),
+      getPlaylistIndex: read('getPlaylistIndex'),
+      'getVideoData.video_id': read('getVideoData', value => value && value.video_id ? value.video_id : null),
+      getPlayerState: { value: state, name: states[state] || 'UNKNOWN' },
+      getCurrentTime: read('getCurrentTime'),
+      getDuration: read('getDuration'),
+      onStateChange: lastStateChange,
+      onError: lastError,
+      onAutoplayBlocked: { count: autoplayBlocked.count, lastAt: autoplayBlocked.lastAt }
+    };
+    elements.snapshot.textContent = JSON.stringify(data, null, 2);
+    return data;
+  }
+
+  function record(event, detail) {
+    const entry = { event, detail: detail === undefined ? null : detail, snapshot: snapshot(event) };
+    history.push(entry);
+    if (history.length > 100) history.shift();
+    elements.events.textContent = history.map(item => JSON.stringify(item)).join('\n\n');
+  }
+
+  function load(mode) {
+    if (!ready) return;
+    const ids = elements.ids.value.split(/[\s,]+/).filter(Boolean);
+    if (!ids.length || ids.length > 20 || ids.some(id => !/^[A-Za-z0-9_-]{11}$/.test(id))) {
+      elements.status.textContent = 'Zadajte 1 až 20 platne formátovaných ID videí (každé má 11 znakov). Dostupnosť videí overí YouTube.';
+      record('inputValidation', { accepted: false });
+      return;
+    }
+
+    requestedIDs = ids.slice();
+    requestedCall = mode;
+    callNumber += 1;
+    lastStateChange = null;
+    lastError = null;
+    autoplayBlocked = { count: 0, lastAt: null };
+    loopRequest = null;
+    record('loadPlaylist:requested', {
+      mode,
+      args: mode === 'original-object'
+        ? [{ playlist: ids, index: 0, startSeconds: 0, suggestedQuality: 'default' }]
+        : [ids, 0, 0]
+    });
+
+    try {
+      if (mode === 'original-object') {
+        player.loadPlaylist({ playlist: ids, index: 0, startSeconds: 0, suggestedQuality: 'default' });
+      } else {
+        player.loadPlaylist(ids, 0, 0);
+      }
+    } catch (error) {
+      lastError = { source: 'loadPlaylist', message: String(error.message || error), atUTC: new Date().toISOString() };
+      elements.status.textContent = 'Volanie loadPlaylist vyhodilo chybu; podrobnosti sú v zázname. Volanie sa neopakuje.';
+      record('loadPlaylist:threw', lastError);
+      return;
+    }
+
+    try {
+      player.setLoop(true);
+      loopRequest = { value: true, sent: true };
+    } catch (error) {
+      loopRequest = { value: true, sent: false, error: String(error.message || error) };
+    }
+    elements.status.textContent = 'Volanie bolo odoslané. Skutočný výsledok ukazujú údaje API a udalosti nižšie.';
+    record('loadPlaylist:returned', { synchronousReturnOnly: true });
+  }
+
+  elements.original.addEventListener('click', () => load('original-object'));
+  elements.documented.addEventListener('click', () => load('documented-positional'));
+  elements.refresh.addEventListener('click', () => record('manualRefresh'));
+
+  window.onYouTubeIframeAPIReady = function () {
+    player = new YT.Player('player', {
+      width: 760,
+      height: 428,
+      playerVars: { autoplay: 0, controls: 1, playsinline: 1, rel: 0, origin: window.location.origin },
+      events: {
+        onReady(event) {
+          player = event.target;
+          ready = true;
+          player.getIframe().title = 'YouTube – porovnanie loadPlaylist API';
+          elements.original.disabled = false;
+          elements.documented.disabled = false;
+          elements.refresh.disabled = false;
+          elements.status.textContent = 'Prehrávač je pripravený. Vyberte jeden tvar volania.';
+          record('onReady');
+        },
+        onStateChange(event) {
+          lastStateChange = { value: event.data, name: states[event.data] || 'UNKNOWN', atUTC: new Date().toISOString() };
+          record('onStateChange', lastStateChange);
+        },
+        onError(event) {
+          lastError = { source: 'onError', code: event.data, atUTC: new Date().toISOString() };
+          elements.status.textContent = 'YouTube ohlásil chybu ' + event.data + '. Podrobnosti sú v zázname.';
+          record('onError', lastError);
+        },
+        onAutoplayBlocked() {
+          autoplayBlocked = { count: autoplayBlocked.count + 1, lastAt: new Date().toISOString() };
+          elements.status.textContent = 'API ohlásilo onAutoplayBlocked. Stránka sa nepokúša blokovanie obísť.';
+          record('onAutoplayBlocked');
+        },
+        onApiChange() { record('onApiChange'); }
+      }
+    });
+  };
+
+  const apiScript = document.createElement('script');
+  apiScript.src = 'https://www.youtube.com/iframe_api';
+  apiScript.async = true;
+  apiScript.addEventListener('error', () => {
+    elements.status.textContent = 'YouTube iframe API sa nepodarilo načítať. V tomto stave nie je možné porovnať volania.';
+    record('iframeApiScript:error');
+  });
+  document.head.appendChild(apiScript);
+})();
+</script>
+</body>
+</html>

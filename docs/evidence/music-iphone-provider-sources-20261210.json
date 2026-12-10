@@ -1,0 +1,54 @@
+[
+  {
+    "file": "widgetapi.js",
+    "url": "https://www.youtube.com/s/player/98ec7f09/www-widgetapi.vflset/www-widgetapi.js",
+    "status": 200,
+    "bytes": 27034,
+    "sha256": "ad1714e02376aa1c14749cbe9a6bf9a2cdb995fd7d976f25554e65c64bf7b927",
+    "contentType": "text/javascript",
+    "retrievedUTC": "2026-12-10T11:08:53.421207+00:00"
+  },
+  {
+    "file": "iframe-reference.html",
+    "url": "https://developers.google.com/youtube/iframe_api_reference",
+    "status": 200,
+    "bytes": 274132,
+    "sha256": "777e4a6380a17bdbf0a6a1babcccbe9219934d6433de742b8ebefd2e391fa7b5",
+    "contentType": "text/html; charset=utf-8",
+    "retrievedUTC": "2026-12-10T11:08:55.353124+00:00"
+  },
+  {
+    "file": "embed-shell.js",
+    "url": "https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.qXw7S3hMo8I.es5.O/am=AAAAAEAAADg/d=1/excm=base,root/rs=AGKMywElRd5QdDexNNZaUPaNOP1JQCyicQ/m=root,base",
+    "status": 200,
+    "bytes": 565332,
+    "sha256": "55eace5000591ede10cd56841c2d15156f074850dd7807d3280c38d7010a11a8",
+    "contentType": "text/javascript; charset=UTF-8",
+    "retrievedUTC": "2026-12-10T11:09:13.718296+00:00"
+  },
+  {
+    "file": "player-base.js",
+    "url": "https://www.youtube.com/s/player/b6fad11a/player_embed_tcl.vflset/en_US/base.js",
+    "status": 200,
+    "bytes": 2279701,
+    "sha256": "1a0a1e726e47ae2e51955dedf165203e6ea15e0e1abd9d91eaf60905004acdea",
+    "contentType": "text/javascript",
+    "retrievedUTC": "2026-12-10T11:09:13.806520+00:00"
+  },
+  {
+    "file": "iphone-embed-shell.js",
+    "url": "https://www.youtube.com/s/_/ytembeds/_/js/k=ytembeds.base.en_US.UQ4AJlXS6ek.2021.O/am=AAAAAEAAADg/d=1/excm=base,root/rs=AGKMywGvsctcOUjd_jZLVwoiCvu55yik7g/m=root,base",
+    "status": 200,
+    "bytes": 478770,
+    "sha256": "6ba0cf196ace4ecc09cdb2ad041fb0e4f31e5a8b615df168dbda2f3b642d0188",
+    "retrievedUTC": "2026-12-10T11:11:15.968157+00:00"
+  },
+  {
+    "file": "iphone-player-base.js",
+    "url": "https://www.youtube.com/s/player/98ec7f09/player_embed_es6_tcl.vflset/en_US/base.js",
+    "status": 200,
+    "bytes": 1986680,
+    "sha256": "76d60533f00249eea8a531ed01975388cba1c3bbaec82cc15fc66d2ed757b9c1",
+    "retrievedUTC": "2026-12-10T11:11:16.039144+00:00"
+  }
+]

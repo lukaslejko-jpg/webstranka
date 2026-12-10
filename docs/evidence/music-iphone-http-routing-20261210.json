@@ -1,0 +1,299 @@
+{
+  "checkedAtUTC": "2026-12-10T11:01:25.601427+00:00",
+  "source": "Synthetic public HTTP checks; not the owner iPhone/browser session",
+  "responses": [
+    {
+      "name": "iphone_root",
+      "path": "/",
+      "syntheticUA": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expectedSource": "longplay-youtube-overlay/public/stabilna/index.html",
+      "expectedHashes": {
+        "92d676d": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "88a67b6": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "fb8d0762": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": true,
+        "fb8d0762": true
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:16 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1"
+      ]
+    },
+    {
+      "name": "iphone_index",
+      "path": "/index.html",
+      "syntheticUA": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/index.html",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expectedSource": "longplay-youtube-overlay/public/stabilna/index.html",
+      "expectedHashes": {
+        "92d676d": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "88a67b6": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "fb8d0762": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": true,
+        "fb8d0762": true
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:16 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1"
+      ]
+    },
+    {
+      "name": "iphone_diag_off",
+      "path": "/?teslaDiag=0",
+      "syntheticUA": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/?teslaDiag=0",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expectedSource": "longplay-youtube-overlay/public/stabilna/index.html",
+      "expectedHashes": {
+        "92d676d": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "88a67b6": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "fb8d0762": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": true,
+        "fb8d0762": true
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:16 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1"
+      ]
+    },
+    {
+      "name": "iphone_end_on",
+      "path": "/?teslaEndFix=1",
+      "syntheticUA": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/?teslaEndFix=1",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expectedSource": "longplay-youtube-overlay/public/stabilna/index.html",
+      "expectedHashes": {
+        "92d676d": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "88a67b6": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "fb8d0762": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": true,
+        "fb8d0762": true
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:16 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1"
+      ]
+    },
+    {
+      "name": "desktop_mobile_override",
+      "path": "/?mobile=1",
+      "syntheticUA": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/?mobile=1",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expectedSource": "longplay-youtube-overlay/public/stabilna/index.html",
+      "expectedHashes": {
+        "92d676d": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "88a67b6": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "fb8d0762": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": true,
+        "fb8d0762": true
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:21 GMT",
+        "Cache-Control": "private, no-cache",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1"
+      ]
+    },
+    {
+      "name": "iphone_mobile_off",
+      "path": "/?mobile=0",
+      "syntheticUA": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/?mobile=0",
+      "status": 200,
+      "bytes": 15345,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expectedSource": "longplay-youtube-overlay/public/index.html",
+      "expectedHashes": {
+        "92d676d": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+        "88a67b6": "48849a12abbe9c837da7b167780a44ef32c3a9c7f10dcc921fd3f8f7718c125c",
+        "fb8d0762": "6467bb1951cd2e80ad2dcfd66bc7f2ed8517c73bad6d54553ab7cdc46ad91738"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": false,
+        "fb8d0762": false
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:21 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"3bf1-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/tesla-app.js?v=diagnostic-20261210-1"
+      ]
+    },
+    {
+      "name": "desktop_mode_root",
+      "path": "/",
+      "syntheticUA": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/",
+      "status": 200,
+      "bytes": 15345,
+      "sha256": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+      "expectedSource": "longplay-youtube-overlay/public/index.html",
+      "expectedHashes": {
+        "92d676d": "63e486759d56d4cad892406d041885312c3f4c982c7403c3e9d1c2be2c3623cd",
+        "88a67b6": "48849a12abbe9c837da7b167780a44ef32c3a9c7f10dcc921fd3f8f7718c125c",
+        "fb8d0762": "6467bb1951cd2e80ad2dcfd66bc7f2ed8517c73bad6d54553ab7cdc46ad91738"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": false,
+        "fb8d0762": false
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:21 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"3bf1-1a25efb24d8\"",
+        "Vary": "User-Agent,Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/tesla-app.js?v=diagnostic-20261210-1"
+      ]
+    },
+    {
+      "name": "phone_direct",
+      "path": "/stabilna/",
+      "syntheticUA": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/stabilna/",
+      "status": 200,
+      "bytes": 16590,
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+      "expectedSource": "longplay-youtube-overlay/public/stabilna/index.html",
+      "expectedHashes": {
+        "92d676d": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "88a67b6": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1",
+        "fb8d0762": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": true,
+        "fb8d0762": true
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:21 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"40ce-1a25efb24d8\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/html; charset=utf-8"
+      },
+      "scriptSrcs": [
+        "https://www.youtube.com/iframe_api",
+        "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1"
+      ]
+    },
+    {
+      "name": "phone_script",
+      "path": "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1",
+      "syntheticUA": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1",
+      "finalUrl": "https://music-tesla-bottom8.onrender.com/stabilna/tesla-app.js?v=bottom8-queue-20261208-1",
+      "status": 200,
+      "bytes": 39540,
+      "sha256": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+      "expectedSource": "longplay-youtube-overlay/public/stabilna/tesla-app.js",
+      "expectedHashes": {
+        "92d676d": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+        "88a67b6": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad",
+        "fb8d0762": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad"
+      },
+      "matches": {
+        "92d676d": true,
+        "88a67b6": true,
+        "fb8d0762": true
+      },
+      "headers": {
+        "Date": "Thu, 10 Dec 2026 11:01:25 GMT",
+        "Cache-Control": "public, max-age=0",
+        "ETag": "W/\"9a74-1a25efb24d8\"",
+        "Vary": "Accept-Encoding",
+        "Last-Modified": "Thu, 10 Dec 2026 08:04:07 GMT",
+        "Age": null,
+        "Content-Type": "text/javascript; charset=utf-8"
+      }
+    }
+  ]
+}

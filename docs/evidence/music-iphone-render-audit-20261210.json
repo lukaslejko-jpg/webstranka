@@ -1,0 +1,324 @@
+{
+  "source": "Independent read-only verification for the new reported iPhone regression; no deploy or playback commands",
+  "checkedOn": "2026-12-10",
+  "timezone": "Europe/Bratislava",
+  "service": {
+    "id": "srv-dbia7fvlk1mc73fnlf1g",
+    "branch": "fix/music-bottom8-viewport-edge-20261030",
+    "autoDeploy": "no",
+    "autoDeployTrigger": "off",
+    "url": "https://music-tesla-bottom8.onrender.com",
+    "plan": "free",
+    "buildCommand": "cd longplay-youtube-overlay && npm install",
+    "startCommand": "cd longplay-youtube-overlay && npm start"
+  },
+  "deploys": [
+    {
+      "commit": {
+        "createdAt": "2026-12-10T07:58:14Z",
+        "id": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+        "message": "Record Tesla V3 failure and add temporary passive transition diagnostics"
+      },
+      "createdAt": "2026-12-10T08:03:59.865041Z",
+      "finishedAt": "2026-12-10T08:04:31.051875Z",
+      "id": "dep-dcd5prtbedkc73e50ul0",
+      "startedAt": "2026-12-10T08:03:59.840928Z",
+      "status": "live",
+      "trigger": "api",
+      "updatedAt": "2026-12-10T10:05:00.348022Z"
+    },
+    {
+      "commit": {
+        "createdAt": "2026-12-09T19:50:29Z",
+        "id": "88a67b61990e3b321aa4786bbe8ac2d139e249dc",
+        "message": "Restore isolated Tesla legacy end-window handoff timing from 3e2a7655"
+      },
+      "createdAt": "2026-12-09T19:54:25.286272Z",
+      "finishedAt": "2026-12-09T19:54:48.838901Z",
+      "id": "dep-dccr3sflot8c73a0dfm0",
+      "startedAt": "2026-12-09T19:54:25.256864Z",
+      "status": "deactivated",
+      "trigger": "api",
+      "updatedAt": "2026-12-10T08:04:31.0509Z"
+    },
+    {
+      "commit": {
+        "createdAt": "2026-12-09T19:21:20Z",
+        "id": "11c230d27816080b01158d25e065634a47e3c464",
+        "message": "Enable isolated end-transition addon by default in Tesla for owner-authorized production trial"
+      },
+      "createdAt": "2026-12-09T19:22:44.839806Z",
+      "finishedAt": "2026-12-09T19:23:12.310816Z",
+      "id": "dep-dccql15g1s2s73fgsq60",
+      "startedAt": "2026-12-09T19:22:44.813496Z",
+      "status": "deactivated",
+      "trigger": "api",
+      "updatedAt": "2026-12-09T19:54:48.838116Z"
+    }
+  ],
+  "parserWarnings": {
+    "startUTC": "2026-12-10T09:45:00Z",
+    "endUTC": "2026-12-10T11:00:05.426030355Z",
+    "finalHasMore": false,
+    "total": 196,
+    "countByMessage": {
+      "[YOUTUBEJS][Parser]: ParsingError: Type mismatch, got DecoratedAvatarView expected AvatarView.": 196
+    },
+    "firstUTC": "2026-12-10T10:06:02.287141345Z",
+    "lastUTC": "2026-12-10T10:27:04.686969374Z"
+  },
+  "processStart": {
+    "windowUTC": [
+      "2026-12-10T10:04:50Z",
+      "2026-12-10T10:05:30Z"
+    ],
+    "hasMore": false,
+    "logs": [
+      {
+        "timestamp": "2026-12-10T10:05:08.279791534Z",
+        "message": "==> Running 'cd longplay-youtube-overlay && npm start'"
+      },
+      {
+        "timestamp": "2026-12-10T10:05:09.793612383Z",
+        "message": ""
+      },
+      {
+        "timestamp": "2026-12-10T10:05:09.793647184Z",
+        "message": "> start"
+      },
+      {
+        "timestamp": "2026-12-10T10:05:09.793652544Z",
+        "message": "> node server.js"
+      },
+      {
+        "timestamp": "2026-12-10T10:05:09.793655774Z",
+        "message": ""
+      },
+      {
+        "timestamp": "2026-12-10T10:05:26.37762928Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      }
+    ],
+    "limits": [
+      "A process start without a new deploy is observed; no definitive reason is returned by these logs."
+    ]
+  },
+  "requestLogs": {
+    "count": 0,
+    "hasMore": false,
+    "endUTC": "2026-12-10T11:00:05.300859568Z"
+  },
+  "dependencyEvidence": {
+    "youtubei": "18.3.0",
+    "samePackageManifestAt": [
+      "3e2a7655",
+      "fb8d0762",
+      "88a67b6",
+      "92d676d"
+    ],
+    "overlayLockfilePresent": false,
+    "expressRange": "^5.1.0",
+    "ytSearchRange": "^2.13.1",
+    "limits": [
+      "No overlay lockfile exists, but the directly observed parser version is the exact pinned youtubei.js version. No dependency upgrade is established."
+    ]
+  },
+  "limits": [
+    "HTTP routing checks use synthetic UA, not the owner's physical iPhone or actual URL.",
+    "Unchanged served mobile bytes are evidence of content identity only, not a physical playback PASS.",
+    "Search/backend problems may reduce queue contents; they do not prove why an already queued native iframe transition or background playback fails.",
+    "Five-minute resource metrics do not show memory exhaustion; they cannot rule out every short transient or client suspension."
+  ],
+  "diagnostic": {
+    "startUTC": "2026-12-10T08:04:31Z",
+    "endUTC": "2026-12-10T10:59:28.907591747Z",
+    "hasMore": false,
+    "limits": [
+      "The known synthetic nonce is the prior synthetic HTTP test, not a physical device.",
+      "The unassigned nonce remains an unassigned desktop-classified boot only.",
+      "The stable iPhone HTML does not load the temporary main diagnostic collector; absent diagnostics do not disprove the reported phone failure."
+    ],
+    "batches": 2,
+    "evidence": "One known synthetic report and one unassigned boot-only page; no correlated owner transition. Nonces omitted here."
+  },
+  "focusedAppLog": {
+    "startUTC": "2026-12-10T09:45:00Z",
+    "endUTC": "2026-12-10T11:00:27.392832829Z",
+    "hasMore": false,
+    "logs": [
+      {
+        "timestamp": "2026-12-10T09:45:09.989148734Z",
+        "message": "youtubei_provider_unavailable All promises were rejected"
+      },
+      {
+        "timestamp": "2026-12-10T09:45:20.39031219Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":0,\"elapsedMs\":36796}"
+      },
+      {
+        "timestamp": "2026-12-10T09:45:20.590409415Z",
+        "message": "music_smoke_test {\"query\":\"[redacted]\",\"status\":200,\"count\":0,\"elapsedMs\":51291,\"pass\":false}"
+      },
+      {
+        "timestamp": "2026-12-10T09:45:34.596144949Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T09:45:35.092926903Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":20,\"elapsedMs\":496}"
+      },
+      {
+        "timestamp": "2026-12-10T09:45:35.097470052Z",
+        "message": "music_smoke_test {\"query\":\"[redacted]\",\"status\":200,\"count\":20,\"elapsedMs\":14507,\"pass\":true}"
+      },
+      {
+        "timestamp": "2026-12-10T10:05:26.37762928Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:05:52.88721687Z",
+        "message": "youtubei_provider_unavailable All promises were rejected"
+      },
+      {
+        "timestamp": "2026-12-10T10:06:12.049041106Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":25,\"elapsedMs\":45670}"
+      },
+      {
+        "timestamp": "2026-12-10T10:06:12.054014933Z",
+        "message": "music_smoke_test {\"query\":\"[redacted]\",\"status\":200,\"count\":25,\"elapsedMs\":60065,\"pass\":true}"
+      },
+      {
+        "timestamp": "2026-12-10T10:06:20.857467116Z",
+        "message": "music_smoke_test {\"query\":\"[redacted]\",\"status\":200,\"count\":25,\"elapsedMs\":8804,\"pass\":true}"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:29.568532772Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:29.579747385Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:29.582822618Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:29.585249185Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:29.675767643Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:40.084149606Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":0,\"elapsedMs\":10504}"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:40.084832602Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":0,\"elapsedMs\":10516}"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:40.085358304Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":0,\"elapsedMs\":10500}"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:40.085719603Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":0,\"elapsedMs\":10410}"
+      },
+      {
+        "timestamp": "2026-12-10T10:26:40.086010069Z",
+        "message": "youtube_search_response {\"page\":0,\"count\":0,\"elapsedMs\":10503}"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:00.178234579Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:00.181924405Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:00.182950209Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:00.273606188Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:00.275057682Z",
+        "message": "reference_search_unavailable upstream_timeout"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:08.784155239Z",
+        "message": "youtube_search_response {\"page\":1,\"count\":0,\"elapsedMs\":8602}"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:13.87603539Z",
+        "message": "youtube_search_response {\"page\":1,\"count\":4,\"elapsedMs\":13602}"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:13.877027103Z",
+        "message": "youtube_search_response {\"page\":1,\"count\":0,\"elapsedMs\":13694}"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:13.877242578Z",
+        "message": "youtube_search_response {\"page\":1,\"count\":0,\"elapsedMs\":13699}"
+      },
+      {
+        "timestamp": "2026-12-10T10:27:14.273820534Z",
+        "message": "youtube_search_response {\"page\":1,\"count\":0,\"elapsedMs\":13998}"
+      }
+    ]
+  },
+  "metricRangeUTC": {
+    "start": "2026-12-10T09:45:00Z",
+    "end": "2026-12-10T11:00:00Z"
+  },
+  "metrics": [
+    {
+      "type": "cpu_usage",
+      "samples": 12,
+      "min": 0.00013017333,
+      "max": 0.033384927,
+      "units": [
+        "cpu"
+      ]
+    },
+    {
+      "type": "cpu_limit",
+      "samples": 14,
+      "min": 0.15,
+      "max": 0.15,
+      "units": [
+        "cpu"
+      ]
+    },
+    {
+      "type": "memory_usage",
+      "samples": 14,
+      "min": 69267460,
+      "max": 168329220,
+      "units": [
+        "bytes"
+      ]
+    },
+    {
+      "type": "memory_limit",
+      "samples": 14,
+      "min": 536870900,
+      "max": 536870900,
+      "units": [
+        "bytes"
+      ]
+    },
+    {
+      "type": "instance_count",
+      "samples": 0,
+      "min": null,
+      "max": null,
+      "units": []
+    }
+  ]
+}

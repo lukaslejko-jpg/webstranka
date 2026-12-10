@@ -1,0 +1,252 @@
+{
+  "kind": "Exact retrieved provider normalizer experiment; no media playback",
+  "conclusion": "playlist object property is retained. Positional forms converge on the same playlist/index/startSeconds. Fourth legacy quality argument retains the field; documentation says quality hint is ignored.",
+  "rows": [
+    {
+      "variant": "desktop-es5",
+      "input": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 0,
+        "startSeconds": 0,
+        "suggestedQuality": "default"
+      },
+      "objectResult": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "suggestedQuality": "default"
+      },
+      "positional4Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "suggestedQuality": "default"
+      },
+      "positional3Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ]
+      },
+      "equalIncludingLegacyQuality": true,
+      "equalDocumentedFields": true
+    },
+    {
+      "variant": "desktop-es5",
+      "input": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1,
+        "startSeconds": 0,
+        "suggestedQuality": "default"
+      },
+      "objectResult": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1,
+        "suggestedQuality": "default"
+      },
+      "positional4Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1,
+        "suggestedQuality": "default"
+      },
+      "positional3Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1
+      },
+      "equalIncludingLegacyQuality": true,
+      "equalDocumentedFields": true
+    },
+    {
+      "variant": "desktop-es5",
+      "input": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5,
+        "suggestedQuality": "default"
+      },
+      "objectResult": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5,
+        "suggestedQuality": "default"
+      },
+      "positional4Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5,
+        "suggestedQuality": "default"
+      },
+      "positional3Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5
+      },
+      "equalIncludingLegacyQuality": true,
+      "equalDocumentedFields": true
+    },
+    {
+      "variant": "iphone-tesla-es6",
+      "input": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 0,
+        "startSeconds": 0,
+        "suggestedQuality": "default"
+      },
+      "objectResult": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "suggestedQuality": "default"
+      },
+      "positional4Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "suggestedQuality": "default"
+      },
+      "positional3Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ]
+      },
+      "equalIncludingLegacyQuality": true,
+      "equalDocumentedFields": true
+    },
+    {
+      "variant": "iphone-tesla-es6",
+      "input": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1,
+        "startSeconds": 0,
+        "suggestedQuality": "default"
+      },
+      "objectResult": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1,
+        "suggestedQuality": "default"
+      },
+      "positional4Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1,
+        "suggestedQuality": "default"
+      },
+      "positional3Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 1
+      },
+      "equalIncludingLegacyQuality": true,
+      "equalDocumentedFields": true
+    },
+    {
+      "variant": "iphone-tesla-es6",
+      "input": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5,
+        "suggestedQuality": "default"
+      },
+      "objectResult": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5,
+        "suggestedQuality": "default"
+      },
+      "positional4Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5,
+        "suggestedQuality": "default"
+      },
+      "positional3Result": {
+        "playlist": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 2,
+        "startSeconds": 12.5
+      },
+      "equalIncludingLegacyQuality": true,
+      "equalDocumentedFields": true
+    }
+  ]
+}

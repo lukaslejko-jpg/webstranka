@@ -1,0 +1,570 @@
+{
+  "kind": "VM simulation, not physical-device evidence",
+  "sources": [
+    {
+      "file": "longplay-youtube-overlay/public/stabilna/index.html",
+      "sha256": "e2f05995db98c728b08a879564a703ee3f159cb8fb26c485dcca625a6ede1fe1"
+    },
+    {
+      "file": "longplay-youtube-overlay/public/stabilna/tesla-app.js",
+      "sha256": "8c2b451006137193036493569b6a86601a3b664849377ee2ed471ef952a1bfad"
+    }
+  ],
+  "conclusion": "The actual inline HTML bridge preserves the saved A/B/C queue for both v1 and v2 inputs and redirects mobile session writes to the archive. Queue loss in the JS-only negative control does not establish a production bug.",
+  "probeLimitations": [
+    "No browser, actual YouTube iframe, audio, mobile suspension, or physical iPhone/Tesla was tested.",
+    "Provider state and getPlaylist results are injected; fetch responses remain pending.",
+    "The harness accepts the existing playlist object form; it does not test the provider API contract."
+  ],
+  "assertions": {
+    "isolatedStoragePrototypes": 6,
+    "fixtures": 6,
+    "integratedSourceSessionPreserved": true,
+    "integratedArchiveWritesObserved": true,
+    "otherStorageInstanceNotRedirected": true
+  },
+  "reports": [
+    {
+      "case": "saved full queue with schema 1",
+      "mode": "JS-only negative control; not production behavior",
+      "input": {
+        "sessionVersion": 1,
+        "queue": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "last": "aaaaaaaaaaa",
+        "recent": [
+          "aaaaaaaaaaa"
+        ],
+        "initialArchive": null
+      },
+      "restoredQueue": [
+        "aaaaaaaaaaa",
+        "bbbbbbbbbbb",
+        "ccccccccccc"
+      ],
+      "storageImmediately": {
+        "physicalMain": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": null,
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": false
+      },
+      "loadPlaylist": {
+        "ids": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "position": 0
+      },
+      "storageAfterStart": {
+        "physicalMain": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": null,
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": false
+      },
+      "cycle": {
+        "ids": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 0,
+        "shuffle": false,
+        "repeat": false,
+        "queueLength": 3,
+        "loop": true
+      }
+    },
+    {
+      "case": "saved full queue with schema 2",
+      "mode": "JS-only negative control; not production behavior",
+      "input": {
+        "sessionVersion": 2,
+        "queue": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "last": "aaaaaaaaaaa",
+        "recent": [
+          "aaaaaaaaaaa"
+        ],
+        "initialArchive": null
+      },
+      "restoredQueue": [
+        "aaaaaaaaaaa"
+      ],
+      "storageImmediately": {
+        "physicalMain": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa"
+          ]
+        },
+        "physicalArchive": null,
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa"
+          ]
+        },
+        "physicalMainUnchanged": false
+      },
+      "loadPlaylist": {
+        "ids": [
+          "aaaaaaaaaaa"
+        ],
+        "position": 0
+      },
+      "storageAfterStart": {
+        "physicalMain": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa"
+          ]
+        },
+        "physicalArchive": null,
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa"
+          ]
+        },
+        "physicalMainUnchanged": false
+      },
+      "cycle": {
+        "ids": [
+          "aaaaaaaaaaa"
+        ],
+        "index": 0,
+        "shuffle": true,
+        "repeat": false,
+        "queueLength": 1,
+        "loop": true
+      }
+    },
+    {
+      "case": "saved full queue with schema 1",
+      "mode": "integrated HTML bridge + mobile JS",
+      "input": {
+        "sessionVersion": 1,
+        "queue": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "last": "aaaaaaaaaaa",
+        "recent": [
+          "aaaaaaaaaaa"
+        ],
+        "initialArchive": null
+      },
+      "restoredQueue": [
+        "aaaaaaaaaaa",
+        "bbbbbbbbbbb",
+        "ccccccccccc"
+      ],
+      "storageImmediately": {
+        "physicalMain": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      },
+      "loadPlaylist": {
+        "ids": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "position": 0
+      },
+      "storageAfterStart": {
+        "physicalMain": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      },
+      "cycle": {
+        "ids": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 0,
+        "shuffle": false,
+        "repeat": false,
+        "queueLength": 3,
+        "loop": true
+      }
+    },
+    {
+      "case": "saved full queue with schema 2",
+      "mode": "integrated HTML bridge + mobile JS",
+      "input": {
+        "sessionVersion": 2,
+        "queue": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "last": "aaaaaaaaaaa",
+        "recent": [
+          "aaaaaaaaaaa"
+        ],
+        "initialArchive": null
+      },
+      "restoredQueue": [
+        "aaaaaaaaaaa",
+        "bbbbbbbbbbb",
+        "ccccccccccc"
+      ],
+      "storageImmediately": {
+        "physicalMain": {
+          "version": 2,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      },
+      "loadPlaylist": {
+        "ids": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "position": 0
+      },
+      "storageAfterStart": {
+        "physicalMain": {
+          "version": 2,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      },
+      "cycle": {
+        "ids": [
+          "aaaaaaaaaaa",
+          "bbbbbbbbbbb",
+          "ccccccccccc"
+        ],
+        "index": 0,
+        "shuffle": false,
+        "repeat": false,
+        "queueLength": 3,
+        "loop": true
+      }
+    },
+    {
+      "case": "injected native list [] then PAUSED",
+      "mode": "integrated HTML bridge + mobile JS",
+      "submittedPlaylist": [
+        "aaaaaaaaaaa",
+        "bbbbbbbbbbb",
+        "ccccccccccc"
+      ],
+      "observedNativePlaylist": [],
+      "cycleRetained": true,
+      "totalLoads": 1,
+      "extraLoadsAfterPaused": 0,
+      "current": "aaaaaaaaaaa",
+      "pendingDelays": [],
+      "storage": {
+        "physicalMain": {
+          "version": 2,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      }
+    },
+    {
+      "case": "same injected list then ENDED",
+      "mode": "integrated HTML bridge + mobile JS",
+      "totalLoads": 2,
+      "current": "bbbbbbbbbbb",
+      "nextLoad": {
+        "ids": [
+          "bbbbbbbbbbb",
+          "ccccccccccc",
+          "aaaaaaaaaaa"
+        ],
+        "position": 0
+      },
+      "storage": {
+        "physicalMain": {
+          "version": 2,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "bbbbbbbbbbb",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "bbbbbbbbbbb",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      }
+    },
+    {
+      "case": "injected native list [\"aaaaaaaaaaa\"] then PAUSED",
+      "mode": "integrated HTML bridge + mobile JS",
+      "submittedPlaylist": [
+        "aaaaaaaaaaa",
+        "bbbbbbbbbbb",
+        "ccccccccccc"
+      ],
+      "observedNativePlaylist": [
+        "aaaaaaaaaaa"
+      ],
+      "cycleRetained": true,
+      "totalLoads": 1,
+      "extraLoadsAfterPaused": 0,
+      "current": "aaaaaaaaaaa",
+      "pendingDelays": [],
+      "storage": {
+        "physicalMain": {
+          "version": 2,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      }
+    },
+    {
+      "case": "same injected list then ENDED",
+      "mode": "integrated HTML bridge + mobile JS",
+      "totalLoads": 2,
+      "current": "bbbbbbbbbbb",
+      "nextLoad": {
+        "ids": [
+          "bbbbbbbbbbb",
+          "ccccccccccc",
+          "aaaaaaaaaaa"
+        ],
+        "position": 0
+      },
+      "storage": {
+        "physicalMain": {
+          "version": 2,
+          "current": "aaaaaaaaaaa",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalArchive": {
+          "version": 1,
+          "current": "bbbbbbbbbbb",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "effectiveSessionRead": {
+          "version": 1,
+          "current": "bbbbbbbbbbb",
+          "queue": [
+            "aaaaaaaaaaa",
+            "bbbbbbbbbbb",
+            "ccccccccccc"
+          ]
+        },
+        "physicalMainUnchanged": true
+      }
+    }
+  ]
+}

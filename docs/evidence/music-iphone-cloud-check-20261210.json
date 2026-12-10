@@ -1,0 +1,29 @@
+{
+  "kind": "Root-controlled cloud Chrome check, not an iPhone or Tesla test",
+  "date": "2026-12-10",
+  "approximateTimeCET": "12:14–12:15",
+  "url": "https://music-tesla-transition-test-20261209.onrender.com/?mobile=1",
+  "deploymentUnchanged": "92d676df551ba9d4a13a7443fe3e0874b7493460",
+  "script": "/stabilna/tesla-app.js?v=bottom8-queue-20261208-1",
+  "widget": "https://www.youtube.com/s/player/98ec7f09/www-widgetapi.vflset/www-widgetapi.js",
+  "steps": [
+    "Loaded existing mobile route; Render service woke without a deployment",
+    "Restored last title and existing list; startup text reported autoplay blocked",
+    "Clicked visible YouTube Play video once; no verified progress",
+    "Clicked existing app Prehrat once; status changed to Player pripraveny, no verified progress"
+  ],
+  "finalDOM": {
+    "elapsed": "0:00",
+    "remaining": "-3:17",
+    "playLabel": "Prehrať",
+    "seek": "0",
+    "startupResult": "cancelled",
+    "status": "Player pripravený"
+  },
+  "result": "NO_PLAYBACK_PASS",
+  "limits": [
+    "No sound, two natural transitions or background playback established.",
+    "A visible unchanged clock does not identify the physical phone failure cause.",
+    "No browser policy, fingerprint, login or provider restriction was changed."
+  ]
+}
