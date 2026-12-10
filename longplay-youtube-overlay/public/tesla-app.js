@@ -265,6 +265,7 @@ function watchStall(){
 }
 function cancelStateCheck(){if(stateCheck){clearTimeout(stateCheck.timer);stateCheck=null}}
 function pausePlayback() {
+  autoMediaHandoff=null;
   transitionDiagnostic('pause-call');
   terminalEndAddon('reset');
   clearCode5Timer();
@@ -357,8 +358,32 @@ function applyStart(intent) {
     playbackFailure('Prehrávač odmietol spustenie: '+(e?.message||'neznáma chyba'));
   }
 }
+// Ignore at most one transient system PAUSE in the first 220ms of a natural
+// handoff while B is not playing. The app Pause, deliberate MediaSession pauses
+// outside this narrow window, and YouTube autoplay restrictions are unchanged.
+let autoMediaHandoff=null;
+function ignoreTransientMediaPause() {
+  const h=autoMediaHandoff;
+  if(!h||h.used||h.epoch!==playbackEpoch||Date.now()>h.until||
+      playingEpoch===playbackEpoch||!wantPlayback||pausePending||
+      !ready||appliedEpoch!==playbackEpoch||!matchesCurrentVideo())return false;
+  let state;
+  try{state=player.getPlayerState()}catch{return false}
+  if(state!==YT.PlayerState.UNSTARTED&&state!==YT.PlayerState.BUFFERING&&state!==YT.PlayerState.CUED)return false;
+  h.used=true;
+  return true;
+}
+function handleMediaPause() {
+  transitionDiagnostic('media-pause');
+  if(ignoreTransientMediaPause())return;
+  autoMediaHandoff=null;
+  pausePlayback();
+}
 function start(t, keepQueue=false) {
   if(!t||!/^[A-Za-z0-9_-]{11}$/.test(t.id))return;
+  const automaticEnd=keepQueue&&endedEpoch===playbackEpoch&&wantPlayback&&
+    params.get('teslaMediaHandoff')!=='0'&&
+    !/Hisense|VIDAA|HbbTV|Tizen|WebOS|Smart.?TV/i.test(navigator.userAgent||'');
   if(!keepQueue){
     const fromBrowse=items.some(x=>x.id===t.id);
     activeQueue=uniqueTracks(fromBrowse?items:[t,...queue]);
@@ -367,19 +392,21 @@ function start(t, keepQueue=false) {
   pendingAdvance=null;clearStall();cancelStateCheck();
   clearCode5Timer();
   const epoch=++playbackEpoch;
+  autoMediaHandoff=automaticEnd?{epoch,until:Date.now()+220,used:false}:null;
   pendingSeek=null;sliderPreview=false;seekSettled=false;lastVerifiedTimeline=null;html5Recovery=null;
   current=t;idx=activeQueue.findIndex(x=>x.id===t.id);
   updateOfficialLink(false);
   wantPlayback=true;pausePending=false;
   document.body.classList.add('musicPlaying');
   if(!keepQueue&&!document.body.classList.contains('miniPlayer')&&window.innerWidth<=850)window.scrollTo({top:0,behavior:'smooth'});
-  claimTeslaMedia();
+  if(!automaticEnd)claimTeslaMedia();
   recent=[t,...recent.filter(x=>x.id!==t.id)].slice(0,60);
   playedIds.add(t.id);save(STORE.recent,recent);
   localStorage.setItem(STORE.last,JSON.stringify(t));
   $('now').textContent=t.title;$('artist').textContent=t.artist;
   $('seek').value=0;$('elapsed').textContent='0:00';$('remaining').textContent='-0:00';
-  refreshPlayButton(true);drawQueue();persistSession();media();
+  refreshPlayButton(true);drawQueue();persistSession();
+  if(!automaticEnd)media();
   const intent={track:t,epoch};
   if(ready)applyStart(intent);
   else {pendingStart=intent;$('status').textContent='Player sa inicializuje…';armBoot()}
@@ -489,6 +516,8 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){
 
 function teslaPanelBridge(force=false,sample) {
   if(!current||!('mediaSession' in navigator))return;
+  // Do not publish B as playing while it is still UNSTARTED/BUFFERING.
+  if(autoMediaHandoff?.epoch===playbackEpoch&&playingEpoch!==playbackEpoch)return;
   try {
     const ms=navigator.mediaSession;
     if(mediaTrack!==current){
@@ -511,7 +540,7 @@ function media(){teslaPanelBridge(true)}
 function bindMediaActions() {
   if(!('mediaSession' in navigator))return;
   const ms=navigator.mediaSession;
-  for(const [a,h] of [['play',playPlayback],['pause',()=>{transitionDiagnostic('media-pause');pausePlayback()}],['nexttrack',next],['previoustrack',prev],['seekbackward',d=>seekTrack(-seekOffset(d),true)],['seekforward',d=>seekTrack(seekOffset(d),true)],['seekto',d=>seekTrack(d?.seekTime)]])
+  for(const [a,h] of [['play',playPlayback],['pause',handleMediaPause],['nexttrack',next],['previoustrack',prev],['seekbackward',d=>seekTrack(-seekOffset(d),true)],['seekforward',d=>seekTrack(seekOffset(d),true)],['seekto',d=>seekTrack(d?.seekTime)]])
     try{ms.setActionHandler(a,h)}catch{}
 }
 function restoreLastTrack() {
@@ -629,6 +658,7 @@ function onPlayerState(e, confirming=false) {
     clearCode5Timer();html5Recovery=null;clearStall();
     const first=playingEpoch!==playbackEpoch;
     playingEpoch=playbackEpoch;
+    autoMediaHandoff=null;
     wantPlayback=true;
     refreshPlayButton(true);claimTeslaMedia();$('status').textContent='Prehráva sa';
     if(first)void expandQueue();
