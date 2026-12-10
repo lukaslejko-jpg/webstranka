@@ -407,9 +407,14 @@ function applyStart(intent) {
        typeof player.getPlaylist==='function'&&typeof player.getPlaylistIndex==='function'){
       // Official YouTube IFrame playlist keeps playing B internally when the
       // host page is not scheduled. No JS next()/loadVideoById for each song.
-      player.loadPlaylist(ids,0,0);
-      if(typeof player.setLoop==='function')player.setLoop(false);
-      nativePlaylist={ids,index:0};
+      try {
+        player.loadPlaylist(ids,0,0);
+        if(typeof player.setLoop==='function')player.setLoop(false);
+        nativePlaylist={ids,index:0};
+      }catch {
+        // Unsupported iframe version: use the original single-video owner.
+        nativePlaylist=null;player.loadVideoById(request);
+      }
       transitionDiagnostic('load-request');
       watchStall();
     }else if(wantPlayback){transitionDiagnostic('load-request');player.loadVideoById(request);watchStall()}
@@ -653,6 +658,7 @@ function transitionDiagnosticQuery(){
 // Optional historical handoff: one 80ms timeout, all transport remains with this owner.
 let legacyHandoff=null;
 function terminalEndAddon(action) {
+  if(nativePlaylist&&action==='tick')return false;
   const flag=params.get('teslaEndFix');
   if(flag!=='1'&&(flag!==null||!/Tesla/i.test(navigator.userAgent||'')))return false;
   if(action==='reset'||action==='seek'){
@@ -751,8 +757,16 @@ function onPlayerState(e, confirming=false) {
     // With a native playlist the YouTube iframe owns A → B. Avoid replacing
     // the iframe with a new loadVideoById while it advances internally.
     const native=nativePlaylist;
+    let actualNative=false;
     if(native&&native.ids.indexOf(current.id)>=0&&
        native.ids.indexOf(current.id)<native.ids.length-1){
+      try{
+        const list=player.getPlaylist();
+        actualNative=Array.isArray(list)&&list.length===native.ids.length&&
+          list.every((id,i)=>id===native.ids[i]);
+      }catch{}
+    }
+    if(actualNative){
       $('status').textContent='Načítavam ďalšiu skladbu…';
       autoMediaHandoff={epoch:playbackEpoch,until:Date.now()+220,used:false};
     }else {
