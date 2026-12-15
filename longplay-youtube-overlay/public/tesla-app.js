@@ -128,8 +128,12 @@ function scheduleNativeAdvance() {
       actualId=player.getVideoData()?.video_id;
       index=player.getPlaylistIndex();
     }catch{return}
-    if(state===YT.PlayerState.PLAYING&&actualId===nextId)return;
-    if(state===YT.PlayerState.BUFFERING&&actualId===nextId)return;
+    // Never trust a new playlist index alone: the old iframe picture may remain.
+    // If the new video is genuinely playing, the ordinary sync path already won.
+    if(state===YT.PlayerState.PLAYING&&actualId===nextId&&
+       nativeVideoUrlId()===nextId&&player.getCurrentTime()>=0.20){
+      syncNativePlaylistTrack();return;
+    }
     // At most one explicit supported API command; never skip B when the
     // playlist index already moved beyond A while the picture is stale.
     try{
@@ -140,7 +144,7 @@ function scheduleNativeAdvance() {
         if(target)start(target,true);
       }
     }catch{}
-  },1800);
+  },3000);
 }
 function nativePlaylistEligible() {
   const ua=navigator.userAgent||'';
