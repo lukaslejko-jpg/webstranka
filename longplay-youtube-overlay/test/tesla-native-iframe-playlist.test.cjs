@@ -23,6 +23,11 @@ qa=qa.replace(before,[
 '    setLoop(v){this.nativeLoop=v;}',
 before].join('\n'));
 qa=qa.replace("navigator:{mediaSession}", "navigator:{mediaSession,userAgent:'Mozilla/5.0 Tesla/2026.44'}");
+qa=qa.replace("getVideoUrl(){return 'https://www.youtube.com/watch?v='+this.videoId;}",
+  "getVideoUrl(){return 'https://www.youtube.com/watch?v='+(this.renderedVideoId||this.videoId);}");
+qa=qa.replace("async timers(){await runTimers(timeouts);}",
+  "async timers(delay){await runTimers(timeouts,v=>delay===undefined||v.n===delay);}");
+qa=qa.replace('return {$,lookup,doc,win,calls,events,', 'return {timeouts,$,lookup,doc,win,calls,events,');
 qa+='\nmodule.exports={harness};';
 const mod=new Module(name,module);mod.filename=name;mod.paths=module.paths;mod._compile(qa,name);
 const {harness}=mod.exports;
@@ -45,6 +50,9 @@ function natural(h, index, id, final=false){
   if(!final){
     p.nativeIndex=index;p.videoId=id;p.time=0;
     p.emit(h.state.BUFFERING);
+    assert.equal(h.$('now').textContent,index===1?'Prvá skladba':'Druhá skladba',
+      'Do not display successor before video really starts');
+    p.time=0.25;
     p.emit(h.state.PLAYING);
     assert.equal(h.$('now').textContent,index===1?'Druhá skladba':'Tretia skladba');
     assert.equal(h.$('status').textContent,'Prehráva sa');
@@ -60,8 +68,9 @@ test('native buffering of B does not invoke redundant player reloads',async()=>{
  const h=await start();const p=h.player();
  p.time=100;p.emit(h.state.ENDED);p.nativeIndex=1;p.videoId=B;p.time=0;
  p.emit(h.state.BUFFERING);assert.equal(p.loads.length,1);
+ assert.equal(h.$('now').textContent,'Prvá skladba');
+ p.time=0.25;p.emit(h.state.PLAYING);assert.equal(p.loads.length,1);
  assert.equal(h.$('now').textContent,'Druhá skladba');
- p.emit(h.state.PLAYING);assert.equal(p.loads.length,1);
 });
 test('one system PAUSE while native B is unstarted is ignored; next PAUSE works',async()=>{
  const h=await start();const p=h.player();
@@ -86,4 +95,51 @@ test('manual app Pause works during native handoff',async()=>{
 test('first load with no saved last remains unchanged',async()=>{
  const h=harness();await h.boot();
  assert.equal(h.player().loads.length,0);
+});
+
+test('playlist index and video data may advance while the rendered video remains A',async()=>{
+ const h=await start(),p=h.player();
+ p.time=100;p.emit(h.state.ENDED);
+ p.nativeIndex=1;p.videoId=B;p.renderedVideoId=A;p.time=0.4;
+ p.emit(h.state.BUFFERING);
+ p.emit(h.state.PLAYING);
+ assert.equal(h.$('now').textContent,'Prvá skladba','do not lie about B before rendered URL changes');
+ p.renderedVideoId=B;p.time=0.5;
+ await h.playbackTick();
+ assert.equal(h.$('now').textContent,'Druhá skladba');
+ assert.equal(h.player().loads.length,1);
+});
+test('stalled native A at ENDED uses one controlled B fallback after 3s',async()=>{
+ const h=await start(),p=h.player();
+ p.time=100;p.emit(h.state.ENDED);
+ assert.equal(p.loads.length,1);
+ await h.timers(3000);
+ assert.equal(h.$('now').textContent,'Druhá skladba');
+ assert.equal(p.loads.length,2,'one exact successor load after stuck native player');
+ await h.timers(3000);
+ assert.equal(p.loads.length,2,'no repeated watchdog retries');
+});
+test('manual pause cancels pending native fallback without starting B',async()=>{
+ const h=await start(),p=h.player();
+ p.time=100;p.emit(h.state.ENDED);
+ await h.click(h.$('play'));
+ assert.equal(h.$('status').textContent,'Pozastavené');
+ await h.timers(3000);
+ assert.equal(p.loads.length,1);
+});
+test('native playing verified cancels fallback and never issues redundant command',async()=>{
+ const h=await start(),p=h.player();
+ p.time=100;p.emit(h.state.ENDED);p.nativeIndex=1;p.videoId=B;p.time=0.26;
+ p.emit(h.state.PLAYING);
+ await h.timers(3000);
+ assert.equal(p.loads.length,1);
+ assert.equal(h.$('now').textContent,'Druhá skladba');
+});
+test('manual MediaSession pause after 220ms is respected even during native handoff',async()=>{
+ const h=await start(),p=h.player();
+ p.time=100;p.emit(h.state.ENDED);
+ p.nativeIndex=1;p.videoId=B;p.time=0;p.emit(h.state.BUFFERING);
+ h.advance(221);
+ h.mediaActions.get('pause')();
+ assert.equal(h.$('status').textContent,'Pozastavené');
 });
