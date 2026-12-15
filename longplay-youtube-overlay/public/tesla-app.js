@@ -114,7 +114,8 @@ function scheduleNativeAdvance() {
   if(!native||!current||!wantPlayback||pausePending)return;
   const from=current.id,at=native.ids.indexOf(from),nextId=native.ids[at+1];
   if(at<0||!nextId)return;
-  const watch={native,from,nextId,epoch:playbackEpoch,timer:0};
+  const watch={native,from,nextId,epoch:playbackEpoch,timer:0,
+    pauseUntil:Date.now()+220,ignoredPause:false};
   nativeAdvanceWatch=watch;
   watch.timer=setTimeout(()=>{
     if(nativeAdvanceWatch!==watch)return;
@@ -495,6 +496,20 @@ function applyStart(intent) {
 // outside this narrow window, and YouTube autoplay restrictions are unchanged.
 let autoMediaHandoff=null;
 function ignoreTransientMediaPause() {
+  // Native iframe may report B while the app correctly still displays A.
+  // Ignore at most one spontaneous OS pause in that exact handoff window.
+  const native=nativeAdvanceWatch;
+  if(native&&!native.ignoredPause&&native.epoch===playbackEpoch&&
+     native.from===current?.id&&Date.now()<=native.pauseUntil&&
+     wantPlayback&&!pausePending){
+    try{
+      const state=player.getPlayerState();
+      if(state===YT.PlayerState.UNSTARTED||state===YT.PlayerState.BUFFERING||
+         state===YT.PlayerState.CUED||state===YT.PlayerState.ENDED){
+        native.ignoredPause=true;return true;
+      }
+    }catch{}
+  }
   const h=autoMediaHandoff;
   if(!h||h.used||h.epoch!==playbackEpoch||Date.now()>h.until||
       playingEpoch===playbackEpoch||!wantPlayback||pausePending||
