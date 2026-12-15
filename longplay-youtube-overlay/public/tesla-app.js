@@ -91,7 +91,62 @@ let bootTimer=0, bootPoll=0, stallTimer=0, stateCheck=null, queueExpansion=null,
 let mediaTrack=null, mediaState='', mediaPositionAt=0;
 // Single embedded YouTube playlist owns automatic transitions. The app owns
 // metadata, queue selection, seek and deliberate Next/Previous. No new player.
-let nativePlaylist=null;
+let nativePlaylist=null, nativeAdvanceWatch=null;
+function cancelNativeAdvance() {
+  const watch=nativeAdvanceWatch;
+  nativeAdvanceWatch=null;
+  if(watch?.timer)clearTimeout(watch.timer);
+}
+function nativeVideoUrlId(){
+  try{
+    const value=player?.getVideoUrl?.();
+    if(!value)return '';
+    const url=new URL(value,location.origin);
+    const id=url.searchParams.get('v')||url.pathname.split('/').filter(Boolean).at(-1);
+    return /^[A-Za-z0-9_-]{11}$/.test(id||'')?id:'';
+  }catch{return ''}
+}
+// One-shot fallback only if the visible YouTube iframe did not advance itself.
+// Never infer that a changed playlist index proves the video actually changed.
+function scheduleNativeAdvance() {
+  cancelNativeAdvance();
+  const native=nativePlaylist;
+  if(!native||!current||!wantPlayback||pausePending)return;
+  const from=current.id,at=native.ids.indexOf(from),nextId=native.ids[at+1];
+  if(at<0||!nextId)return;
+  const watch={native,from,nextId,epoch:playbackEpoch,timer:0,
+    pauseUntil:Date.now()+220,ignoredPause:false};
+  nativeAdvanceWatch=watch;
+  watch.timer=setTimeout(()=>{
+    if(nativeAdvanceWatch!==watch)return;
+    nativeAdvanceWatch=null;
+    if(nativePlaylist!==native||current?.id!==from||playbackEpoch!==watch.epoch||
+       !wantPlayback||pausePending||document.hidden||document.visibilityState==='hidden')return;
+    if(syncNativePlaylistTrack())return;
+    let state,actualId,index;
+    try{
+      state=player.getPlayerState();
+      actualId=player.getVideoData()?.video_id;
+      index=player.getPlaylistIndex();
+    }catch{return}
+    // Never trust a new playlist index alone: the old iframe picture may remain.
+    // If the new video is genuinely playing, the ordinary sync path already won.
+    if(state===YT.PlayerState.PLAYING&&actualId===nextId&&
+       nativeVideoUrlId()===nextId&&player.getCurrentTime()>=0.20){
+      syncNativePlaylistTrack();return;
+    }
+    // At most one explicit supported API command; never skip B when the
+    // playlist index already moved beyond A while the picture is stale.
+    try{
+      if(index===at&&actualId===from&&typeof player.nextVideo==='function'){
+        player.nextVideo();
+      }else if(typeof player.loadVideoById==='function'){
+        const target=activeQueue.find(v=>v.id===nextId);
+        if(target)start(target,true);
+      }
+    }catch{}
+  },3000);
+}
 function nativePlaylistEligible() {
   const ua=navigator.userAgent||'';
   return params.get('teslaNativePlaylist')!=='0'&&
@@ -109,19 +164,27 @@ function nativePlaylistIds(track) {
 }
 function syncNativePlaylistTrack() {
   if(!nativePlaylist||!ready||!wantPlayback||pausePending)return false;
-  let index,id,list;
+  let index,id,list,state,position;
   try{
+    state=player.getPlayerState();
+    position=player.getCurrentTime();
     index=player.getPlaylistIndex();
     list=player.getPlaylist();
     id=player.getVideoData()?.video_id;
   }catch{return false}
   const native=nativePlaylist;
+  // Do not change the displayed song on BUFFERING, CUED or a stale iframe.
+  // Wait for the new video URL and forward-playing timeline to agree.
+  if(state!==YT.PlayerState.PLAYING||!Number.isFinite(position)||position<0.20)return false;
+  const urlId=nativeVideoUrlId();
+  if(urlId&&urlId!==id)return false;
   if(!Number.isInteger(index)||index<0||index>=native.ids.length||
      !Array.isArray(list)||list.length!==native.ids.length||
      list.some((v,i)=>v!==native.ids[i])||native.ids[index]!==id)return false;
   if(id===current?.id){native.index=index;return false}
   const track=activeQueue.find(v=>v.id===id);
   if(!track)return false;
+  cancelNativeAdvance();
   native.index=index;
   // A native YouTube transition must not invoke loadVideoById on B.
   const epoch=++playbackEpoch;
@@ -136,7 +199,10 @@ function syncNativePlaylistTrack() {
   $('now').textContent=track.title;$('artist').textContent=track.artist;
   $('seek').value=0;$('elapsed').textContent='0:00';$('remaining').textContent='-0:00';
   mediaTrack=null;refreshPlayButton(true);drawQueue();persistSession();
-  $('status').textContent='Načítavam skladbu…';
+  playingEpoch=epoch;
+  autoMediaHandoff=null;
+  $('status').textContent='Prehráva sa';
+  claimTeslaMedia();media();
   return true;
 }const STORE={likes:'teslaYT:likes',recent:'teslaYT:recent',last:'teslaYT:last'};const load=k=>{try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return[]}},save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));let likes=load(STORE.likes),recent=load(STORE.recent),filter='music';const fmt=n=>{n=Math.max(0,Math.round(Number(n)||0));return Math.floor(n/60)+':'+String(n%60).padStart(2,'0')};const esc=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));const map=x=>({id:x.youtubeId||String(x.id||'').replace(/^youtube:/,''),title:x.title||'',artist:x.artist||'YouTube',duration:Number(x.duration||0),art:x.artwork||''});function render(){ $('grid').innerHTML=items.map((x,i)=>'<div class="card" data-i="'+i+'"><div class="thumbWrap"><img class="thumb" src="'+esc(x.art)+'"><span class="dur">'+fmt(x.duration)+'</span><button class="fav '+(likes.some(l=>l.id===x.id)?'on':'')+'" data-like="'+i+'" aria-label="Obľúbené">'+(likes.some(l=>l.id===x.id)?'♥':'♡')+'</button></div><div class="ct">'+esc(x.title)+'</div><div class="ca">'+esc(x.artist)+'</div></div>').join('');document.querySelectorAll('.card').forEach(c=>c.onclick=e=>{if(e.target.closest('[data-like]'))return;start(items[+c.dataset.i])});document.querySelectorAll('[data-like]').forEach(b=>b.onclick=e=>{e.stopPropagation();const x=items[+b.dataset.like],on=likes.some(l=>l.id===x.id);likes=on?likes.filter(l=>l.id!==x.id):[x,...likes];save(STORE.likes,likes);if(view==='likes')items=[...likes];render()});drawQueue()}function drawQueue(){$('queue').innerHTML=(current?activeQueue:queue).map((x,i)=>'<div class="qi '+(i===idx?'on':'')+'">'+esc(x.title)+'</div>').join('')}let searchPage=0,searchQuery='',searchLoading=null,searchHasMore=false,relatedLoading=false,searchGeneration=0,searchItems=[],searchAbort=null,searchSupplementStarted=false;const playedIds=new Set(recent.slice(0,60).map(x=>x.id));
 const SESSION_KEY='teslaYT:session';const safeLoadSession=()=>{try{return JSON.parse(localStorage.getItem(SESSION_KEY)||'null')}catch{return null}};function persistSession(){try{localStorage.setItem(SESSION_KEY,JSON.stringify({version:2,view,filter,query:$('q').value,searchQuery,items:items.slice(0,110),queue:(current?activeQueue:queue).slice(0,140),idx,current:current||null,shuffle,repeat}))}catch{}}function restoreSession(){const old=safeLoadSession();if(!old)return false;const valid=x=>x&&/^[A-Za-z0-9_-]{11}$/.test(String(x.id||''));view=['home','search','likes','recent'].includes(old.view)?old.view:'search';filter=['music','similar','artist'].includes(old.filter)?old.filter:'music';$('q').value=String(old.query||old.searchQuery||'');searchQuery=String(old.searchQuery||'');items=(Array.isArray(old.items)?old.items:[]).filter(valid).slice(0,110);queue=(Array.isArray(old.queue)?old.queue:[]).filter(valid).slice(0,140);if(!queue.length)queue=[...items];idx=Math.max(0,Math.min(queue.length-1,Number(old.idx)||0));shuffle=old.shuffle!==false;repeat=!!old.repeat;document.querySelectorAll('[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===view));document.querySelectorAll('[data-filter]').forEach(b=>b.classList.toggle('active',b.dataset.filter===filter));$('heading').textContent=view==='search'?'Vyhľadané · '+searchQuery:view==='recent'?'Naposledy prehrané':view==='likes'?'Obľúbené':'Pre teba';render();return true}
@@ -315,6 +381,7 @@ function watchStall(){
 }
 function cancelStateCheck(){if(stateCheck){clearTimeout(stateCheck.timer);stateCheck=null}}
 function pausePlayback() {
+  cancelNativeAdvance();
   autoMediaHandoff=null;
   transitionDiagnostic('pause-call');
   terminalEndAddon('reset');
@@ -429,6 +496,20 @@ function applyStart(intent) {
 // outside this narrow window, and YouTube autoplay restrictions are unchanged.
 let autoMediaHandoff=null;
 function ignoreTransientMediaPause() {
+  // Native iframe may report B while the app correctly still displays A.
+  // Ignore at most one spontaneous OS pause in that exact handoff window.
+  const native=nativeAdvanceWatch;
+  if(native&&!native.ignoredPause&&native.epoch===playbackEpoch&&
+     native.from===current?.id&&Date.now()<=native.pauseUntil&&
+     wantPlayback&&!pausePending){
+    try{
+      const state=player.getPlayerState();
+      if(state===YT.PlayerState.UNSTARTED||state===YT.PlayerState.BUFFERING||
+         state===YT.PlayerState.CUED||state===YT.PlayerState.ENDED){
+        native.ignoredPause=true;return true;
+      }
+    }catch{}
+  }
   const h=autoMediaHandoff;
   if(!h||h.used||h.epoch!==playbackEpoch||Date.now()>h.until||
       playingEpoch===playbackEpoch||!wantPlayback||pausePending||
@@ -458,6 +539,7 @@ function start(t, keepQueue=false) {
   pendingAdvance=null;clearStall();cancelStateCheck();
   clearCode5Timer();
   const epoch=++playbackEpoch;
+  cancelNativeAdvance();
   nativePlaylist=null;
   autoMediaHandoff=automaticEnd?{epoch,until:Date.now()+220,used:false}:null;
   pendingSeek=null;sliderPreview=false;seekSettled=false;lastVerifiedTimeline=null;html5Recovery=null;
@@ -567,6 +649,7 @@ function seekOffset(details) {
 }
 function tick() {
   if(!ready||!current)return;
+  if(nativePlaylist&&wantPlayback)syncNativePlaylistTrack();
   const sample=readCurrentTimeline();
   const recovery=html5Recovery?.epoch===playbackEpoch?html5Recovery:null;
   if(sample&&!recovery&&playingEpoch===playbackEpoch&&wantPlayback&&!pendingSeek){
@@ -699,9 +782,7 @@ function terminalEndAddon(action) {
 }
 function onPlayerState(e, confirming=false) {
   transitionDiagnostic('state-in',{y:e?.data});
-  if(e?.data===YT.PlayerState.PLAYING||e?.data===YT.PlayerState.BUFFERING||
-     e?.data===YT.PlayerState.UNSTARTED||e?.data===YT.PlayerState.CUED)
-    syncNativePlaylistTrack();
+  if(e?.data===YT.PlayerState.PLAYING)syncNativePlaylistTrack();
   if(!current||appliedEpoch!==playbackEpoch||!matchesCurrentVideo()){
     transitionDiagnostic('state-reject',{y:e?.data,r:!current?'no-current':appliedEpoch!==playbackEpoch?'unapplied':'identity'});return;
   }
@@ -769,6 +850,7 @@ function onPlayerState(e, confirming=false) {
     if(actualNative){
       $('status').textContent='Načítavam ďalšiu skladbu…';
       autoMediaHandoff={epoch:playbackEpoch,until:Date.now()+220,used:false};
+      scheduleNativeAdvance();
     }else {
       $('status').textContent='Hľadám ďalšiu skladbu…';next();
     }
