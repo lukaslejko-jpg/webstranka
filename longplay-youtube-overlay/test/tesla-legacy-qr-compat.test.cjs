@@ -74,3 +74,11 @@ test('legacy near-end callback still works with a hidden DOM in a VM',async()=>{
  assert.equal(p.loads.at(-1),B);
  // This simulated timer is NOT proof that Tesla schedules JS in background.
 });
+
+test('historical API bootstrap restores synchronous script ordering and fresh cache key',()=>{
+ const api='<script src="https://www.youtube.com/iframe_api"></script>';
+ const player='<script src="/tesla-app.js?v=20261216-oct30-playback-restored-1"></script>';
+ assert.ok(html.endsWith(api+player+'</body></html>'));
+ assert.doesNotMatch(html,/tesla-terminal-end-addon|diagnostic-20261210-1/);
+ assert.equal((html.match(/<script src="https:\/\/www.youtube.com\/iframe_api"><\/script>/g)||[]).length,1);
+});
