@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "node server.js",
-    "prestart": "node --test qa-regression.cjs test/tesla-native-iframe-playlist.test.cjs"
+    "prestart": "node --test test/tesla-legacy-qr-compat.test.cjs"
   },
   "dependencies": {
     "express": "^5.1.0",
