@@ -12,7 +12,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&current){
 function teslaPanelBridge(){if(!current||!('mediaSession'in navigator))return;try{const ms=navigator.mediaSession;const playing=player?.getPlayerState?.()===1;ms.metadata=new MediaMetadata({title:String(current.title||'Music'),artist:String(current.artist||'YouTube'),album:'Music',artwork:current.art?[{src:current.art,sizes:'512x512'}]:[]});ms.playbackState=playing?'playing':'paused';try{const d=Number(player?.getDuration?.()||0),p=Number(player?.getCurrentTime?.()||0);if(d>0&&ms.setPositionState)ms.setPositionState({duration:d,position:Math.max(0,Math.min(d,p)),playbackRate:1})}catch{}for(const [action,handler] of [['play',()=>{claimTeslaMedia();player?.playVideo()}],['pause',()=>tvPause()],['nexttrack',next],['previoustrack',prev]])try{ms.setActionHandler(action,handler)}catch{}}catch(e){console.warn('tesla_media_sync_failed',e?.message||'unknown')}}function media(){teslaPanelBridge();try{if('mediaSession'in navigator&&current){navigator.mediaSession.metadata=new MediaMetadata({title:current.title,artist:current.artist,album:'Music',artwork:current.art?[{src:current.art,sizes:'512x512'}]:[]});navigator.mediaSession.playbackState=player?.getPlayerState?.()===1?'playing':'paused';for(const [a,h] of [['play',()=>{claimTeslaMedia();player?.playVideo()}],['pause',()=>tvPause()],['nexttrack',next],['previoustrack',prev]]){try{navigator.mediaSession.setActionHandler(a,h)}catch{}}}}catch{}}let tvRecovery=null;
 const tvUa=navigator.userAgent||'';
 const tvRebuildFlags=params.getAll('tvRebuild'),tvRebuildFlag=tvRebuildFlags.length===0?null:tvRebuildFlags.length===1?tvRebuildFlags[0]:'invalid';
-const tvEligible=!/(?:Tesla|iPhone|iPad|iPod|Macintosh.*Mobile\/)/i.test(tvUa)&&(tvRebuildFlag==='1'||(tvRebuildFlag===null&&/\b(?:Hisense(?:[_ -]?TV)?|VIDAA(?:[_ -]?TV)?|Smart[ _-]?TV|HbbTV|web[0o]s[ _-]?TV)\b/i.test(tvUa)));
+const tvEligible=!/(?:Tesla|iPhone|iPad|iPod|Macintosh.*Mobile\/)/i.test(tvUa)&&(tvRebuildFlag==='1'||(tvRebuildFlag===null&&Boolean(tvUa.trim())));
 let tvGeneration=0,tvFrameDeadline=null,tvFrameWaiting=false,tvFrameTimedOut=false,tvPendingSelection=null;
 function tvCancel(){if(tvRecovery?.timer)clearTimeout(tvRecovery.timer);tvRecovery=null;tvPendingSelection=null}
 function tvArm(t,explicit){
@@ -67,14 +67,21 @@ function tvFallback(r){
 function tvStatus(message,phase){
   const el=$('status');el.textContent=message;
   el.setAttribute('data-tv-code5',phase);
+  tvDiagnosticLabel(phase);
 }
+function tvDiagnosticLabel(phase){
+  const el=$('status');el.textContent+=' [C5-R2: '+phase+']';
+}
+let tvDiagnosticBlocked=null;
 function tvError(e){
   if(e.data!==5){if(tvRecovery){tvCancel()}return false}
-  if(!tvEligible||!tvVisible())return false;
+  tvDiagnosticBlocked=null;
+  if(!tvEligible){tvDiagnosticBlocked='gate-off';return false}
+  if(!tvVisible()){tvDiagnosticBlocked='visibility-blocked';return false}
   const r=tvRecovery;
   const base='TV režim: YouTube odmietol prehratie (kód 5).';
   if(!r||r.id!==current?.id||!tvIdIs(r.id)){
-    tvStatus(base+' Skús inú skladbu.','unverified');return true;
+    tvStatus(base+' Skús inú skladbu.',r?'identity-unverified':'not-armed');return true;
   }
   r.failed=true;
   if(r.timer)return true;
@@ -170,6 +177,7 @@ function initYT(plan){
       }
       if(tvError(e))return;
       $('status').textContent='YouTube odmietol prehratie (kód '+e.data+'). Skús inú skladbu.';
+      if(e.data===5){$('status').setAttribute('data-tv-code5',tvDiagnosticBlocked||'unverified');tvDiagnosticLabel(tvDiagnosticBlocked||'unverified')}
       console.warn('youtube_player_error',e.data,current?.id);
     }
   }});
