@@ -166,7 +166,7 @@ function tvVisible(){
     }
     const w=right-left,h=bottom-top;
     if(!(w>0&&h>0&&w*h>(r.width*r.height)/2)||typeof document.elementFromPoint!=='function')return false;
-    const dx=Math.min(2,w/4),dy=Math.min(2,h/4);
+    const dx=Math.min(w/4,Math.max(16,w/10)),dy=Math.min(h/4,Math.max(16,h/10));
     return [[left+w/2,top+h/2],[left+dx,top+dy],[right-dx,top+dy],[left+dx,bottom-dy],[right-dx,bottom-dy]].every(([x,y])=>{
       const hit=document.elementFromPoint(x,y);
       return hit===f||(hit&&typeof f.contains==='function'&&f.contains(hit));
