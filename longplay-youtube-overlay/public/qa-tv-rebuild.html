@@ -150,10 +150,12 @@ function tvArm(t,explicit){
 function tvArmRestored(t){
   if(!tvEligible)return;
   tvRestoreReason='restore-not-visible';
-  if(!tvVisible()||!/^[A-Za-z0-9_-]{11}$/.test(t.id))return;
+  if(!tvRestoreForeground()||!/^[A-Za-z0-9_-]{11}$/.test(t.id))return;
   tvRestoreReason='restore-not-playing';
   tvRecovery={id:t.id,prev:null,last:null,failed:false,spent:false,timer:null,fromRestore:true,restorePending:true,first:null,count:0};
 }
+function tvRestoreForeground(){return document.visibilityState==='visible'&&!document.hidden&&navigator.onLine!==false&&!$('qrBox')?.classList.contains('show')}
+function tvRestoreStopReason(){try{const st=player.getPlayerState();return st===YT.PlayerState.PAUSED?'player-paused':st===YT.PlayerState.ENDED?'ended':null}catch{return 'state-unavailable'}}
 function tvVisible(){
   try{
     if(document.visibilityState!=='visible'||document.hidden||navigator.onLine===false||$('qrBox')?.classList.contains('show'))return false;
@@ -185,10 +187,26 @@ function tvVisible(){
 function tvIdIs(id){try{const u=new URL(player.getVideoUrl());return u.protocol==='https:'&&['www.youtube.com','youtube.com','m.youtube.com'].includes(u.hostname)&&u.pathname==='/watch'&&u.searchParams.get('v')===id}catch{return false}}
 function tvSample(pos,duration,state){
   const r=tvRecovery;
-  if(!r||r.failed||r.spent)return;
+  if(!r)return;
+  if(r.fromRestore&&!r.spent){
+    if(state===YT.PlayerState.PAUSED||state===YT.PlayerState.ENDED){tvCancel(state===YT.PlayerState.PAUSED?'player-paused':'ended');return}
+    if(!tvRestoreForeground()){tvCancel('restore-continuity-lost');return}
+    if(!tvVisible()){
+      if(r.observed)tvCancel('restore-continuity-lost');
+      else{r.prev=null;r.last=null;r.first=null;r.count=0}
+      return;
+    }
+    const same=tvIdIs(r.id);
+    if(r.observed&&!same){tvCancel('restore-continuity-lost');return}
+    if(state===YT.PlayerState.PLAYING&&same&&Number.isFinite(pos)&&Number.isFinite(duration)&&duration>0){
+      const now=Date.now(), prior=r.observed;
+      if(prior&&now>=prior.at&&now-prior.at<=2000&&(pos<prior.pos||pos-prior.pos>3)){tvCancel('restore-continuity-lost');return}
+      if(pos>0&&duration-pos>3)r.observed={pos,at:now};
+    }
+  }
+  if(r.failed||r.spent)return;
   if(state!==YT.PlayerState.PLAYING||!tvVisible()||!tvIdIs(r.id)){
     if(r.restorePending){r.prev=null;r.last=null;r.first=null;r.count=0}
-    else if(r.fromRestore&&(!tvVisible()||!tvIdIs(r.id))){tvCancel('restore-continuity-lost')}
     return;
   }
   if(!Number.isFinite(pos)||!Number.isFinite(duration)||pos<=0||duration-pos<=3){r.prev=null;r.last=null;if(r.restorePending){r.first=null;r.count=0}return}
@@ -228,6 +246,7 @@ function tvError(e){
     if(r?.fromRestore)tvCancel('identity-unverified');
     tvStatus(base+' Skús inú skladbu.',r?'identity-unverified':(tvRestoreReason||'not-armed'));return true;
   }
+  if(r.fromRestore){const reason=tvRestoreStopReason();if(reason){tvCancel(reason);tvStatus(base+' Skús inú skladbu.',reason);return true}}
   if(r.restorePending){tvCancel('restore-not-playing');tvStatus(base+' Skús inú skladbu.','restore-not-playing');return true;}
   r.failed=true;
   if(r.timer)return true;
@@ -242,6 +261,7 @@ function tvError(e){
     if(tvRecovery!==r||current?.id!==r.id||!tvVisible()||!tvIdIs(r.id))return;
     try{
       const latest=player.getCurrentTime();
+      if(r.fromRestore){const reason=tvRestoreStopReason();if(reason){tvCancel(reason);tvStatus(base+' Skús inú skladbu.',reason);return}}
       if(player.getPlayerState()===YT.PlayerState.PLAYING&&Number.isFinite(latest)&&latest>pos+0.4){
         tvStatus('TV režim: prehrávač znova hlási posun. Obnovu nespúšťam.','continuing');return;
       }
