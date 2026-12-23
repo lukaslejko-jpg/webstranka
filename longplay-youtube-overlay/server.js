@@ -1,5 +1,6 @@
+import {installMusicTvCode5} from './music-tv-code5.js';
 import {createTeslaTransitionDiagnosticMiddleware} from './tesla-transition-diagnostic-server.js';
-import {randomUUID} from 'node:crypto';import express from 'express';import path from 'path';import{fileURLToPath}from'url';const app=express(),dir=path.dirname(fileURLToPath(import.meta.url)),mem=new Map();app.use(express.json());let ytClientPromise;
+import {randomUUID} from 'node:crypto';import express from 'express';import path from 'path';import{fileURLToPath}from'url';const app=express(),dir=path.dirname(fileURLToPath(import.meta.url)),mem=new Map();installMusicTvCode5(app,express);app.use(express.json());let ytClientPromise;
 const searches=new Map();
 const recentSearches=()=>{const now=Date.now();for(const [k,v] of searches)if(now-v.at>300000)searches.delete(k);if(searches.size>80)searches.delete(searches.keys().next().value)};
 const client=()=>ytClientPromise ||= import('youtubei.js').then(({Innertube})=>Innertube.create({lang:'sk',location:'SK'})).catch(e=>{ytClientPromise=null;throw e});
